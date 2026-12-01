@@ -5,6 +5,7 @@ import Break from "break_infinity.js";
 import { costCurve } from "./upgrades";
 import { mulberry32, dailySeedFor } from "./rng";
 import { BALANCE } from "./balance";
+import { playSound } from "./sound";
 
 export { mulberry32, dailySeedFor } from "./rng";
 export { seededRng, hashSeed } from "./rng";
@@ -171,6 +172,7 @@ export const useGame = defineStore("game", () => {
     }
     checkAchievements();
     save();
+    playSound("purchase");
     return true;
   }
 
@@ -219,6 +221,7 @@ export const useGame = defineStore("game", () => {
     points.value = points.value.sub(c);
     upgrades.value[id] = level(id) + 1;
     if (id === "grid") growGrid();
+    playSound("purchase");
     if (id === "idleGrids") {
       if (idleGrids.value < MAX_IDLE_GRIDS) {
         idleGrids.value++;
@@ -296,6 +299,7 @@ export const useGame = defineStore("game", () => {
     const cooldown = Math.max(BALANCE.shuffle.minCooldown, BALANCE.shuffle.baseCooldown - level("reroll") * BALANCE.shuffle.perLevel);
     shuffleReadyAt.value = nowMs.value + cooldown * 1000;
     save();
+    playSound("shuffle");
     return true;
   }
 
@@ -337,10 +341,10 @@ export const useGame = defineStore("game", () => {
 
   function submit(): boolean {
     const w = word.value;
-    if (w.length < 2) return false;
-    if (!dict.isWordWithWildcards(w)) return false;
+    if (w.length < 2) { playSound("invalid"); return false; }
+    if (!dict.isWordWithWildcards(w)) { playSound("invalid"); return false; }
     if (challengeMode.value) {
-      if (!checkChallengeRestriction(challengeMode.value, w)) return false;
+      if (!checkChallengeRestriction(challengeMode.value, w)) { playSound("invalid"); return false; }
     }
     const gained = scoreWord(w, rawUnlocked.value, level("tileValue"), level("lengthMult"));
     const pageMult = pagesMultiplier();
@@ -357,6 +361,7 @@ export const useGame = defineStore("game", () => {
     if (!hasAnyWord(tiles.value)) regenerate();
     checkAchievements();
     save();
+    playSound("valid");
     return true;
   }
 
@@ -439,6 +444,7 @@ export const useGame = defineStore("game", () => {
     regenerate();
     layer.value = 1;
     checkAchievements();
+    playSound("publish");
     save();
   }
 
@@ -701,3 +707,8 @@ function scoreWord(word: string, rawUnlocked: boolean, tileValueLevel: number, l
   const categoryMult = rawUnlocked && dict.isRawOnly(word) ? 1.5 : 1;
   return sum * lengthMult * categoryMult;
 }
+
+
+
+
+

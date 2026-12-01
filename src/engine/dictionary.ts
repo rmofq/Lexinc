@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // Dictionary loading and validation.
 let cleanSet: Set<string> | null = null;
 let extraSet: Set<string> | null = null;
@@ -41,7 +42,7 @@ async function loadFromWorker(url: string): Promise<string[]> {
   });
 }
 
-export async function loadClean(url = "data/clean.txt"): Promise<void> {
+export async function loadClean(url = `${import.meta.env.BASE_URL}data/clean.txt`): Promise<void> {
   try {
     const words = await loadFromWorker(url);
     cleanSet = new Set(words);
@@ -56,7 +57,7 @@ export function loadCleanFromText(text: string): void {
   cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
 }
 
-export async function loadExtra(url = "data/extra.txt"): Promise<void> {
+export async function loadExtra(url = `${import.meta.env.BASE_URL}data/extra.txt`): Promise<void> {
   try {
     const words = await loadFromWorker(url);
     extraSet = new Set(words);
