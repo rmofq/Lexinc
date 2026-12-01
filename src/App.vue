@@ -272,6 +272,9 @@ const upgradeList = [
   { id: "tileValue", name: "Tile Value" },
   { id: "lengthMult", name: "Length Multiplier" },
   { id: "idleSpeed", name: "Idle Speed" },
+  { id: "idleGrids", name: "Idle Grid" },
+  { id: "reroll", name: "Reroll Cooldown" },
+  { id: "wildcard", name: "Wildcard Chance" },
 ];
 
 const pagesUpgradeList = [
