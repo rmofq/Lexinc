@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const CLEAN_IN = path.join(ROOT, "public", "data", "scowl_95_clean.txt");
-const RAW_IN = path.join(ROOT, "public", "data", "scowl_95_raw.txt");
+const CLEAN_IN = path.join(ROOT, "data-src", "scowl_95_clean.txt");
+const RAW_IN = path.join(ROOT, "data-src", "scowl_95_raw.txt");
 const OUT_DIR = path.join(ROOT, "public", "data");
 
 function norm(s) {
@@ -33,7 +33,8 @@ fs.writeFileSync(path.join(OUT_DIR, "clean.txt"), cleanNorm.join("\n") + "\n");
 fs.writeFileSync(path.join(OUT_DIR, "extra.txt"), extraNorm.join("\n") + "\n");
 
 console.log("clean:", cleanNorm.length, "extra:", extraNorm.length, "raw-only:", extraNorm.length);
-let maxClean = 0, maxExtra = 0;
+let maxClean = 0,
+  maxExtra = 0;
 for (const w of cleanNorm) if (w.length > maxClean) maxClean = w.length;
 for (const w of extraNorm) if (w.length > maxExtra) maxExtra = w.length;
 console.log("longest clean:", maxClean);

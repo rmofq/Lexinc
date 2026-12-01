@@ -98,41 +98,41 @@ Applied per raw entry, in this exact order:
 
 Test vectors (input -> output, `null` = rejected):
 
-| Input | Output |
-|---|---|
-| couldn't | couldnt |
-| o'clock | oclock |
-| it's | null |
-| a's | null |
-| aaberg's | null |
-| dogs' | dogs |
-| London | london |
-| NASA | nasa |
-| mother-in-law | motherinlaw |
-| by-law | bylaw |
-| x-ray | xray |
-| café | cafe |
-| naïve | naive |
-| O'Brien | obrien |
-| a.m. | am |
-| U.S.A. | usa |
-| a | null (length 1) |
-| straße | null |
-| 3d | null |
-| rock 'n' roll | null |
+| Input                                         | Output                 |
+| --------------------------------------------- | ---------------------- |
+| couldn't                                      | couldnt                |
+| o'clock                                       | oclock                 |
+| it's                                          | null                   |
+| a's                                           | null                   |
+| aaberg's                                      | null                   |
+| dogs'                                         | dogs                   |
+| London                                        | london                 |
+| NASA                                          | nasa                   |
+| mother-in-law                                 | motherinlaw            |
+| by-law                                        | bylaw                  |
+| x-ray                                         | xray                   |
+| café                                          | cafe                   |
+| naïve                                         | naive                  |
+| O'Brien                                       | obrien                 |
+| a.m.                                          | am                     |
+| U.S.A.                                        | usa                    |
+| a                                             | null (length 1)        |
+| straße                                        | null                   |
+| 3d                                            | null                   |
+| rock 'n' roll                                 | null                   |
 | pneumonoultramicroscopicsilicovolcanoconiosis | unchanged (45 letters) |
 
 Expected counts (from the helper's verified implementation, use as build-script tests):
 
-| Measure | Value |
-|---|---|
-| raw lines -> normalized unique | 657,792 -> 487,328 |
-| clean lines -> normalized unique | 425,976 -> 425,950 (26 single letters dropped) |
-| raw-only words (normalized raw minus clean) | 61,378 |
-| raw entries rejected by the `'s` rule | 145,789 |
-| raw entries rejected at step 6 | 58 (one a-z-only entry is over 45 letters) |
-| clean words missing from raw | 0 |
-| longest word | 45 |
+| Measure                                     | Value                                          |
+| ------------------------------------------- | ---------------------------------------------- |
+| raw lines -> normalized unique              | 657,792 -> 487,328                             |
+| clean lines -> normalized unique            | 425,976 -> 425,950 (26 single letters dropped) |
+| raw-only words (normalized raw minus clean) | 61,378                                         |
+| raw entries rejected by the `'s` rule       | 145,789                                        |
+| raw entries rejected at step 6              | 58 (one a-z-only entry is over 45 letters)     |
+| clean words missing from raw                | 0                                              |
+| longest word                                | 45                                             |
 
 Do not use `couldnt` to test clean vs raw: it already exists in clean. Raw-only examples: `aaberg` (proper noun), `aaaa` (acronym), `daeth` (from D'Aeth).
 
@@ -182,14 +182,14 @@ The game must be fully playable without the helper. An in-game **Auto-Solver** (
 
 Working names; the right-side Active Board persists through all of them.
 
-| Layer | Name | Adds | Resets | Keeps |
-|---|---|---|---|---|
-| 0 | Start | Points from words, grid growth, idle grids | n/a | n/a |
-| 1 | Publish | Pages currency, permanent multipliers, idle automation, Unabridged Dictionary milestone | Points, grid, idle grids | Pages and their upgrades |
-| 2 | Adventure | Attack button, enemies with HP, bosses, loot | Layer 1 progress | Pages |
-| 3 | Library | Word Codex: every unique word recorded permanently, collection bonuses, records | Combat progress | Codex |
-| 4 | Tile Forge | Per-letter upgrades (A to Z each has a level), enchanted and special tiles | Library bonuses | Forge |
-| 5 | Multiverse | New dictionaries or alphabets, challenge runs | Almost everything | Meta currency |
+| Layer | Name       | Adds                                                                                    | Resets                   | Keeps                    |
+| ----- | ---------- | --------------------------------------------------------------------------------------- | ------------------------ | ------------------------ |
+| 0     | Start      | Points from words, grid growth, idle grids                                              | n/a                      | n/a                      |
+| 1     | Publish    | Pages currency, permanent multipliers, idle automation, Unabridged Dictionary milestone | Points, grid, idle grids | Pages and their upgrades |
+| 2     | Adventure  | Attack button, enemies with HP, bosses, loot                                            | Layer 1 progress         | Pages                    |
+| 3     | Library    | Word Codex: every unique word recorded permanently, collection bonuses, records         | Combat progress          | Codex                    |
+| 4     | Tile Forge | Per-letter upgrades (A to Z each has a level), enchanted and special tiles              | Library bonuses          | Forge                    |
+| 5     | Multiverse | New dictionaries or alphabets, challenge runs                                           | Almost everything        | Meta currency            |
 
 Pacing target **(guess)**: first prestige in 20 to 30 minutes of play; each later layer roughly 5 to 20 times longer than the previous one.
 
@@ -246,17 +246,17 @@ Available only in debug builds or behind a flag:
 
 Each milestone has exit criteria. Design the next layer's numbers only when its milestone starts.
 
-| ID | Milestone | Exit criteria |
-|---|---|---|
-| M0 | Project setup | Node, Vite, Vue 3, TS, Tailwind, lint/format, git, tests run, deploys to free hosting |
-| M1 | Engine skeleton | Big-number library, delta-time ticker, state store, versioned save/load/export, offline calculation stub, unit tests |
-| M2 | Dictionary pipeline | Build script outputs clean/extra, passes all vectors and counts in 5.2, Worker loading, validation API |
-| M3 | Active Board | 2x2 board, weighted letters, solvability guarantee, select/deselect/Clear, Submit, scoring, fixed rectangle, Clean board toggle, Copy letters; tested end to end with the helper (paste, corner calibration, auto-click, manual submit) |
-| M4 | Upgrades and shop | Grid growth to the cap, tile value, length multiplier, re-roll, distribution; cost curves in the spreadsheet |
-| M5 | Idle side | Simulated mini-grids, upgrades, boost interaction with the board |
-| M6 | First prestige (Publish) | Pages formula, reset rules, upgrade tree, dictionary upgrade milestone |
-| M7 | Polish | Theme, offline progress, achievements, statistics |
-| M8+ | Layer 2 onward | Design numbers first (section 7), then build |
+| ID  | Milestone                | Exit criteria                                                                                                                                                                                                                           |
+| --- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0  | Project setup            | Node, Vite, Vue 3, TS, Tailwind, lint/format, git, tests run, deploys to free hosting                                                                                                                                                   |
+| M1  | Engine skeleton          | Big-number library, delta-time ticker, state store, versioned save/load/export, offline calculation stub, unit tests                                                                                                                    |
+| M2  | Dictionary pipeline      | Build script outputs clean/extra, passes all vectors and counts in 5.2, Worker loading, validation API                                                                                                                                  |
+| M3  | Active Board             | 2x2 board, weighted letters, solvability guarantee, select/deselect/Clear, Submit, scoring, fixed rectangle, Clean board toggle, Copy letters; tested end to end with the helper (paste, corner calibration, auto-click, manual submit) |
+| M4  | Upgrades and shop        | Grid growth to the cap, tile value, length multiplier, re-roll, distribution; cost curves in the spreadsheet                                                                                                                            |
+| M5  | Idle side                | Simulated mini-grids, upgrades, boost interaction with the board                                                                                                                                                                        |
+| M6  | First prestige (Publish) | Pages formula, reset rules, upgrade tree, dictionary upgrade milestone                                                                                                                                                                  |
+| M7  | Polish                   | Theme, offline progress, achievements, statistics                                                                                                                                                                                       |
+| M8+ | Layer 2 onward           | Design numbers first (section 7), then build                                                                                                                                                                                            |
 
 ## 12. Open questions
 
@@ -270,16 +270,16 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 
 ## 13. Decision log
 
-| Date | Decision |
-|---|---|
-| 2026-12-01 | Active Board persists through every layer; idle side on the left |
-| 2026-12-01 | Selection: any tile, any order; Submit by button; the helper only selects tiles |
-| 2026-12-01 | Start on SCOWL 95 clean; raw is a major upgrade |
-| 2026-12-01 | Normalization: drop `'s` entries; strip apostrophes, periods, hyphens; fold diacritics; `^[a-z]{2,45}$`; dedupe |
-| 2026-12-01 | Copy format `RxC:letters`, row-major, `?` wildcard, `.` excluded |
-| 2026-12-01 | Helper calibrates to board corners so grid growth does not break calibration |
-| 2026-12-01 | Stack: TypeScript, Vue 3, Vite, Pinia, Tailwind; break_infinity.js; engine separated from UI |
-| 2026-12-01 | Overview of all layers now; detailed numbers one layer ahead |
-| 2026-12-01 | Debug tools built in from the start |
+| Date       | Decision                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-01 | Active Board persists through every layer; idle side on the left                                                   |
+| 2026-12-01 | Selection: any tile, any order; Submit by button; the helper only selects tiles                                    |
+| 2026-12-01 | Start on SCOWL 95 clean; raw is a major upgrade                                                                    |
+| 2026-12-01 | Normalization: drop `'s` entries; strip apostrophes, periods, hyphens; fold diacritics; `^[a-z]{2,45}$`; dedupe    |
+| 2026-12-01 | Copy format `RxC:letters`, row-major, `?` wildcard, `.` excluded                                                   |
+| 2026-12-01 | Helper calibrates to board corners so grid growth does not break calibration                                       |
+| 2026-12-01 | Stack: TypeScript, Vue 3, Vite, Pinia, Tailwind; break_infinity.js; engine separated from UI                       |
+| 2026-12-01 | Overview of all layers now; detailed numbers one layer ahead                                                       |
+| 2026-12-01 | Debug tools built in from the start                                                                                |
 | 2026-12-01 | Art and image generation handled by a separate agent via `ART_ASSETS.md`; code renders all text and board geometry |
-| 2026-12-01 | Game title: Lexinc |
+| 2026-12-01 | Game title: Lexinc                                                                                                 |

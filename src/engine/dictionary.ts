@@ -26,8 +26,18 @@ export async function loadExtra(url = "/data/extra.txt"): Promise<void> {
   extraSet = new Set(text.split(/\r?\n/).filter(Boolean));
 }
 
-export function unlockRaw() { rawUnlocked = true; }
-export function lockRaw() { rawUnlocked = false; }
-export function isRawUnlocked() { return rawUnlocked; }
-export function cleanSize() { return cleanSet?.size ?? 0; }
-export function extraSize() { return extraSet?.size ?? 0; }
+export function unlockRaw() {
+  rawUnlocked = true;
+}
+export function lockRaw() {
+  rawUnlocked = false;
+}
+export function isRawUnlocked() {
+  return rawUnlocked;
+}
+export function cleanSize() {
+  return cleanSet?.size ?? 0;
+}
+export function extraSize() {
+  return extraSet?.size ?? 0;
+}

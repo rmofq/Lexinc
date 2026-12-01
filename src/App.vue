@@ -18,11 +18,9 @@
           </button>
         </div>
       </div>
-      <button
-        v-if="canPrestige"
-        class="mt-3 px-3 py-1 rounded bg-amber-600"
-        @click="prestige"
-      >Prestige (Publish)</button>
+      <button v-if="canPrestige" class="mt-3 px-3 py-1 rounded bg-amber-600" @click="prestige">
+        Prestige (Publish)
+      </button>
     </section>
     <section class="rounded-xl border border-slate-700 p-3 flex flex-col">
       <h2 class="text-lg font-bold mb-2">Active Board ({{ rows }}x{{ cols }})</h2>
@@ -32,7 +30,9 @@
           :key="i"
           class="aspect-square rounded bg-slate-800 hover:bg-slate-700 text-xl font-bold"
           @click="select(i)"
-        >{{ t }}</button>
+        >
+          {{ t }}
+        </button>
       </div>
       <div class="mt-3 flex gap-2 flex-wrap">
         <button class="px-3 py-1 rounded bg-slate-600" @click="clear">Clear</button>
@@ -41,7 +41,9 @@
         <button class="px-3 py-1 rounded bg-slate-600" @click="growGrid">Grow Grid</button>
         <button class="px-3 py-1 rounded bg-slate-600" @click="unlockRaw">Unlock Raw</button>
       </div>
-      <p class="mt-2 text-sm">Word: <span class="font-mono">{{ word }}</span></p>
+      <p class="mt-2 text-sm">
+        Word: <span class="font-mono">{{ word }}</span>
+      </p>
       <p class="text-sm">Points: {{ points }} | Pages: {{ pages }}</p>
       <p class="text-xs text-slate-500">Words: {{ totalWords }} | Longest: {{ longestWord }}</p>
       <label class="mt-2 text-xs flex items-center gap-2">
@@ -60,7 +62,8 @@ import DebugPanel from "./components/DebugPanel.vue";
 // in template, add <DebugPanel /> at end
 
 const game = useGame();
-const { points, pages, rows, cols, tiles, word, totalWords, longestWord, idleGrids, rawUnlocked } = storeToRefs(game);
+const { points, pages, rows, cols, tiles, word, totalWords, longestWord, idleGrids, rawUnlocked } =
+  storeToRefs(game);
 const cleanBoard = ref(false);
 
 const upgradeList = [
@@ -75,18 +78,42 @@ const upgradeList = [
 
 const idleSpeed = computed(() => 1 + game.level("idleSpeed") * 0.25);
 
-onMounted(() => { game.init(); });
+onMounted(() => {
+  game.init();
+});
 
-function select(i: number) { game.select(i); }
-function clear() { game.clear(); }
-function submit() { game.submit(); }
-function copyLetters() { navigator.clipboard.writeText(game.copyLetters()).catch(() => {}); }
-function growGrid() { game.growGrid(); }
-function unlockRaw() { game.unlockRaw(); }
-function buy(id: string) { game.buy(id); }
-function level(id: string) { return game.level(id); }
-function cost(id: string) { return game.cost(id); }
-function canBuy(id: string) { return game.points.gte(cost(id)); }
-function prestige() { game.prestige(); }
+function select(i: number) {
+  game.select(i);
+}
+function clear() {
+  game.clear();
+}
+function submit() {
+  game.submit();
+}
+function copyLetters() {
+  navigator.clipboard.writeText(game.copyLetters()).catch(() => {});
+}
+function growGrid() {
+  game.growGrid();
+}
+function unlockRaw() {
+  game.unlockRaw();
+}
+function buy(id: string) {
+  game.buy(id);
+}
+function level(id: string) {
+  return game.level(id);
+}
+function cost(id: string) {
+  return game.cost(id);
+}
+function canBuy(id: string) {
+  return game.points.gte(cost(id));
+}
+function prestige() {
+  game.prestige();
+}
 const canPrestige = computed(() => game.canPrestige());
 </script>

@@ -4,7 +4,34 @@ import * as dict from "./dictionary";
 import Break from "break_infinity.js";
 import { costCurve } from "./upgrades";
 
-const TILE_VALUE: Record<string, number> = { A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10 };
+const TILE_VALUE: Record<string, number> = {
+  A: 1,
+  B: 3,
+  C: 3,
+  D: 2,
+  E: 1,
+  F: 4,
+  G: 2,
+  H: 4,
+  I: 1,
+  J: 8,
+  K: 5,
+  L: 1,
+  M: 3,
+  N: 1,
+  O: 1,
+  P: 3,
+  Q: 10,
+  R: 1,
+  S: 1,
+  T: 1,
+  U: 1,
+  V: 4,
+  W: 4,
+  X: 8,
+  Y: 4,
+  Z: 10,
+};
 
 export const useGame = defineStore("game", () => {
   const points = ref(new Break(0));
@@ -17,8 +44,13 @@ export const useGame = defineStore("game", () => {
   const cleanLoaded = ref(false);
   const layer = ref(0); // 0 points, 1 publish, ...
   const upgrades = ref<Record<string, number>>({
-    grid: 0, tileValue: 0, lengthMult: 0, reroll: 0, wildcard: 0,
-    idleGrids: 1, idleSpeed: 0,
+    grid: 0,
+    tileValue: 0,
+    lengthMult: 0,
+    reroll: 0,
+    wildcard: 0,
+    idleGrids: 1,
+    idleSpeed: 0,
   });
   const idleGrids = ref(1);
   const lastTick = ref(performance.now());
@@ -36,10 +68,28 @@ export const useGame = defineStore("game", () => {
     requestAnimationFrame(loop);
   }
 
-  function level(id: string): number { return upgrades.value[id] ?? 0; }
+  function level(id: string): number {
+    return upgrades.value[id] ?? 0;
+  }
   function cost(id: string): number {
-    const base: Record<string, number> = { grid:10, tileValue:25, lengthMult:50, reroll:100, wildcard:200, idleGrids:50, idleSpeed:75 };
-    const growth: Record<string, number> = { grid:2.5, tileValue:3, lengthMult:4, reroll:5, wildcard:6, idleGrids:2, idleSpeed:2.5 };
+    const base: Record<string, number> = {
+      grid: 10,
+      tileValue: 25,
+      lengthMult: 50,
+      reroll: 100,
+      wildcard: 200,
+      idleGrids: 50,
+      idleSpeed: 75,
+    };
+    const growth: Record<string, number> = {
+      grid: 2.5,
+      tileValue: 3,
+      lengthMult: 4,
+      reroll: 5,
+      wildcard: 6,
+      idleGrids: 2,
+      idleSpeed: 2.5,
+    };
     return costCurve(base[id] ?? 10, growth[id] ?? 2, level(id));
   }
   function buy(id: string) {
@@ -62,7 +112,9 @@ export const useGame = defineStore("game", () => {
     if (idx >= 0) selected.value.splice(idx, 1);
     else selected.value.push(i);
   }
-  function clear() { selected.value = []; }
+  function clear() {
+    selected.value = [];
+  }
 
   function submit() {
     const w = word.value;
@@ -82,7 +134,10 @@ export const useGame = defineStore("game", () => {
   function growGrid() {
     if (rows.value < 12) {
       if (cols.value < 12) cols.value++;
-      else { rows.value++; cols.value = 2; }
+      else {
+        rows.value++;
+        cols.value = 2;
+      }
       regenerate();
     }
   }
@@ -118,15 +173,26 @@ export const useGame = defineStore("game", () => {
   }
 
   // prestige: publish
-  function canPrestige(): boolean { return points.value.gte(1000); }
+  function canPrestige(): boolean {
+    return points.value.gte(1000);
+  }
   function prestige() {
     if (!canPrestige()) return;
     const gained = Math.floor(Math.log10(points.value.toNumber() + 1));
     pages.value = pages.value.add(gained);
     // reset
     points.value = new Break(0);
-    rows.value = 2; cols.value = 2;
-    upgrades.value = { grid:0, tileValue:0, lengthMult:0, reroll:0, wildcard:0, idleGrids:1, idleSpeed:0 };
+    rows.value = 2;
+    cols.value = 2;
+    upgrades.value = {
+      grid: 0,
+      tileValue: 0,
+      lengthMult: 0,
+      reroll: 0,
+      wildcard: 0,
+      idleGrids: 1,
+      idleSpeed: 0,
+    };
     idleGrids.value = 1;
     tiles.value = [];
     regenerate();
@@ -135,12 +201,28 @@ export const useGame = defineStore("game", () => {
   }
 
   function copyLetters(): string {
-    const r = rows.value, c = cols.value;
+    const r = rows.value,
+      c = cols.value;
     return `${r}x${c}:${tiles.value.join("")}`;
   }
 
   function save() {
-    const data = { points: points.value.toString(), pages: pages.value.toString(), rows: rows.value, cols: cols.value, tiles: tiles.value, rawUnlocked: rawUnlocked.value, upgrades: upgrades.value, idleGrids: idleGrids.value, totalWords: totalWords.value, longestWord: longestWord.value, codex: [...codex.value], layer: layer.value, lastSave: Date.now(), v: 1 };
+    const data = {
+      points: points.value.toString(),
+      pages: pages.value.toString(),
+      rows: rows.value,
+      cols: cols.value,
+      tiles: tiles.value,
+      rawUnlocked: rawUnlocked.value,
+      upgrades: upgrades.value,
+      idleGrids: idleGrids.value,
+      totalWords: totalWords.value,
+      longestWord: longestWord.value,
+      codex: [...codex.value],
+      layer: layer.value,
+      lastSave: Date.now(),
+      v: 1,
+    };
     localStorage.setItem("lexinc-save", JSON.stringify(data));
   }
   function load(): boolean {
@@ -154,7 +236,9 @@ export const useGame = defineStore("game", () => {
       cols.value = d.cols ?? 2;
       tiles.value = d.tiles ?? [];
       rawUnlocked.value = d.rawUnlocked ?? false;
-      if (rawUnlocked.value) { dict.unlockRaw(); }
+      if (rawUnlocked.value) {
+        dict.unlockRaw();
+      }
       upgrades.value = d.upgrades ?? upgrades.value;
       idleGrids.value = d.idleGrids ?? 1;
       totalWords.value = d.totalWords ?? 0;
@@ -172,14 +256,49 @@ export const useGame = defineStore("game", () => {
         }
       }
       return true;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
-  return { points, pages, rows, cols, tiles, selected, word, rawUnlocked, cleanLoaded, upgrades, idleGrids, totalWords, longestWord, codex, layer, init, level, cost, buy, select, clear, submit, growGrid, unlockRaw, copyLetters, tick, save, load, regenerate, canPrestige: () => points.value.gte(1000), prestige };
+  return {
+    points,
+    pages,
+    rows,
+    cols,
+    tiles,
+    selected,
+    word,
+    rawUnlocked,
+    cleanLoaded,
+    upgrades,
+    idleGrids,
+    totalWords,
+    longestWord,
+    codex,
+    layer,
+    init,
+    level,
+    cost,
+    buy,
+    select,
+    clear,
+    submit,
+    growGrid,
+    unlockRaw,
+    copyLetters,
+    tick,
+    save,
+    load,
+    regenerate,
+    canPrestige: () => points.value.gte(1000),
+    prestige,
+  };
 });
 
 function randomLetterImport(): string {
-  const bag = "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
+  const bag =
+    "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
   return bag[Math.floor(Math.random() * bag.length)];
 }
 
@@ -199,9 +318,15 @@ function generateBoard(rows: number, cols: number): string[] {
   return out;
 }
 
-function scoreWord(word: string, rawUnlocked: boolean, tileValueLevel: number, lengthLevel: number): number {
+function scoreWord(
+  word: string,
+  rawUnlocked: boolean,
+  tileValueLevel: number,
+  lengthLevel: number,
+): number {
   const letters = word.toUpperCase().split("");
-  const sum = letters.reduce((a, l) => a + (TILE_VALUE[l] ?? 1), 0) + tileValueLevel * letters.length;
+  const sum =
+    letters.reduce((a, l) => a + (TILE_VALUE[l] ?? 1), 0) + tileValueLevel * letters.length;
   const lengthMult = Math.pow(word.length, 1.3 + lengthLevel * 0.1);
   const categoryMult = rawUnlocked && dict.isRawOnly(word) ? 1.5 : 1;
   return sum * lengthMult * categoryMult;

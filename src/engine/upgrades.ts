@@ -19,7 +19,13 @@ export function costCurve(base: number, growth: number, level: number): number {
 export const UPGRADE_DEFS = [
   { id: "grid", name: "Grid Growth", desc: "Grow the active board", base: 10, growth: 2.5 },
   { id: "tileValue", name: "Tile Value", desc: "+1 base tile value", base: 25, growth: 3 },
-  { id: "lengthMult", name: "Length Multiplier", desc: "+0.1 length exponent", base: 50, growth: 4 },
+  {
+    id: "lengthMult",
+    name: "Length Multiplier",
+    desc: "+0.1 length exponent",
+    base: 50,
+    growth: 4,
+  },
   { id: "reroll", name: "Free Re-roll", desc: "Re-roll board (cooldown)", base: 100, growth: 5 },
   { id: "wildcard", name: "Wildcard Chance", desc: "+1% wildcard tiles", base: 200, growth: 6 },
   { id: "idleGrids", name: "Idle Grids", desc: "+1 mini-grid", base: 50, growth: 2 },
