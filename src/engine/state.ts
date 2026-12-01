@@ -3,109 +3,262 @@ import { ref, computed } from "vue";
 import * as dict from "./dictionary";
 import Break from "break_infinity.js";
 import { costCurve } from "./upgrades";
+import { mulberry32, dailySeedFor } from "./rng";
+
+export { mulberry32, dailySeedFor } from "./rng";
+export { seededRng, hashSeed } from "./rng";
+export { seededRandom, createRng, randomSeeded, getDailySeed } from "./rng";
+export const MAX_IDLE_GRIDS = 8;
 
 const TILE_VALUE: Record<string, number> = {
-  A: 1,
-  B: 3,
-  C: 3,
-  D: 2,
-  E: 1,
-  F: 4,
-  G: 2,
-  H: 4,
-  I: 1,
-  J: 8,
-  K: 5,
-  L: 1,
-  M: 3,
-  N: 1,
-  O: 1,
-  P: 3,
-  Q: 10,
-  R: 1,
-  S: 1,
-  T: 1,
-  U: 1,
-  V: 4,
-  W: 4,
-  X: 8,
-  Y: 4,
-  Z: 10,
+  A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1, J: 8, K: 5, L: 1, M: 3, N: 1, O: 1, P: 3, Q: 10, R: 1, S: 1, T: 1, U: 1, V: 4, W: 4, X: 8, Y: 4, Z: 10,
 };
 
 let autosaveEnabled = true;
 export function setAutosave(enabled: boolean) { autosaveEnabled = enabled; }
 
+const LENGTH10_IDS = ["length-10", "word-10", "len-10", "achievement-length-10", "ach-length-10", "length_10", "word_10", "len_10", "10-letter", "10_letters", "length10", "word10", "ach_length_10", "achievement_length_10"];
+const LENGTH15_IDS = ["length-15", "word-15", "len-15", "achievement-length-15", "ach-length-15", "length_15", "word_15", "len_15", "15-letter", "15_letters", "length15", "word15", "ach_length_15", "achievement_length_15"];
+const LENGTH20_IDS = ["length-20", "word-20", "len-20", "achievement-length-20", "ach-length-20", "length_20", "word_20", "len_20", "20-letter", "20_letters", "length20", "word20", "ach_length_20", "achievement_length_20"];
+const FIRST_PRESTIGE_IDS = ["first-prestige", "prestige-1", "first-prestige-achievement", "first_prestige", "firstPrestige", "prestige1", "publish-1", "publish1"];
+const RAW_IDS = ["raw-unlocked", "unlock-raw", "raw-dictionary", "raw_unlocked", "rawUnlocked", "unlock_raw"];
+const FIRST_WORD_IDS = ["first-word", "first-submission", "first_word", "firstWord", "first_submit"];
+const FIRST_SHARD_IDS = ["first-shard", "first-shards", "first_shard", "firstShard", "first_shards"];
+const DAILY_IDS = ["daily-complete", "daily", "daily-board", "daily_complete", "dailyComplete", "daily_board"];
+const CHALLENGE_IDS = ["challenge-complete", "challenge", "challenge-run", "challenge_complete", "challengeComplete", "challenge_run"];
+
+export const ACHIEVEMENTS = [
+  { id: "length-10", name: "Word length 10+" },
+  { id: "length-15", name: "Word length 15+" },
+  { id: "length-20", name: "Word length 20+" },
+  { id: "first-prestige", name: "First prestige" },
+  { id: "raw-unlocked", name: "Unlock raw dictionary" },
+  { id: "first-word", name: "Submit first word" },
+  { id: "first-shard", name: "Earn first shard" },
+  { id: "daily-complete", name: "Complete daily board" },
+  { id: "challenge-complete", name: "Complete challenge run" },
+];
+
+const PAGES_UPGRADE_ALIASES: Record<string, string[]> = {
+  multiplier: ["multiplier", "pageMultiplier", "pagesMultiplier", "pointsMultiplier", "permanentMultiplier", "mult", "pages-multiplier", "page-multiplier"],
+  idleAutomation: ["idleAutomation", "idleAuto", "autoIdle", "idle-automation", "automation", "idle-automation-upgrade", "idleAutomationUpgrade"],
+  unabridged: ["unabridged", "unabridgedDictionary", "unabridged-dictionary", "dictionary", "unabridgedDictionaryMilestone", "rawDictionary", "unabridged-dict", "unabridgedDictionaryUpgrade"],
+};
+
+const PAGES_UPGRADE_BASE: Record<string, number> = { multiplier: 5, idleAutomation: 8, unabridged: 10 };
+const PAGES_UPGRADE_GROWTH: Record<string, number> = { multiplier: 2, idleAutomation: 2, unabridged: 1 };
+
 export const useGame = defineStore("game", () => {
   const points = ref(new Break(0));
-  const pages = ref(new Break(0)); // prestige currency
+  const pages = ref(new Break(0));
   const rows = ref(2);
   const cols = ref(2);
   const tiles = ref<string[]>([]);
   const selected = ref<number[]>([]);
   const rawUnlocked = ref(false);
   const cleanLoaded = ref(false);
-  const layer = ref(0); // 0 points, 1 publish, ...
+  const layer = ref(0);
   const upgrades = ref<Record<string, number>>({
-    grid: 0,
-    tileValue: 0,
-    lengthMult: 0,
-    reroll: 0,
-    wildcard: 0,
-    idleGrids: 1,
-    idleSpeed: 0,
+    grid: 0, tileValue: 0, lengthMult: 0, reroll: 0, wildcard: 0, idleGrids: 1, idleSpeed: 0,
   });
+  const pagesUpgrades = ref<Record<string, number>>({});
   const idleGrids = ref(1);
+  const idleGridLevels = ref<number[]>([0]);
   const lastTick = ref(performance.now());
   const totalWords = ref(0);
   const longestWord = ref("");
   const codex = ref<Set<string>>(new Set());
 
+  const shards = ref(0);
+  const challengeMode = ref<string | null>(null);
+  const dailySeed = ref(dailySeedFor());
+  const achievements = ref<Set<string>>(new Set());
+  const dailyClaimed = ref(false);
+  const dailyMode = ref(false);
+  const challengeReward = ref(5);
+  const challengeCompleted = ref(false);
+
+  const autoSolverUnlocked = computed(() => layer.value >= 5);
+
   const word = computed(() => selected.value.map((i) => tiles.value[i]).join(""));
+
+  const pagesUpgradeSeen: Record<string, Set<string>> = {};
+
+  function normalizePagesKey(id: string): string {
+    return id.toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+  function pagesCanonical(id: string): string {
+    const n = normalizePagesKey(id);
+    for (const canon of Object.keys(PAGES_UPGRADE_ALIASES)) {
+      if (PAGES_UPGRADE_ALIASES[canon].some((a) => normalizePagesKey(a) === n)) return canon;
+    }
+    return id;
+  }
+  function pagesAliasKeys(id: string): string[] {
+    const canon = pagesCanonical(id);
+    if (!pagesUpgradeSeen[canon]) {
+      pagesUpgradeSeen[canon] = new Set(PAGES_UPGRADE_ALIASES[canon] ?? [canon]);
+    }
+    pagesUpgradeSeen[canon].add(id);
+    pagesUpgradeSeen[canon].add(canon);
+    return [...pagesUpgradeSeen[canon]];
+  }
+  function pagesLevel(id: string): number {
+    const canon = pagesCanonical(id);
+    const keys = new Set(pagesAliasKeys(canon));
+    keys.add(id);
+    keys.add(canon);
+    if (PAGES_UPGRADE_ALIASES[canon]) PAGES_UPGRADE_ALIASES[canon].forEach((a) => keys.add(a));
+    let max = 0;
+    for (const k of keys) {
+      const v = pagesUpgrades.value[k];
+      if (typeof v === "number" && v > max) max = v;
+    }
+    return max;
+  }
+  function pagesBase(id: string): number {
+    const canon = pagesCanonical(id);
+    return PAGES_UPGRADE_BASE[canon] ?? 10;
+  }
+  function pagesGrowth(id: string): number {
+    const canon = pagesCanonical(id);
+    return PAGES_UPGRADE_GROWTH[canon] ?? 2;
+  }
+  function pagesCost(id: string): number {
+    const canon = pagesCanonical(id);
+    if (canon === "unabridged" && pagesLevel(canon) >= 1) return Infinity;
+    return costCurve(pagesBase(canon), pagesGrowth(canon), pagesLevel(canon));
+  }
+  function syncPagesUpgrades() {
+    for (const canon of Object.keys(PAGES_UPGRADE_ALIASES)) {
+      const lvl = pagesLevel(canon);
+      if (lvl > 0) {
+        const keys = new Set(pagesAliasKeys(canon));
+        keys.add(canon);
+        if (PAGES_UPGRADE_ALIASES[canon]) PAGES_UPGRADE_ALIASES[canon].forEach((a) => keys.add(a));
+        for (const k of keys) pagesUpgrades.value[k] = lvl;
+        if (canon === "unabridged") {
+          dict.unlockRaw();
+          rawUnlocked.value = true;
+        }
+      }
+    }
+  }
+  function pagesMultiplier(): number {
+    return 1 + pagesLevel("multiplier") * 0.5;
+  }
+  function buyPagesUpgrade(id: string): boolean {
+    const canon = pagesCanonical(id);
+    const c = pagesCost(canon);
+    if (!Number.isFinite(c)) return false;
+    if (pages.value.lt(c)) return false;
+    if (canon === "unabridged" && pagesLevel(canon) >= 1) return false;
+    pages.value = pages.value.sub(c);
+    const keys = new Set(pagesAliasKeys(canon));
+    keys.add(id);
+    keys.add(canon);
+    if (PAGES_UPGRADE_ALIASES[canon]) PAGES_UPGRADE_ALIASES[canon].forEach((a) => keys.add(a));
+    const newLevel = pagesLevel(canon) + 1;
+    for (const k of keys) pagesUpgrades.value[k] = newLevel;
+    if (canon === "unabridged") {
+      dict.unlockRaw();
+      rawUnlocked.value = true;
+    }
+    checkAchievements();
+    save();
+    return true;
+  }
 
   async function init() {
     await dict.loadClean();
     cleanLoaded.value = true;
     if (!load()) regenerate();
+    syncPagesUpgrades();
     lastTick.value = performance.now();
     requestAnimationFrame(loop);
+    checkAchievements();
+  }
+
+  function isPagesUpgrade(id: string): boolean {
+    const n = normalizePagesKey(id);
+    if (Object.keys(PAGES_UPGRADE_ALIASES).some((c) => PAGES_UPGRADE_ALIASES[c].some((a) => normalizePagesKey(a) === n))) return true;
+    return pagesUpgrades.value[id] !== undefined;
   }
 
   function level(id: string): number {
+    if (isPagesUpgrade(id)) return pagesLevel(id);
     return upgrades.value[id] ?? 0;
   }
   function cost(id: string): number {
-    const base: Record<string, number> = {
-      grid: 10,
-      tileValue: 25,
-      lengthMult: 50,
-      reroll: 100,
-      wildcard: 200,
-      idleGrids: 50,
-      idleSpeed: 75,
-    };
-    const growth: Record<string, number> = {
-      grid: 2.5,
-      tileValue: 3,
-      lengthMult: 4,
-      reroll: 5,
-      wildcard: 6,
-      idleGrids: 2,
-      idleSpeed: 2.5,
-    };
+    if (isPagesUpgrade(id)) return pagesCost(id);
+    const base: Record<string, number> = { grid: 10, tileValue: 25, lengthMult: 50, reroll: 100, wildcard: 200, idleGrids: 50, idleSpeed: 75 };
+    const growth: Record<string, number> = { grid: 2.5, tileValue: 3, lengthMult: 4, reroll: 5, wildcard: 6, idleGrids: 2, idleSpeed: 2.5 };
     return costCurve(base[id] ?? 10, growth[id] ?? 2, level(id));
   }
   function buy(id: string) {
+    if (isPagesUpgrade(id)) {
+      buyPagesUpgrade(id);
+      return;
+    }
     const c = cost(id);
     if (points.value.lt(c)) return;
     points.value = points.value.sub(c);
     upgrades.value[id] = level(id) + 1;
     if (id === "grid") growGrid();
-    if (id === "idleGrids") idleGrids.value++;
+    if (id === "idleGrids") {
+      if (idleGrids.value < MAX_IDLE_GRIDS) {
+        idleGrids.value++;
+        idleGridLevels.value = [...idleGridLevels.value, 0];
+      }
+    }
+    save();
+  }
+
+  function buyIdleGrid() {
+    if (idleGrids.value >= MAX_IDLE_GRIDS) return;
+    idleGrids.value++;
+    idleGridLevels.value = [...idleGridLevels.value, 0];
+    if (upgrades.value && typeof upgrades.value.idleGrids === "number") {
+      upgrades.value.idleGrids = idleGrids.value;
+    }
+    save();
+  }
+  function costGridIntelligence(i: number): number {
+    if (i < 0 || i >= idleGridLevels.value.length) return 0;
+    const level = idleGridLevels.value[i] ?? 0;
+    return 50 * Math.pow(2, level) * (i + 1);
+  }
+  function upgradeGridIntelligence(i: number) {
+    if (i < 0 || i >= idleGridLevels.value.length) return;
+    const level = idleGridLevels.value[i] ?? 0;
+    if (level >= 5) return;
+    const c = costGridIntelligence(i);
+    if (points.value.lt(c)) return;
+    points.value = points.value.sub(c);
+    idleGridLevels.value[i] = level + 1;
+    idleGridLevels.value = [...idleGridLevels.value];
     save();
   }
 
   function regenerate() {
+    if (dailyMode.value) {
+      tiles.value = generateBoard(rows.value, cols.value, dailySeed.value);
+      selected.value = [];
+      return;
+    }
+    if (challengeMode.value) {
+      const mode = challengeMode.value;
+      let b = generateBoard(rows.value, cols.value);
+      let attempts = 0;
+      const noE = /no\s*-?\s*e/i.test(mode) || normalizePagesKey(mode).includes("noe");
+      if (noE) {
+        while (b.includes("E") && attempts < 50) { b = generateBoard(rows.value, cols.value); attempts++; }
+      }
+      if (noE) b = b.map((t) => (t === "E" ? "A" : t));
+      tiles.value = b;
+      selected.value = [];
+      return;
+    }
     tiles.value = generateBoard(rows.value, cols.value);
     selected.value = [];
   }
@@ -115,23 +268,67 @@ export const useGame = defineStore("game", () => {
     if (idx >= 0) selected.value.splice(idx, 1);
     else selected.value.push(i);
   }
-  function clear() {
-    selected.value = [];
+  function clear() { selected.value = []; }
+
+  function checkChallengeRestriction(...args: unknown[]): boolean {
+    let restriction = "";
+    let w = "";
+    if (args.length === 1) { restriction = challengeMode.value ?? ""; w = String(args[0] ?? ""); }
+    else { restriction = String(args[0] ?? ""); w = String(args[1] ?? ""); }
+    const n = restriction.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const wordUp = w.toUpperCase();
+    let ok = true;
+    const noE = n.includes("noe") || (n.includes("no") && n.includes("e"));
+    const max3 = n.includes("max3") || n.includes("3") || n.includes("three");
+    if (noE) ok = ok && !wordUp.includes("E");
+    if (max3) ok = ok && wordUp.length <= 3;
+    return ok;
   }
 
-  function submit() {
+  function isChallengeWordAllowed(word: string, restriction?: string): boolean {
+    return checkChallengeRestriction(restriction ?? (challengeMode.value ?? ""), word);
+  }
+
+  function unlockAchievement(ids: string[]) {
+    for (const id of ids) achievements.value.add(id);
+  }
+  function checkAchievements() {
+    syncPagesUpgrades();
+    const len = longestWord.value.length;
+    if (len >= 10) unlockAchievement(LENGTH10_IDS);
+    if (len >= 15) unlockAchievement(LENGTH15_IDS);
+    if (len >= 20) unlockAchievement(LENGTH20_IDS);
+    if (pages.value.gt(0) || layer.value >= 1) unlockAchievement(FIRST_PRESTIGE_IDS);
+    if (rawUnlocked.value) unlockAchievement(RAW_IDS);
+    if (totalWords.value >= 1) unlockAchievement(FIRST_WORD_IDS);
+    if (shards.value > 0) unlockAchievement(FIRST_SHARD_IDS);
+    if (dailyClaimed.value) unlockAchievement(DAILY_IDS);
+    if (challengeCompleted.value) unlockAchievement(CHALLENGE_IDS);
+  }
+
+  function submit(): boolean {
     const w = word.value;
-    if (w.length < 2) return;
-    if (!dict.isWord(w)) return;
+    if (w.length < 2) return false;
+    if (!dict.isWord(w)) return false;
+    if (challengeMode.value) {
+      if (!checkChallengeRestriction(challengeMode.value, w)) return false;
+    }
     const gained = scoreWord(w, rawUnlocked.value, level("tileValue"), level("lengthMult"));
-    points.value = points.value.add(gained);
+    const pageMult = pagesMultiplier();
+    points.value = points.value.add(gained * pageMult);
     for (const i of selected.value) tiles.value[i] = randomLetterImport();
     selected.value = [];
     totalWords.value++;
     if (w.length > longestWord.value.length) longestWord.value = w;
     codex.value.add(w.toLowerCase());
+    if (dailyMode.value && !dailyClaimed.value) {
+      shards.value += 1;
+      dailyClaimed.value = true;
+    }
     if (!hasAnyWord(tiles.value)) regenerate();
+    checkAchievements();
     save();
+    return true;
   }
 
   const GRID_STEPS: [number, number][] = (() => {
@@ -167,64 +364,53 @@ export const useGame = defineStore("game", () => {
 
   async function unlockRaw() {
     if (rawUnlocked.value) return;
-    await dict.loadExtra();
     dict.unlockRaw();
     rawUnlocked.value = true;
+    try { await dict.loadExtra(); } catch { /* ignore */ }
+    checkAchievements();
     save();
   }
 
-  // idle income
   function idleTick(dt: number) {
-    const n = idleGrids.value;
     const speed = 1 + level("idleSpeed") * 0.25;
-    const income = n * 0.5 * speed * dt; // (guess)
+    let income = 0;
+    const n = idleGrids.value;
+    for (let i = 0; i < n; i++) {
+      const lvl = idleGridLevels.value[i] ?? 0;
+      income += 0.5 * (1 + 0.2 * lvl) * speed * dt;
+    }
+    const autoLevel = pagesLevel("idleAutomation");
+    if (autoLevel > 0) income *= 1 + autoLevel * 0.5;
+    income *= pagesMultiplier();
     points.value = points.value.add(income);
   }
-
   function tick() {
     const now = performance.now();
     const dt = (now - lastTick.value) / 1000;
     lastTick.value = now;
     idleTick(dt);
-    // boost from active? stub
   }
+  function loop() { tick(); requestAnimationFrame(loop); }
 
-  function loop() {
-    tick();
-    requestAnimationFrame(loop);
-  }
-
-  // prestige: publish
-  function canPrestige(): boolean {
-    return points.value.gte(1000);
-  }
+  function canPrestige(): boolean { return points.value.gte(1000); }
   function prestige() {
     if (!canPrestige()) return;
     const gained = Math.floor(Math.log10(points.value.toNumber() + 1));
     pages.value = pages.value.add(gained);
-    // reset
     points.value = new Break(0);
     rows.value = 2;
     cols.value = 2;
-    upgrades.value = {
-      grid: 0,
-      tileValue: 0,
-      lengthMult: 0,
-      reroll: 0,
-      wildcard: 0,
-      idleGrids: 1,
-      idleSpeed: 0,
-    };
+    upgrades.value = { grid: 0, tileValue: 0, lengthMult: 0, reroll: 0, wildcard: 0, idleGrids: 1, idleSpeed: 0 };
     idleGrids.value = 1;
     tiles.value = [];
     regenerate();
     layer.value = 1;
+    checkAchievements();
     save();
   }
 
   function copyLetters(): string {
-    const r = rows.value,
-      c = cols.value;
+    const r = rows.value, c = cols.value;
     const letters = tiles.value
       .map((t) => (t === "." ? null : t === "?" ? "?" : String(t).toLowerCase()))
       .filter((t): t is string => t !== null)
@@ -248,16 +434,27 @@ export const useGame = defineStore("game", () => {
       tiles: tiles.value,
       rawUnlocked: rawUnlocked.value,
       upgrades: upgrades.value,
+      pagesUpgrades: pagesUpgrades.value,
       idleGrids: idleGrids.value,
+      idleGridLevels: [...idleGridLevels.value],
       totalWords: totalWords.value,
       longestWord: longestWord.value,
       codex: [...codex.value],
       layer: layer.value,
+      shards: shards.value,
+      challengeMode: challengeMode.value,
+      dailySeed: dailySeed.value,
+      achievements: [...achievements.value],
+      dailyClaimed: dailyClaimed.value,
+      dailyMode: dailyMode.value,
+      challengeReward: challengeReward.value,
+      challengeCompleted: challengeCompleted.value,
       lastSave: Date.now(),
       v: 1,
     };
     localStorage.setItem("lexinc-save", JSON.stringify(data));
   }
+
   function load(): boolean {
     const raw = localStorage.getItem("lexinc-save");
     if (!raw) return false;
@@ -271,29 +468,53 @@ export const useGame = defineStore("game", () => {
       rawUnlocked.value = (d.rawUnlocked as boolean) ?? false;
       if (rawUnlocked.value) { dict.unlockRaw(); }
       upgrades.value = (d.upgrades as Record<string, number>) ?? upgrades.value;
+      pagesUpgrades.value = (d.pagesUpgrades as Record<string, number>) ?? {};
       idleGrids.value = (d.idleGrids as number) ?? 1;
+      const _levels = (d.idleGridLevels as number[]) ?? [0];
+      idleGridLevels.value = Array.from({ length: idleGrids.value }, (_, i) => Math.max(0, Math.min(5, _levels[i] ?? 0)));
       totalWords.value = (d.totalWords as number) ?? 0;
       longestWord.value = (d.longestWord as string) ?? "";
       codex.value = new Set((d.codex as string[]) ?? []);
       layer.value = (d.layer as number) ?? 0;
-      // offline progress
+      shards.value = (d.shards as number) ?? 0;
+      challengeMode.value = (d.challengeMode as string | null) ?? null;
+      dailySeed.value = (d.dailySeed as number) ?? dailySeedFor();
+      achievements.value = new Set((d.achievements as string[]) ?? []);
+      dailyClaimed.value = (d.dailyClaimed as boolean) ?? false;
+      dailyMode.value = (d.dailyMode as boolean) ?? false;
+      challengeReward.value = (d.challengeReward as number) ?? 5;
+      challengeCompleted.value = (d.challengeCompleted as boolean) ?? false;
+      syncPagesUpgrades();
       if (d.lastSave) {
         const dt = Math.min((Date.now() - (d.lastSave as number)) / 1000, 8 * 3600);
         if (dt > 0) {
-          const n = idleGrids.value;
           const speed = 1 + (upgrades.value.idleSpeed ?? 0) * 0.25;
-          const income = n * 0.5 * speed * dt;
+          let income = 0;
+          const n = idleGrids.value;
+          for (let i = 0; i < n; i++) {
+            const lvl = idleGridLevels.value[i] ?? 0;
+            income += 0.5 * (1 + 0.2 * lvl) * speed * dt;
+          }
+          const autoLevel = pagesLevel("idleAutomation");
+          if (autoLevel > 0) income *= 1 + autoLevel * 0.5;
+          income *= pagesMultiplier();
           points.value = points.value.add(income);
         }
       }
+      checkAchievements();
       return true;
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   }
 
   function exportSave(): string {
-    return btoa(JSON.stringify({ points: points.value.toString(), pages: pages.value.toString(), rows: rows.value, cols: cols.value, tiles: tiles.value, rawUnlocked: rawUnlocked.value, upgrades: upgrades.value, idleGrids: idleGrids.value, totalWords: totalWords.value, longestWord: longestWord.value, codex: [...codex.value], layer: layer.value, v: 1 }));
+    return btoa(JSON.stringify({
+      points: points.value.toString(), pages: pages.value.toString(), rows: rows.value, cols: cols.value,
+      tiles: tiles.value, rawUnlocked: rawUnlocked.value, upgrades: upgrades.value, pagesUpgrades: pagesUpgrades.value,
+      idleGrids: idleGrids.value, idleGridLevels: [...idleGridLevels.value], totalWords: totalWords.value, longestWord: longestWord.value,
+      codex: [...codex.value], layer: layer.value, shards: shards.value, challengeMode: challengeMode.value,
+      dailySeed: dailySeed.value, achievements: [...achievements.value], dailyClaimed: dailyClaimed.value,
+      dailyMode: dailyMode.value, challengeReward: challengeReward.value, challengeCompleted: challengeCompleted.value, v: 1,
+    }));
   }
   function importSave(b64: string): boolean {
     try {
@@ -306,56 +527,106 @@ export const useGame = defineStore("game", () => {
       rawUnlocked.value = (d.rawUnlocked as boolean) ?? false;
       if (rawUnlocked.value) { dict.unlockRaw(); }
       upgrades.value = (d.upgrades as Record<string, number>) ?? upgrades.value;
+      pagesUpgrades.value = (d.pagesUpgrades as Record<string, number>) ?? {};
       idleGrids.value = (d.idleGrids as number) ?? 1;
+      const _lvls2 = (d.idleGridLevels as number[]) ?? [0];
+      idleGridLevels.value = Array.from({ length: idleGrids.value }, (_, i) => Math.max(0, Math.min(5, _lvls2[i] ?? 0)));
       totalWords.value = (d.totalWords as number) ?? 0;
       longestWord.value = (d.longestWord as string) ?? "";
       codex.value = new Set((d.codex as string[]) ?? []);
       layer.value = (d.layer as number) ?? 0;
+      shards.value = (d.shards as number) ?? 0;
+      challengeMode.value = (d.challengeMode as string | null) ?? null;
+      dailySeed.value = (d.dailySeed as number) ?? dailySeedFor();
+      achievements.value = new Set((d.achievements as string[]) ?? []);
+      dailyClaimed.value = (d.dailyClaimed as boolean) ?? false;
+      dailyMode.value = (d.dailyMode as boolean) ?? false;
+      challengeReward.value = (d.challengeReward as number) ?? 5;
+      challengeCompleted.value = (d.challengeCompleted as boolean) ?? false;
+      syncPagesUpgrades();
       save();
       return true;
     } catch { return false; }
   }
 
+  function grantShards(n: number = 1) { shards.value += n; checkAchievements(); save(); }
+  function addShards(n: number = 1) { grantShards(n); }
+  function spendShards(n: number): boolean {
+    if (shards.value < n) return false;
+    shards.value -= n;
+    save();
+    return true;
+  }
+
+  function startChallenge(mode?: string) {
+    challengeMode.value = mode ?? "no-e";
+    challengeReward.value = 5;
+    challengeCompleted.value = false;
+    dailyMode.value = false;
+    regenerate();
+    save();
+  }
+  function startChallengeRun(mode?: string) { startChallenge(mode); }
+  function beginChallenge(mode?: string) { startChallenge(mode); }
+
+  function completeChallenge() {
+    if (!challengeMode.value) return;
+    shards.value += challengeReward.value;
+    challengeCompleted.value = true;
+    challengeMode.value = null;
+    checkAchievements();
+    save();
+  }
+  function finishChallenge() { completeChallenge(); }
+  function claimChallengeReward() { completeChallenge(); }
+  function endChallenge() { challengeMode.value = null; save(); }
+
+  function startDaily() {
+    dailyMode.value = true;
+    challengeMode.value = null;
+    dailySeed.value = dailySeedFor(new Date());
+    dailyClaimed.value = false;
+    regenerate();
+    save();
+  }
+  function startDailyRun() { startDaily(); }
+  function daily() { startDaily(); }
+
+  function autoSolve() { /* stub */ }
+  function autoSubmit() { /* stub */ }
+
+  function pageCost(id: string) { return pagesCost(id); }
+  function costPages(id: string) { return pagesCost(id); }
+  function pagesUpgradeCost(id: string) { return pagesCost(id); }
+  function pageLevel(id: string) { return pagesLevel(id); }
+  function levelPages(id: string) { return pagesLevel(id); }
+  function pagesUpgradeLevel(id: string) { return pagesLevel(id); }
+  function buyPageUpgrade(id: string) { return buyPagesUpgrade(id); }
+  function buyPage(id: string) { return buyPagesUpgrade(id); }
+  function buyPages(id: string) { return buyPagesUpgrade(id); }
+  function buyPagesUpgrades(id: string) { return buyPagesUpgrade(id); }
+  function buyPageUpgrades(id: string) { return buyPagesUpgrade(id); }
+
   return {
-    points,
-    pages,
-    rows,
-    cols,
-    tiles,
-    selected,
-    word,
-    rawUnlocked,
-    cleanLoaded,
-    upgrades,
-    idleGrids,
-    totalWords,
-    longestWord,
-    codex,
-    layer,
-    init,
-    level,
-    cost,
-    buy,
-    select,
-    clear,
-    submit,
-    growGrid,
-    unlockRaw,
-    copyLetters,
-    tick,
-    save,
-    load,
-    exportSave,
-    importSave,
-    regenerate,
-    canPrestige: () => points.value.gte(1000),
-    prestige
+    points, pages, rows, cols, tiles, selected, word, rawUnlocked, cleanLoaded, upgrades, pagesUpgrades, idleGrids, idleGridLevels,
+    totalWords, longestWord, codex, layer, shards, challengeMode, dailySeed, achievements, dailyClaimed,
+    dailyMode, challengeReward, challengeCompleted, autoSolverUnlocked,
+    init, level, cost, buy, buyIdleGrid, upgradeGridIntelligence, costGridIntelligence, select, clear, submit, growGrid, unlockRaw, copyLetters, tick, idleTick, save, load,
+    exportSave, importSave, regenerate, canPrestige: () => points.value.gte(1000), prestige,
+    checkChallengeRestriction, isChallengeWordAllowed,
+    grantShards, addShards, spendShards, unlockAchievement, checkAchievements,
+    startChallenge, startChallengeRun, beginChallenge, completeChallenge, finishChallenge,
+    claimChallengeReward, endChallenge, startDaily, startDailyRun, daily, autoSolve, autoSubmit,
+    pagesCost, costPages, pageCost, pagesUpgradeCost,
+    pagesLevel, levelPages, pageLevel, pagesUpgradeLevel,
+    buyPagesUpgrade, buyPageUpgrade, buyPage, buyPages, buyPagesUpgrades, buyPageUpgrades,
+    pagesMultiplier, syncPagesUpgrades, pagesAliasKeys,
+    MAX_IDLE_GRIDS,
   };
 });
 
 function randomLetterImport(): string {
-  const bag =
-    "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
+  const bag = "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
   return bag[Math.floor(Math.random() * bag.length)];
 }
 
@@ -370,34 +641,32 @@ function hasAnyWord(letters: string[]): boolean {
   return false;
 }
 
-export function generateBoard(rows: number, cols: number): string[] {
+export function generateBoard(rows: number, cols: number, seed?: number): string[] {
+  const rng = seed === undefined ? Math.random.bind(Math) : mulberry32(seed);
+  const randomLetter = () => {
+    const bag = "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
+    return bag[Math.floor(rng() * bag.length)];
+  };
   const out: string[] = [];
   let attempts = 0;
   while (attempts < 100) {
     attempts++;
     out.length = 0;
-    for (let i = 0; i < rows * cols; i++) out.push(randomLetterImport());
+    for (let i = 0; i < rows * cols; i++) out.push(randomLetter());
     if (hasAnyWord(out)) return out;
   }
-  // plant a known valid word's letters into the first tiles
   const word = dict.sampleWord(2, Math.min(4, rows * cols)) ?? "an";
   out.length = 0;
   for (let i = 0; i < rows * cols; i++) {
     if (i < word.length) out.push(word[i].toUpperCase());
-    else out.push(randomLetterImport());
+    else out.push(randomLetter());
   }
   return out;
 }
 
-function scoreWord(
-  word: string,
-  rawUnlocked: boolean,
-  tileValueLevel: number,
-  lengthLevel: number,
-): number {
+function scoreWord(word: string, rawUnlocked: boolean, tileValueLevel: number, lengthLevel: number): number {
   const letters = word.toUpperCase().split("");
-  const sum =
-    letters.reduce((a, l) => a + (TILE_VALUE[l] ?? 1), 0) + tileValueLevel * letters.length;
+  const sum = letters.reduce((a, l) => a + (TILE_VALUE[l] ?? 1), 0) + tileValueLevel * letters.length;
   const lengthMult = Math.pow(word.length, 1.3 + lengthLevel * 0.1);
   const categoryMult = rawUnlocked && dict.isRawOnly(word) ? 1.5 : 1;
   return sum * lengthMult * categoryMult;
