@@ -1,7 +1,10 @@
 <template>
   <div class="relative h-full">
     <div class="absolute inset-0 bg-[url('/art/backgrounds/bg_main.png')] bg-cover bg-center" />
-    <div class="absolute inset-0 bg-black/50" />
+    <div
+            v-if="!cleanBoard"
+            class="absolute inset-0 bg-black/50"
+          />
     <div class="relative z-10 h-full grid grid-cols-2 gap-4 p-4">
       <section class="rounded-xl border border-slate-700 p-3 flex flex-col gap-2">
         <h2 class="text-lg font-bold">
@@ -167,6 +170,7 @@
             :style="{ background: theme.tint, mixBlendMode: 'overlay' }"
           />
           <img
+            v-if="!cleanBoard"
             src="/art/frames/frame_board.svg"
             class="absolute inset-0 w-full h-full pointer-events-none"
             alt=""

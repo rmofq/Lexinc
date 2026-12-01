@@ -26,19 +26,46 @@ export function isRawOnly(w: string): boolean {
   return extraSet !== null && extraSet.has(w.toLowerCase());
 }
 
+async function loadFromWorker(url: string): Promise<string[]> {
+  const worker = new Worker(new URL("./dictWorker.ts", import.meta.url), { type: "module" });
+  return new Promise((resolve, reject) => {
+    worker.onmessage = (e: MessageEvent<{ words: string[] }>) => {
+      resolve(e.data.words);
+      worker.terminate();
+    };
+    worker.onerror = (err) => {
+      worker.terminate();
+      reject(err);
+    };
+    worker.postMessage({ url });
+  });
+}
+
 export async function loadClean(url = "data/clean.txt"): Promise<void> {
-  const res = await fetch(url);
-  const text = await res.text();
-  cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
+  try {
+    const words = await loadFromWorker(url);
+    cleanSet = new Set(words);
+    return;
+  } catch {
+    const res = await fetch(url);
+    const text = await res.text();
+    cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
+  }
 }
 export function loadCleanFromText(text: string): void {
   cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
 }
 
 export async function loadExtra(url = "data/extra.txt"): Promise<void> {
-  const res = await fetch(url);
-  const text = await res.text();
-  extraSet = new Set(text.split(/\r?\n/).filter(Boolean));
+  try {
+    const words = await loadFromWorker(url);
+    extraSet = new Set(words);
+    return;
+  } catch {
+    const res = await fetch(url);
+    const text = await res.text();
+    extraSet = new Set(text.split(/\r?\n/).filter(Boolean));
+  }
 }
 
 export function unlockRaw() {
