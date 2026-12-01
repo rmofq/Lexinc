@@ -16,7 +16,7 @@ function makeStorage() {
 
 describe("copyLetters format", () => {
   beforeEach(() => {
-    (globalThis as any).localStorage = makeStorage();
+    globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
   });
   it("2x2", () => {

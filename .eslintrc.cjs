@@ -11,6 +11,12 @@ module.exports = {
         "no-restricted-imports": ["error", { patterns: ["vue", "pinia", "vue/*", "pinia/*"] }],
       },
     },
+    {
+      files: ["**/*.test.ts"],
+      rules: {
+        "no-restricted-imports": "off",
+      },
+    },
   ],
   rules: {},
 };

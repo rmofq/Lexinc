@@ -17,7 +17,7 @@ function makeStorage() {
 
 describe("save round trip", () => {
   beforeEach(() => {
-    (globalThis as any).localStorage = makeStorage();
+    globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
   });
   it("restores state", () => {
@@ -71,11 +71,11 @@ describe("save round trip", () => {
 
 describe("old-version save fixture", () => {
   beforeEach(() => {
-    (globalThis as any).localStorage = makeStorage();
+    globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
   });
   it("v0 save (no v) loads with defaults", () => {
-    (globalThis as any).localStorage.setItem("lexinc-save", JSON.stringify({}));
+    globalThis.localStorage.setItem("lexinc-save", JSON.stringify({}));
     const g = useGame();
     const ok = g.load();
     expect(ok).toBe(true);
@@ -91,7 +91,7 @@ describe("old-version save fixture", () => {
 
 describe("offline 8h cap", () => {
   beforeEach(() => {
-    (globalThis as any).localStorage = makeStorage();
+    globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
   });
   it("applies only 8h for 10h idle", () => {

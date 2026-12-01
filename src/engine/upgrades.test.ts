@@ -18,7 +18,7 @@ function makeStorage() {
 
 describe("upgrade costs", () => {
   beforeEach(() => {
-    (globalThis as any).localStorage = makeStorage();
+    globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
   });
   it("monotonic", () => {

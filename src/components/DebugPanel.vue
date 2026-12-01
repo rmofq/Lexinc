@@ -3,16 +3,46 @@
     v-if="show"
     class="fixed bottom-2 right-2 bg-slate-900 border border-slate-600 rounded p-2 text-xs z-50 max-w-xs"
   >
-    <div class="font-bold mb-1">Debug</div>
+    <div class="font-bold mb-1">
+      Debug
+    </div>
     <div class="flex flex-col gap-1">
-      <button class="px-2 py-0.5 bg-slate-700 rounded" @click="skip(60)">+1 min</button>
-      <button class="px-2 py-0.5 bg-slate-700 rounded" @click="skip(3600)">+1 hour</button>
-      <button class="px-2 py-0.5 bg-slate-700 rounded" @click="grant">+1000 pts</button>
-      <button class="px-2 py-0.5 bg-slate-700 rounded" @click="unlockAll">
+      <button
+        class="px-2 py-0.5 bg-slate-700 rounded"
+        @click="skip(60)"
+      >
+        +1 min
+      </button>
+      <button
+        class="px-2 py-0.5 bg-slate-700 rounded"
+        @click="skip(3600)"
+      >
+        +1 hour
+      </button>
+      <button
+        class="px-2 py-0.5 bg-slate-700 rounded"
+        @click="grant"
+      >
+        +1000 pts
+      </button>
+      <button
+        class="px-2 py-0.5 bg-slate-700 rounded"
+        @click="unlockAll"
+      >
         Unlock all upgrades
       </button>
-      <button class="px-2 py-0.5 bg-slate-700 rounded" @click="resetSave">Reset save</button>
-      <button class="px-2 py-0.5 bg-slate-700 rounded" @click="checkWord">Check word</button>
+      <button
+        class="px-2 py-0.5 bg-slate-700 rounded"
+        @click="resetSave"
+      >
+        Reset save
+      </button>
+      <button
+        class="px-2 py-0.5 bg-slate-700 rounded"
+        @click="checkWord"
+      >
+        Check word
+      </button>
     </div>
   </div>
 </template>

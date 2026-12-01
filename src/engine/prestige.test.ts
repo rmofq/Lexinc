@@ -17,7 +17,7 @@ function makeStorage() {
 
 describe("prestige", () => {
   beforeEach(() => {
-    (globalThis as any).localStorage = makeStorage();
+    globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
   });
   it("Pages formula and reset", () => {

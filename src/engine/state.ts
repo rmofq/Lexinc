@@ -191,8 +191,8 @@ export const useGame = defineStore("game", () => {
   }
   function cost(id: string): number {
     if (isPagesUpgrade(id)) return pagesCost(id);
-    const base: Record<string, number> = { grid: 10, tileValue: 25, lengthMult: 50, reroll: 100, wildcard: 200, idleGrids: 50, idleSpeed: 75 };
-    const growth: Record<string, number> = { grid: 2.5, tileValue: 3, lengthMult: 4, reroll: 5, wildcard: 6, idleGrids: 2, idleSpeed: 2.5 };
+    const base: Record<string, number> = { grid: 8, tileValue: 15, lengthMult: 30, reroll: 60, wildcard: 100, idleGrids: 25, idleSpeed: 40 };
+    const growth: Record<string, number> = { grid: 2.0, tileValue: 2.5, lengthMult: 3, reroll: 4, wildcard: 5, idleGrids: 1.8, idleSpeed: 2.0 };
     return costCurve(base[id] ?? 10, growth[id] ?? 2, level(id));
   }
   function buy(id: string) {
@@ -200,6 +200,7 @@ export const useGame = defineStore("game", () => {
       buyPagesUpgrade(id);
       return;
     }
+    if (id === "idleGrids" && idleGrids.value >= MAX_IDLE_GRIDS) return;
     const c = cost(id);
     if (points.value.lt(c)) return;
     points.value = points.value.sub(c);
@@ -334,7 +335,7 @@ export const useGame = defineStore("game", () => {
   const GRID_STEPS: [number, number][] = (() => {
     const steps: [number, number][] = [[2, 2]];
     const cap = 12;
-    while (true) {
+    while (steps[steps.length - 1][0] < cap || steps[steps.length - 1][1] < cap) {
       const [r, c] = steps[steps.length - 1];
       const cur = r * c;
       let best: [number, number] | null = null;
@@ -347,7 +348,6 @@ export const useGame = defineStore("game", () => {
       }
       if (!best) break;
       steps.push(best);
-      if (best[0] === cap && best[1] === cap) break;
     }
     return steps;
   })();
@@ -392,7 +392,7 @@ export const useGame = defineStore("game", () => {
   }
   function loop() { tick(); requestAnimationFrame(loop); }
 
-  function canPrestige(): boolean { return points.value.gte(1000); }
+  function canPrestige(): boolean { return points.value.gte(500); }
   function prestige() {
     if (!canPrestige()) return;
     const gained = Math.floor(Math.log10(points.value.toNumber() + 1));
@@ -402,6 +402,7 @@ export const useGame = defineStore("game", () => {
     cols.value = 2;
     upgrades.value = { grid: 0, tileValue: 0, lengthMult: 0, reroll: 0, wildcard: 0, idleGrids: 1, idleSpeed: 0 };
     idleGrids.value = 1;
+    idleGridLevels.value = [0];
     tiles.value = [];
     regenerate();
     layer.value = 1;
@@ -612,7 +613,7 @@ export const useGame = defineStore("game", () => {
     totalWords, longestWord, codex, layer, shards, challengeMode, dailySeed, achievements, dailyClaimed,
     dailyMode, challengeReward, challengeCompleted, autoSolverUnlocked,
     init, level, cost, buy, buyIdleGrid, upgradeGridIntelligence, costGridIntelligence, select, clear, submit, growGrid, unlockRaw, copyLetters, tick, idleTick, save, load,
-    exportSave, importSave, regenerate, canPrestige: () => points.value.gte(1000), prestige,
+    exportSave, importSave, regenerate, canPrestige: () => points.value.gte(500), prestige,
     checkChallengeRestriction, isChallengeWordAllowed,
     grantShards, addShards, spendShards, unlockAchievement, checkAchievements,
     startChallenge, startChallengeRun, beginChallenge, completeChallenge, finishChallenge,
