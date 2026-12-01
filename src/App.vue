@@ -70,8 +70,6 @@ const upgradeList = [
   { id: "grid", name: "Grid Growth" },
   { id: "tileValue", name: "Tile Value" },
   { id: "lengthMult", name: "Length Multiplier" },
-  { id: "reroll", name: "Free Re-roll" },
-  { id: "wildcard", name: "Wildcard Chance" },
   { id: "idleGrids", name: "Idle Grids" },
   { id: "idleSpeed", name: "Idle Speed" },
 ];
