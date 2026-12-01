@@ -46,14 +46,6 @@ export function scoreWord(word: string, rawUnlocked: boolean, tileValueLevel = 0
   return sum * lengthMult * categoryMult;
 }
 
-export function scoreWord(word: string, rawUnlocked: boolean, rawBonus: number = 1.5): number {
-  const letters = word.toUpperCase().split("");
-  const sum = letters.reduce((a, l) => a + tileValue(l), 0);
-  const lengthMult = Math.pow(word.length, 1.3);
-  const categoryMult = rawUnlocked && isRawOnly(word) ? rawBonus : 1;
-  return sum * lengthMult * categoryMult;
-}
-
 // raw-only check is injected; default false.
 let rawOnlySet: Set<string> | null = null;
 export function setRawOnlySet(s: Set<string> | null) {
