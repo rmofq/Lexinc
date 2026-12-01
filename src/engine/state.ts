@@ -4,11 +4,12 @@ import * as dict from "./dictionary";
 import Break from "break_infinity.js";
 import { costCurve } from "./upgrades";
 import { mulberry32, dailySeedFor } from "./rng";
+import { BALANCE } from "./balance";
 
 export { mulberry32, dailySeedFor } from "./rng";
 export { seededRng, hashSeed } from "./rng";
 export { seededRandom, createRng, randomSeeded, getDailySeed } from "./rng";
-export const MAX_IDLE_GRIDS = 8;
+export const MAX_IDLE_GRIDS = BALANCE.caps.idleGrids;
 
 const TILE_VALUE: Record<string, number> = {
   A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1, J: 8, K: 5, L: 1, M: 3, N: 1, O: 1, P: 3, Q: 10, R: 1, S: 1, T: 1, U: 1, V: 4, W: 4, X: 8, Y: 4, Z: 10,
@@ -45,8 +46,8 @@ const PAGES_UPGRADE_ALIASES: Record<string, string[]> = {
   unabridged: ["unabridged", "unabridgedDictionary", "unabridged-dictionary", "dictionary", "unabridgedDictionaryMilestone", "rawDictionary", "unabridged-dict", "unabridgedDictionaryUpgrade"],
 };
 
-const PAGES_UPGRADE_BASE: Record<string, number> = { multiplier: 5, idleAutomation: 8, unabridged: 10 };
-const PAGES_UPGRADE_GROWTH: Record<string, number> = { multiplier: 2, idleAutomation: 2, unabridged: 1 };
+const PAGES_UPGRADE_BASE: Record<string, number> = { multiplier: BALANCE.costs.multiplier.base, idleAutomation: BALANCE.costs.idleAutomation.base, unabridged: BALANCE.costs.unabridged.base };
+const PAGES_UPGRADE_GROWTH: Record<string, number> = { multiplier: BALANCE.costs.multiplier.growth, idleAutomation: BALANCE.costs.idleAutomation.growth, unabridged: BALANCE.costs.unabridged.growth };
 
 export const useGame = defineStore("game", () => {
   const points = ref(new Break(0));
@@ -77,6 +78,10 @@ export const useGame = defineStore("game", () => {
   const dailyMode = ref(false);
   const challengeReward = ref(5);
   const challengeCompleted = ref(false);
+  const publishCount = ref(0);
+
+  const shuffleReadyAt = ref(0);
+  const nowMs = ref(performance.now());
 
   const autoSolverUnlocked = computed(() => layer.value >= 5);
 
@@ -152,7 +157,7 @@ export const useGame = defineStore("game", () => {
     const c = pagesCost(canon);
     if (!Number.isFinite(c)) return false;
     if (pages.value.lt(c)) return false;
-    if (canon === "unabridged" && pagesLevel(canon) >= 1) return false;
+    if (pagesLevel(canon) >= maxLevel(canon)) return false;
     pages.value = pages.value.sub(c);
     const keys = new Set(pagesAliasKeys(canon));
     keys.add(id);
@@ -173,6 +178,9 @@ export const useGame = defineStore("game", () => {
     await dict.loadClean();
     cleanLoaded.value = true;
     if (!load()) regenerate();
+    if (rawUnlocked.value) {
+      try { await dict.loadExtra(); } catch { /* ignore */ }
+    }
     syncPagesUpgrades();
     lastTick.value = performance.now();
     requestAnimationFrame(loop);
@@ -185,21 +193,26 @@ export const useGame = defineStore("game", () => {
     return pagesUpgrades.value[id] !== undefined;
   }
 
+  function maxLevel(id: string): number {
+    const canon = isPagesUpgrade(id) ? pagesCanonical(id) : id;
+    if (canon === "grid") return GRID_STEPS.length - 1;
+    return (BALANCE.caps as Record<string, number>)[canon] ?? Infinity;
+  }
   function level(id: string): number {
     if (isPagesUpgrade(id)) return pagesLevel(id);
     return upgrades.value[id] ?? 0;
   }
   function cost(id: string): number {
     if (isPagesUpgrade(id)) return pagesCost(id);
-    const base: Record<string, number> = { grid: 8, tileValue: 15, lengthMult: 30, reroll: 60, wildcard: 100, idleGrids: 25, idleSpeed: 40 };
-    const growth: Record<string, number> = { grid: 2.0, tileValue: 2.5, lengthMult: 3, reroll: 4, wildcard: 5, idleGrids: 1.8, idleSpeed: 2.0 };
-    return costCurve(base[id] ?? 10, growth[id] ?? 2, level(id));
+    const c = (BALANCE.costs as Record<string, { base: number; growth: number }>)[id];
+    return costCurve(c?.base ?? 10, c?.growth ?? 2, level(id));
   }
   function buy(id: string) {
     if (isPagesUpgrade(id)) {
       buyPagesUpgrade(id);
       return;
     }
+    if (level(id) >= maxLevel(id)) return;
     if (id === "idleGrids" && idleGrids.value >= MAX_IDLE_GRIDS) return;
     const c = cost(id);
     if (points.value.lt(c)) return;
@@ -215,24 +228,26 @@ export const useGame = defineStore("game", () => {
     save();
   }
 
-  function buyIdleGrid() {
-    if (idleGrids.value >= MAX_IDLE_GRIDS) return;
+  function buyIdleGrid(): boolean {
+    if (idleGrids.value >= MAX_IDLE_GRIDS) return false;
+    const c = cost("idleGrids");
+    if (points.value.lt(c)) return false;
+    points.value = points.value.sub(c);
+    upgrades.value.idleGrids = level("idleGrids") + 1;
     idleGrids.value++;
     idleGridLevels.value = [...idleGridLevels.value, 0];
-    if (upgrades.value && typeof upgrades.value.idleGrids === "number") {
-      upgrades.value.idleGrids = idleGrids.value;
-    }
     save();
+    return true;
   }
   function costGridIntelligence(i: number): number {
     if (i < 0 || i >= idleGridLevels.value.length) return 0;
     const level = idleGridLevels.value[i] ?? 0;
-    return 50 * Math.pow(2, level) * (i + 1);
+    return BALANCE.costs.intelligence.base * Math.pow(BALANCE.costs.intelligence.growth, level) * (i + 1);
   }
   function upgradeGridIntelligence(i: number) {
     if (i < 0 || i >= idleGridLevels.value.length) return;
     const level = idleGridLevels.value[i] ?? 0;
-    if (level >= 5) return;
+    if (level >= BALANCE.caps.intelligence) return;
     const c = costGridIntelligence(i);
     if (points.value.lt(c)) return;
     points.value = points.value.sub(c);
@@ -260,7 +275,7 @@ export const useGame = defineStore("game", () => {
       selected.value = [];
       return;
     }
-    tiles.value = generateBoard(rows.value, cols.value);
+    tiles.value = generateBoard(rows.value, cols.value).map((t) => wildcardRoll(t, wildcardLevelNow()));
     selected.value = [];
   }
 
@@ -270,6 +285,19 @@ export const useGame = defineStore("game", () => {
     else selected.value.push(i);
   }
   function clear() { selected.value = []; }
+
+  const idleRatePerSec = computed(() => idleIncome(1));
+  const boardHasWord = computed(() => hasAnyWord(tiles.value));
+  const canShuffle = computed(() => !dailyMode.value && (nowMs.value >= shuffleReadyAt.value || !boardHasWord.value));
+  function wildcardLevelNow(): number { return challengeMode.value || dailyMode.value ? 0 : level("wildcard"); }
+  function shuffle(): boolean {
+    if (!canShuffle.value) return false;
+    regenerate();
+    const cooldown = Math.max(BALANCE.shuffle.minCooldown, BALANCE.shuffle.baseCooldown - level("reroll") * BALANCE.shuffle.perLevel);
+    shuffleReadyAt.value = nowMs.value + cooldown * 1000;
+    save();
+    return true;
+  }
 
   function checkChallengeRestriction(...args: unknown[]): boolean {
     let restriction = "";
@@ -310,14 +338,14 @@ export const useGame = defineStore("game", () => {
   function submit(): boolean {
     const w = word.value;
     if (w.length < 2) return false;
-    if (!dict.isWord(w)) return false;
+    if (!dict.isWordWithWildcards(w)) return false;
     if (challengeMode.value) {
       if (!checkChallengeRestriction(challengeMode.value, w)) return false;
     }
     const gained = scoreWord(w, rawUnlocked.value, level("tileValue"), level("lengthMult"));
     const pageMult = pagesMultiplier();
     points.value = points.value.add(gained * pageMult);
-    for (const i of selected.value) tiles.value[i] = randomLetterImport();
+    for (const i of selected.value) tiles.value[i] = wildcardRoll(randomLetterImport(), wildcardLevelNow());
     selected.value = [];
     totalWords.value++;
     if (w.length > longestWord.value.length) longestWord.value = w;
@@ -371,32 +399,36 @@ export const useGame = defineStore("game", () => {
     save();
   }
 
-  function idleTick(dt: number) {
+  function idleIncome(dt: number): number {
     const speed = 1 + level("idleSpeed") * 0.25;
     let income = 0;
-    const n = idleGrids.value;
-    for (let i = 0; i < n; i++) {
-      const lvl = idleGridLevels.value[i] ?? 0;
-      income += 0.5 * (1 + 0.2 * lvl) * speed * dt;
+    for (let i = 0; i < idleGrids.value; i++) {
+      income += BALANCE.idle.ratePerGrid * (1 + 0.2 * (idleGridLevels.value[i] ?? 0)) * speed * dt;
     }
     const autoLevel = pagesLevel("idleAutomation");
     if (autoLevel > 0) income *= 1 + autoLevel * 0.5;
-    income *= pagesMultiplier();
-    points.value = points.value.add(income);
+    return income * pagesMultiplier();
+  }
+  function idleTick(dt: number) {
+    points.value = points.value.add(idleIncome(dt));
   }
   function tick() {
     const now = performance.now();
     const dt = (now - lastTick.value) / 1000;
     lastTick.value = now;
+    nowMs.value = now;
     idleTick(dt);
   }
   function loop() { tick(); requestAnimationFrame(loop); }
 
-  function canPrestige(): boolean { return points.value.gte(500); }
+  function canPrestige(): boolean { return points.value.gte(publishThreshold()); }
+  function publishThreshold(): number { return BALANCE.publish.base * Math.pow(BALANCE.publish.growth, publishCount.value); }
+  function pagesForPoints(p: number): number { return Math.max(1, Math.floor(Math.sqrt(p / BALANCE.publish.base))); }
   function prestige() {
     if (!canPrestige()) return;
-    const gained = Math.floor(Math.log10(points.value.toNumber() + 1));
+    const gained = pagesForPoints(points.value.toNumber());
     pages.value = pages.value.add(gained);
+    publishCount.value += 1;
     points.value = new Break(0);
     rows.value = 2;
     cols.value = 2;
@@ -450,6 +482,7 @@ export const useGame = defineStore("game", () => {
       dailyMode: dailyMode.value,
       challengeReward: challengeReward.value,
       challengeCompleted: challengeCompleted.value,
+      publishCount: publishCount.value,
       lastSave: Date.now(),
       v: 1,
     };
@@ -484,23 +517,12 @@ export const useGame = defineStore("game", () => {
       dailyClaimed.value = (d.dailyClaimed as boolean) ?? false;
       dailyMode.value = (d.dailyMode as boolean) ?? false;
       challengeReward.value = (d.challengeReward as number) ?? 5;
+      publishCount.value = (d.publishCount as number) ?? 0;
       challengeCompleted.value = (d.challengeCompleted as boolean) ?? false;
       syncPagesUpgrades();
       if (d.lastSave) {
-        const dt = Math.min((Date.now() - (d.lastSave as number)) / 1000, 8 * 3600);
-        if (dt > 0) {
-          const speed = 1 + (upgrades.value.idleSpeed ?? 0) * 0.25;
-          let income = 0;
-          const n = idleGrids.value;
-          for (let i = 0; i < n; i++) {
-            const lvl = idleGridLevels.value[i] ?? 0;
-            income += 0.5 * (1 + 0.2 * lvl) * speed * dt;
-          }
-          const autoLevel = pagesLevel("idleAutomation");
-          if (autoLevel > 0) income *= 1 + autoLevel * 0.5;
-          income *= pagesMultiplier();
-          points.value = points.value.add(income);
-        }
+        const dt = Math.min((Date.now() - (d.lastSave as number)) / 1000, BALANCE.offlineCapSeconds);
+        if (dt > 0) points.value = points.value.add(idleIncome(dt));
       }
       checkAchievements();
       return true;
@@ -514,7 +536,7 @@ export const useGame = defineStore("game", () => {
       idleGrids: idleGrids.value, idleGridLevels: [...idleGridLevels.value], totalWords: totalWords.value, longestWord: longestWord.value,
       codex: [...codex.value], layer: layer.value, shards: shards.value, challengeMode: challengeMode.value,
       dailySeed: dailySeed.value, achievements: [...achievements.value], dailyClaimed: dailyClaimed.value,
-      dailyMode: dailyMode.value, challengeReward: challengeReward.value, challengeCompleted: challengeCompleted.value, v: 1,
+      dailyMode: dailyMode.value, challengeReward: challengeReward.value, challengeCompleted: challengeCompleted.value, publishCount: publishCount.value, v: 1,
     }));
   }
   function importSave(b64: string): boolean {
@@ -544,6 +566,7 @@ export const useGame = defineStore("game", () => {
       dailyMode.value = (d.dailyMode as boolean) ?? false;
       challengeReward.value = (d.challengeReward as number) ?? 5;
       challengeCompleted.value = (d.challengeCompleted as boolean) ?? false;
+      publishCount.value = (d.publishCount as number) ?? 0;
       syncPagesUpgrades();
       save();
       return true;
@@ -612,8 +635,8 @@ export const useGame = defineStore("game", () => {
     points, pages, rows, cols, tiles, selected, word, rawUnlocked, cleanLoaded, upgrades, pagesUpgrades, idleGrids, idleGridLevels,
     totalWords, longestWord, codex, layer, shards, challengeMode, dailySeed, achievements, dailyClaimed,
     dailyMode, challengeReward, challengeCompleted, autoSolverUnlocked,
-    init, level, cost, buy, buyIdleGrid, upgradeGridIntelligence, costGridIntelligence, select, clear, submit, growGrid, unlockRaw, copyLetters, tick, idleTick, save, load,
-    exportSave, importSave, regenerate, canPrestige: () => points.value.gte(500), prestige,
+    init, level, cost, buy, buyIdleGrid, upgradeGridIntelligence, costGridIntelligence, select, clear, shuffle, canShuffle, submit, growGrid, unlockRaw, copyLetters, tick, idleTick, save, load,
+    exportSave, importSave, regenerate, canPrestige, publishThreshold, publishCount, idleRatePerSec, maxLevel, prestige,
     checkChallengeRestriction, isChallengeWordAllowed,
     grantShards, addShards, spendShards, unlockAchievement, checkAchievements,
     startChallenge, startChallengeRun, beginChallenge, completeChallenge, finishChallenge,
@@ -631,12 +654,18 @@ function randomLetterImport(): string {
   return bag[Math.floor(Math.random() * bag.length)];
 }
 
+function wildcardRoll(letter: string, wildcardLevel: number): string {
+  const chance = Math.min(BALANCE.wildcard.perLevel * wildcardLevel, BALANCE.wildcard.max);
+  return chance > 0 && Math.random() < chance ? "?" : letter;
+}
+
 function hasAnyWord(letters: string[]): boolean {
   const n = letters.length;
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
       if (i === j) continue;
-      if (dict.isWord(letters[i] + letters[j])) return true;
+      const pair = letters[i] + letters[j];
+      if (pair.includes("?") ? dict.isWordWithWildcards(pair) : dict.isWord(pair)) return true;
     }
   }
   return false;

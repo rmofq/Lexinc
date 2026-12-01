@@ -72,15 +72,15 @@
               :disabled="lvl >= 5 || !canUpgradeIntelligence(i)"
               @click="upgradeGridIntelligence(i)"
             >
-              Upgrade intelligence � cost {{ costGridIntelligence(i) }}
+              Upgrade intelligence - cost {{ costGridIntelligence(i) }}
             </button>
           </div>
           <button
             class="mt-2 px-3 py-1 rounded bg-slate-600 disabled:opacity-40"
-            :disabled="idleGrids >= MAX_IDLE_GRIDS"
+            :disabled="idleGrids >= MAX_IDLE_GRIDS || points.lt(game.cost('idleGrids'))"
             @click="buyIdleGrid"
           >
-            Buy new grid
+            Buy new grid - cost {{ game.cost('idleGrids') }}
           </button>
         </div>
         <div class="mt-2">
@@ -95,7 +95,7 @@
               :disabled="!canBuy(u.id)"
               @click="buy(u.id)"
             >
-              {{ u.name }} (Lv {{ level(u.id) }}) � cost {{ cost(u.id) }}
+              {{ u.name }} (Lv {{ level(u.id) }}) - cost {{ cost(u.id) }}
             </button>
           </div>
         </div>
@@ -118,7 +118,7 @@
               :disabled="!canBuyPages(u.id)"
               @click="buyPages(u.id)"
             >
-              {{ u.name }} (Lv {{ pageLevel(u.id) }}) ? cost {{ pageCost(u.id) }} pages
+              {{ u.name }} (Lv {{ pageLevel(u.id) }}) - cost {{ pageCost(u.id) }} pages
             </button>
           </div>
         </div>
@@ -132,7 +132,7 @@
               :key="a.id"
             >
               <span :class="achievements.has(a.id) ? 'text-emerald-400' : 'text-slate-500'">
-                {{ achievements.has(a.id) ? '?' : '?' }} {{ a.name }}
+                {{ achievements.has(a.id) ? '[x]' : '[ ]' }} {{ a.name }}
               </span>
             </li>
           </ul>
@@ -140,15 +140,11 @@
       </section>
       <section class="rounded-xl border border-slate-700 p-3 flex flex-col">
         <h2 class="text-lg font-bold mb-2">
-          <span :style="{ color: theme.accent }">{{ theme.name }}</span> · Active Board ({{ rows }}x{{ cols }})
+          <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{ cols }})
         </h2>
         <div
           class="relative board-frame rounded"
-          :style="{
-            width: '480px',
-            height: '480px',
-            boxShadow: `inset 0 0 0 2px ${theme.accent}, inset 0 0 24px ${theme.tint}, 0 0 18px ${theme.tint}`,
-          }"
+          :style="{ width: '480px', height: '480px', boxShadow: boardShadow }"
         >
           <div
             class="grid w-full h-full"
@@ -157,15 +153,16 @@
             <button
               v-for="(t, i) in tiles"
               :key="i"
-              class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url(\'/art/tiles/tile_edge_disabled.svg\')]"
+              class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
               :style="{ fontSize: Math.max(10, Math.min(480/cols, 480/rows) * 0.5) + 'px' }"
-              :class="selected.includes(i) ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]' : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]'"
+              :class="selected.includes(i) ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]' : (cleanBoard ? 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')]' : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]')"
               @click="select(i)"
             >
               {{ selected.includes(i) ? '' : t }}
             </button>
           </div>
           <div
+            v-if="!cleanBoard"
             class="absolute inset-0 pointer-events-none rounded"
             :style="{ background: theme.tint, mixBlendMode: 'overlay' }"
           />
@@ -176,6 +173,13 @@
           >
         </div>
         <div class="mt-3 flex gap-2 flex-wrap">
+          <button
+            class="px-3 py-1 rounded bg-indigo-700 disabled:opacity-40"
+            :disabled="!canShuffle"
+            @click="shuffle"
+          >
+            Shuffle
+          </button>
           <button
             class="px-3 py-1 rounded bg-slate-600"
             @click="clear"
@@ -254,15 +258,19 @@ import { layerThemeFor } from "./engine/themes";
 import DebugPanel from "./components/DebugPanel.vue";
 
 const game = useGame();
-const { points, pages, rows, cols, tiles, selected, word, totalWords, longestWord, codex, idleGrids, idleGridLevels, shards, challengeMode, dailySeed, dailyMode, dailyClaimed, achievements, layer } = storeToRefs(game);
+const { points, pages, rows, cols, tiles, selected, word, totalWords, longestWord, codex, idleGrids, idleGridLevels, shards, challengeMode, dailySeed, dailyMode, dailyClaimed, achievements, layer, canShuffle } = storeToRefs(game);
 const cleanBoard = ref(false);
 const theme = computed(() => layerThemeFor(layer.value));
+const boardShadow = computed(() =>
+  cleanBoard.value
+    ? "none"
+    : `inset 0 0 0 2px ${theme.value.accent}, inset 0 0 24px ${theme.value.tint}, 0 0 18px ${theme.value.tint}`,
+);
 
 const upgradeList = [
   { id: "grid", name: "Grid Growth" },
   { id: "tileValue", name: "Tile Value" },
   { id: "lengthMult", name: "Length Multiplier" },
-  { id: "idleGrids", name: "Idle Grids" },
   { id: "idleSpeed", name: "Idle Speed" },
 ];
 
@@ -280,6 +288,7 @@ function costGridIntelligence(i: number) { return game.costGridIntelligence(i); 
 function canUpgradeIntelligence(i: number) { return game.points.gte(costGridIntelligence(i)); }
 function upgradeGridIntelligence(i: number) { game.upgradeGridIntelligence(i); }
 function buyIdleGrid() { game.buyIdleGrid(); }
+function shuffle() { game.shuffle(); }
 
 function pageLevel(id: string) { return game.pagesLevel(id); }
 function pageCost(id: string) { return game.pagesCost(id); }

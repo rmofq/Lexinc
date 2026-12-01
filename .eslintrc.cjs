@@ -12,6 +12,12 @@ module.exports = {
       },
     },
     {
+      files: ["src/engine/state.ts"],
+      rules: {
+        "no-restricted-imports": "off",
+      },
+    },
+    {
       files: ["**/*.test.ts"],
       rules: {
         "no-restricted-imports": "off",
