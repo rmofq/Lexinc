@@ -19,6 +19,9 @@ export async function loadClean(url = "/data/clean.txt"): Promise<void> {
   const text = await res.text();
   cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
 }
+export function loadCleanFromText(text: string): void {
+  cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
+}
 
 export async function loadExtra(url = "/data/extra.txt"): Promise<void> {
   const res = await fetch(url);
