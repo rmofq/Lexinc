@@ -1,5 +1,5 @@
 <template>
-  <div class="relative h-full">
+  <div class="relative min-h-screen w-full">
     <div class="absolute inset-0 bg-[url('/art/backgrounds/bg_main.png')] bg-cover bg-center" />
     <div
             v-if="!cleanBoard"
