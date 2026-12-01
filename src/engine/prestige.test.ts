@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { setActivePinia, createPinia } from "pinia";
 import { useGame } from "./state";
 import Break from "break_infinity.js";
+import { BALANCE } from "./balance";
 
 function makeStorage() {
   const store = new Map<string, string>();
@@ -17,7 +18,7 @@ function makeStorage() {
 
 describe("prestige", () => {
   beforeEach(() => {
-    (globalThis as any).localStorage = makeStorage();
+    globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
   });
   it("Pages formula and reset", () => {
@@ -28,7 +29,7 @@ describe("prestige", () => {
     g.cols = 5;
     g.upgrades = { grid: 3, tileValue: 2, lengthMult: 1, reroll: 0, wildcard: 0, idleGrids: 3, idleSpeed: 2 };
     g.idleGrids = 3;
-    const gained = Math.floor(Math.log10(5000 + 1));
+    const gained = Math.max(1, Math.floor(Math.sqrt(5000 / BALANCE.pagesDivisor)));
     g.prestige();
     expect(g.pages.eq(new Break(2 + gained))).toBe(true);
     expect(g.points.eq(new Break(0))).toBe(true);

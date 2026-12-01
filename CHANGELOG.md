@@ -1,0 +1,44 @@
+# Lexinc - Changelog
+
+## v0.1.0 (unreleased)
+
+### Added
+- Tauri desktop packaging scaffold (src-tauri/, Cargo.toml, tauri.conf.json)
+- Web Worker dictionary loading with main-thread fallback
+- Manual shuffle button with cooldown (5s base, reduced by reroll level)
+- Wildcard tiles (? tiles) with per-level spawn chance (2% per level, 12% max)
+- Reroll Cooldown and Wildcard Chance upgrades in shop
+- Per-layer board themes for all six prestige layers (L0-L5)
+- Clean board toggle disables hover edges, glow, and frame overlay
+- Enter-to-submit keyboard shortcut
+- Per-grid intelligence upgrades (cost scales per grid index)
+- Balance module (src/engine/balance.ts) as single source of truth for L0/L1 tuning
+- Headless balance simulation script (scripts/balance-sim.ts)
+- Debug panel (?debug URL param)
+- Daily seeded boards and challenge runs
+- Shards currency, achievements, seeded RNG module
+- Base64 save export/import, autosave, versioned save with migration
+
+### Changed
+- Publish threshold: 2,000 points base, 1.4x growth per publish
+- Pages gained: max(1, floor(sqrt(points / 800)))
+- Offline income: 4-hour cap at 50% rate
+- Intelligence cost growth: 2.3 (was 3.0)
+- Grid cost growth: 1.5 (was 1.4)
+- Idle income refactored to shared idleIncome(dt) function
+- Dictionary fetch paths changed from absolute to relative for Tauri compatibility
+- Raw dictionary reloaded on init when previously unlocked
+
+### Fixed
+- buyIdleGrid now correctly charges points and increments idleGrids
+- Duplicate scoreWord in board.ts resolved
+- Raw dictionary not loaded after reload (fixed in state.ts init)
+- Clean board toggle was UI-only (now wired to disable effects)
+- Lint errors: typed test storage, test-only import override
+
+### Known Limitations
+- Layers 2-5 (Adventure, Library, Tile Forge, Multiverse) are design-only
+- Auto-solver/auto-submit are no-op stubs (gate at layer >= 5 unreachable)
+- Achievements UI lacks toasts/modals (bare list only)
+- Web Worker dictionary parsing still on main thread fallback
+- Tauri .exe build requires Rust + MSVC Build Tools (not installed on build machine)

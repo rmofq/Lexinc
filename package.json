@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc && vite build",
+    "build:pages": "set VITE_BASE=/Lexinc/ && vue-tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "vue-tsc --noEmit",
-    "lint": "eslint . --ext .vue,.ts",
+    "lint": "eslint . --ext .vue,.ts --ignore-pattern tmp/**",
     "format": "prettier --write .",
     "normalize": "node scripts/normalize.mjs",
     "verify:dict": "node scripts/verify-dict.mjs"
@@ -24,9 +25,11 @@
     "vue": "^3.4.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.0.0",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.0.0",
+    "@vitejs/plugin-vue": "^5.0.0",
     "autoprefixer": "^10.4.0",
     "eslint": "^8.57.0",
     "eslint-plugin-vue": "^9.23.0",

@@ -13,3 +13,13 @@ body {
   color: #e6e6e6;
   font-family: system-ui, sans-serif;
 }
+
+.pixel {
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+}
+
+.pixel { font-family: 'Press Start 2P', 'Courier New', monospace; image-rendering: pixelated; -webkit-font-smoothing: none; font-smoothing: none; }
+.board-frame { position: relative; overflow: hidden; }

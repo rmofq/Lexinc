@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { setActivePinia, createPinia } from "pinia";
 import { useGame } from "./state";
+import { costCurve } from "./upgrades";
 import Break from "break_infinity.js";
 
 function makeStorage() {
@@ -17,7 +18,7 @@ function makeStorage() {
 
 describe("upgrade costs", () => {
   beforeEach(() => {
-    (globalThis as any).localStorage = makeStorage();
+    globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
   });
   it("monotonic", () => {
@@ -41,3 +42,14 @@ describe("upgrade costs", () => {
     expect(g.cols).toBeLessThanOrEqual(12);
   });
 });
+
+describe("costCurve", () => {
+  it("monotonic (cost increases with level)", () => {
+    const c0 = costCurve(10, 2.5, 0);
+    const c1 = costCurve(10, 2.5, 1);
+    const c2 = costCurve(10, 2.5, 2);
+    expect(c1).toBeGreaterThan(c0);
+    expect(c2).toBeGreaterThan(c1);
+  });
+});
+
