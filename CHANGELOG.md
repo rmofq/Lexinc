@@ -1,5 +1,18 @@
 # Lexinc - Changelog
 
+## Unreleased
+
+### Fixed
+- Board no longer starts empty (regenerates when no tiles present)
+- Words not accepted on Pages (dictionary worker URL resolution fixed)
+- Enter key submission guarded against input focus
+
+### Added
+- Error toast popup for invalid word submissions
+- Web Audio sound design (submit, invalid, shuffle, publish, purchase sounds)
+- Point display uses integer format for small values, scientific for large
+- GitHub Pages link in README
+
 ## v0.1.0 (unreleased)
 
 ### Added
