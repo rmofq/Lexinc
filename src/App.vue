@@ -29,7 +29,8 @@
           <button
             v-for="(t, i) in tiles"
             :key="i"
-            class="flex items-center justify-center text-2xl font-bold transition"
+            class="flex items-center justify-center transition"
+            :style="{ fontSize: Math.max(10, Math.min(480/cols, 480/rows) * 0.5) + 'px' }"
             :class="selected.includes(i) ? 'bg-indigo-900/40 text-transparent border border-indigo-500' : 'bg-slate-800 hover:bg-slate-700'"
             @click="select(i)"
           >{{ selected.includes(i) ? '' : t }}</button>
