@@ -206,6 +206,12 @@ export const useGame = defineStore("game", () => {
     return `${r}x${c}:${tiles.value.join("")}`;
   }
 
+  function migrateSave(d: any): any {
+    let v = d.v ?? 0;
+    if (v < 1) { d.v = 1; }
+    return d;
+  }
+
   function save() {
     const data = {
       points: points.value.toString(),
@@ -229,7 +235,8 @@ export const useGame = defineStore("game", () => {
     const raw = localStorage.getItem("lexinc-save");
     if (!raw) return false;
     try {
-      const d = JSON.parse(raw);
+      let d = JSON.parse(raw);
+      d = migrateSave(d);
       points.value = new Break(d.points ?? 0);
       pages.value = new Break(d.pages ?? 0);
       rows.value = d.rows ?? 2;
@@ -261,6 +268,35 @@ export const useGame = defineStore("game", () => {
     }
   }
 
+  function exportSave(): string {
+    return btoa(JSON.stringify({ points: points.value.toString(), pages: pages.value.toString(), rows: rows.value, cols: cols.value, tiles: tiles.value, rawUnlocked: rawUnlocked.value, upgrades: upgrades.value, idleGrids: idleGrids.value, totalWords: totalWords.value, longestWord: longestWord.value, codex: [...codex.value], layer: layer.value, v: 1 }));
+  }
+  function importSave(b64: string): boolean {
+    try {
+      const d = migrateSave(JSON.parse(atob(b64)));
+      points.value = new Break(d.points ?? 0);
+      pages.value = new Break(d.pages ?? 0);
+      rows.value = d.rows ?? 2;
+      cols.value = d.cols ?? 2;
+      tiles.value = d.tiles ?? [];
+      rawUnlocked.value = d.rawUnlocked ?? false;
+      if (rawUnlocked.value) { dict.unlockRaw(); }
+      upgrades.value = d.upgrades ?? upgrades.value;
+      idleGrids.value = d.idleGrids ?? 1;
+      totalWords.value = d.totalWords ?? 0;
+      longestWord.value = d.longestWord ?? "";
+      codex.value = new Set(d.codex ?? []);
+      layer.value = d.layer ?? 0;
+      save();
+      return true;
+    } catch { return false; }
+  }
+
+  setInterval(() => save(), 30000);
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+  }
+
   return {
     points,
     pages,
@@ -290,9 +326,11 @@ export const useGame = defineStore("game", () => {
     tick,
     save,
     load,
+    exportSave,
+    importSave,
     regenerate,
     canPrestige: () => points.value.gte(1000),
-    prestige,
+    prestige
   };
 });
 

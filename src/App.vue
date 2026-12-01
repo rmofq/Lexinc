@@ -38,7 +38,8 @@
         <button class="px-3 py-1 rounded bg-slate-600" @click="clear">Clear</button>
         <button class="px-3 py-1 rounded bg-emerald-600" @click="submit">Submit</button>
         <button class="px-3 py-1 rounded bg-indigo-600" @click="copyLetters">Copy letters</button>
-        <button class="px-3 py-1 rounded bg-slate-600" @click="growGrid">Grow Grid</button>
+        <button class="px-3 py-1 rounded bg-slate-600" @click="exportSave">Export save</button>
+        <button class="px-3 py-1 rounded bg-slate-600" @click="importSave">Import save</button>
         <button class="px-3 py-1 rounded bg-slate-600" @click="unlockRaw">Unlock Raw</button>
       </div>
       <p class="mt-2 text-sm">
@@ -92,9 +93,9 @@ function submit() {
 function copyLetters() {
   navigator.clipboard.writeText(game.copyLetters()).catch(() => {});
 }
-function growGrid() {
-  game.growGrid();
-}
+function growGrid() { game.growGrid(); }
+function exportSave() { const b64 = game.exportSave(); navigator.clipboard.writeText(b64).catch(() => {}); alert("Save copied to clipboard"); }
+function importSave() { const b64 = prompt("Paste save:"); if (b64) { const ok = game.importSave(b64); alert(ok ? "Imported" : "Failed"); } }
 function unlockRaw() {
   game.unlockRaw();
 }
