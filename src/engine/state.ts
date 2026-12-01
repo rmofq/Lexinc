@@ -131,13 +131,33 @@ export const useGame = defineStore("game", () => {
     save();
   }
 
-  function growGrid() {
-    if (rows.value < 12) {
-      if (cols.value < 12) cols.value++;
-      else {
-        rows.value++;
-        cols.value = 2;
+  const GRID_STEPS: [number, number][] = (() => {
+    const steps: [number, number][] = [[2, 2]];
+    const cap = 12;
+    while (true) {
+      const [r, c] = steps[steps.length - 1];
+      const cur = r * c;
+      let best: [number, number] | null = null;
+      let bestTiles = Infinity;
+      for (let nr = r; nr <= cap; nr++) {
+        for (let nc = Math.max(nr, 1); nc <= cap; nc++) {
+          const t = nr * nc;
+          if (t > cur && t < bestTiles) { bestTiles = t; best = [nr, nc]; }
+        }
       }
+      if (!best) break;
+      steps.push(best);
+      if (best[0] === cap && best[1] === cap) break;
+    }
+    return steps;
+  })();
+
+  function growGrid() {
+    const idx = GRID_STEPS.findIndex(([r, c]) => r === rows.value && c === cols.value);
+    const next = idx >= 0 ? idx + 1 : GRID_STEPS.length - 1;
+    if (next < GRID_STEPS.length) {
+      rows.value = GRID_STEPS[next][0];
+      cols.value = GRID_STEPS[next][1];
       regenerate();
     }
   }
