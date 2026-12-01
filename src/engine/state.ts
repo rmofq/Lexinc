@@ -166,10 +166,9 @@ export const useGame = defineStore("game", () => {
     // boost from active? stub
   }
 
-  let raf = 0;
   function loop() {
     tick();
-    raf = requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
   }
 
   // prestige: publish
@@ -206,8 +205,8 @@ export const useGame = defineStore("game", () => {
     return `${r}x${c}:${tiles.value.join("")}`;
   }
 
-  function migrateSave(d: any): any {
-    let v = d.v ?? 0;
+  function migrateSave(d: Record<string, unknown>): Record<string, unknown> {
+    const v = (d.v as number) ?? 0;
     if (v < 1) { d.v = 1; }
     return d;
   }
@@ -235,26 +234,23 @@ export const useGame = defineStore("game", () => {
     const raw = localStorage.getItem("lexinc-save");
     if (!raw) return false;
     try {
-      let d = JSON.parse(raw);
-      d = migrateSave(d);
-      points.value = new Break(d.points ?? 0);
-      pages.value = new Break(d.pages ?? 0);
-      rows.value = d.rows ?? 2;
-      cols.value = d.cols ?? 2;
-      tiles.value = d.tiles ?? [];
-      rawUnlocked.value = d.rawUnlocked ?? false;
-      if (rawUnlocked.value) {
-        dict.unlockRaw();
-      }
-      upgrades.value = d.upgrades ?? upgrades.value;
-      idleGrids.value = d.idleGrids ?? 1;
-      totalWords.value = d.totalWords ?? 0;
-      longestWord.value = d.longestWord ?? "";
-      codex.value = new Set(d.codex ?? []);
-      layer.value = d.layer ?? 0;
+      const d = migrateSave(JSON.parse(raw)) as Record<string, unknown>;
+      points.value = new Break((d.points as string) ?? "0");
+      pages.value = new Break((d.pages as string) ?? "0");
+      rows.value = (d.rows as number) ?? 2;
+      cols.value = (d.cols as number) ?? 2;
+      tiles.value = (d.tiles as string[]) ?? [];
+      rawUnlocked.value = (d.rawUnlocked as boolean) ?? false;
+      if (rawUnlocked.value) { dict.unlockRaw(); }
+      upgrades.value = (d.upgrades as Record<string, number>) ?? upgrades.value;
+      idleGrids.value = (d.idleGrids as number) ?? 1;
+      totalWords.value = (d.totalWords as number) ?? 0;
+      longestWord.value = (d.longestWord as string) ?? "";
+      codex.value = new Set((d.codex as string[]) ?? []);
+      layer.value = (d.layer as number) ?? 0;
       // offline progress
       if (d.lastSave) {
-        const dt = Math.min((Date.now() - d.lastSave) / 1000, 8 * 3600);
+        const dt = Math.min((Date.now() - (d.lastSave as number)) / 1000, 8 * 3600);
         if (dt > 0) {
           const n = idleGrids.value;
           const speed = 1 + (upgrades.value.idleSpeed ?? 0) * 0.25;
@@ -273,20 +269,20 @@ export const useGame = defineStore("game", () => {
   }
   function importSave(b64: string): boolean {
     try {
-      const d = migrateSave(JSON.parse(atob(b64)));
-      points.value = new Break(d.points ?? 0);
-      pages.value = new Break(d.pages ?? 0);
-      rows.value = d.rows ?? 2;
-      cols.value = d.cols ?? 2;
-      tiles.value = d.tiles ?? [];
-      rawUnlocked.value = d.rawUnlocked ?? false;
+      const d = migrateSave(JSON.parse(atob(b64))) as Record<string, unknown>;
+      points.value = new Break((d.points as string) ?? "0");
+      pages.value = new Break((d.pages as string) ?? "0");
+      rows.value = (d.rows as number) ?? 2;
+      cols.value = (d.cols as number) ?? 2;
+      tiles.value = (d.tiles as string[]) ?? [];
+      rawUnlocked.value = (d.rawUnlocked as boolean) ?? false;
       if (rawUnlocked.value) { dict.unlockRaw(); }
-      upgrades.value = d.upgrades ?? upgrades.value;
-      idleGrids.value = d.idleGrids ?? 1;
-      totalWords.value = d.totalWords ?? 0;
-      longestWord.value = d.longestWord ?? "";
-      codex.value = new Set(d.codex ?? []);
-      layer.value = d.layer ?? 0;
+      upgrades.value = (d.upgrades as Record<string, number>) ?? upgrades.value;
+      idleGrids.value = (d.idleGrids as number) ?? 1;
+      totalWords.value = (d.totalWords as number) ?? 0;
+      longestWord.value = (d.longestWord as string) ?? "";
+      codex.value = new Set((d.codex as string[]) ?? []);
+      layer.value = (d.layer as number) ?? 0;
       save();
       return true;
     } catch { return false; }

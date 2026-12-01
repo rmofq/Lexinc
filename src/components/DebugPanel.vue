@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 import { useGame } from "../engine/state";
 import * as dict from "../engine/dictionary";
 

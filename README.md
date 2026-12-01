@@ -2,11 +2,46 @@
 
 Incremental word game (draft v0.1). Stack: TypeScript + Vue 3 + Vite + Pinia + Tailwind + break_infinity.js.
 
-## Dev
+## Requirements
+- Node.js >= 18 (LTS)
+- npm
 
-npm install
-npm run dev
+## Setup
+1. Clone the repo.
+2. `npm install`
+3. `npm run dev` (opens Vite dev server).
+4. `npm run build` to build for production.
+5. `npm run preview` to preview the build.
 
-## Build
+## Scripts
+| Script | Description |
+|---|---|
+| dev | Start Vite dev server |
+| build | Typecheck + build for production |
+| preview | Preview the production build |
+| test | Run Vitest (once) |
+| test:watch | Run Vitest in watch mode |
+| typecheck | vue-tsc --noEmit |
+| lint | ESLint |
+| format | Prettier --write |
+| normalize | Generate clean.txt / extra.txt from SCOWL sources |
+| verify:dict | Verify dictionary counts |
 
-npm run build
+## Dictionary pipeline
+Source lists: `data-src/scowl_95_clean.txt` and `data-src/scowl_95_raw.txt` (SCOWL 95).
+Run `npm run normalize` to generate `public/data/clean.txt` and `public/data/extra.txt`.
+Outputs are committed so the game runs without running normalize.
+Expected counts: clean 425,950; raw normalized 487,328; raw-only 61,378.
+
+## Debug mode
+Run with `?debug` in the URL (e.g. http://localhost:5173/?debug) to show the debug panel (time skip, grants, unlock all, reset save, word checker).
+
+## Helper integration
+Optional external solver: Bookword Adventure 2 Solver. See docs/GAME_DESIGN.md section 6 (letter order RxC:letters, board corners calibration, dictionary compatibility).
+
+## License and attribution
+SCOWL (Spell Checker Oriented Word Lists) copyright Kevin Atkinson. Used under its license. The project itself has no license yet (all rights reserved).
+
+## Links
+- Design: docs/GAME_DESIGN.md
+- Art assets: docs/ART_ASSETS.md (if present)

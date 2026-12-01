@@ -1,6 +1,4 @@
 // Upgrades and cost curves.
-import { ref } from "vue";
-
 export interface Upgrade {
   id: string;
   name: string;

@@ -28,11 +28,10 @@
         <button
           v-for="(t, i) in tiles"
           :key="i"
-          class="aspect-square rounded bg-slate-800 hover:bg-slate-700 text-xl font-bold"
+          class="aspect-square rounded text-xl font-bold transition"
+          :class="selected.includes(i) ? 'bg-indigo-900/40 text-transparent border border-indigo-500' : 'bg-slate-800 hover:bg-slate-700'"
           @click="select(i)"
-        >
-          {{ t }}
-        </button>
+        >{{ selected.includes(i) ? '' : t }}</button>
       </div>
       <div class="mt-3 flex gap-2 flex-wrap">
         <button class="px-3 py-1 rounded bg-slate-600" @click="clear">Clear</button>
@@ -63,8 +62,7 @@ import DebugPanel from "./components/DebugPanel.vue";
 // in template, add <DebugPanel /> at end
 
 const game = useGame();
-const { points, pages, rows, cols, tiles, word, totalWords, longestWord, idleGrids, rawUnlocked } =
-  storeToRefs(game);
+const { points, pages, rows, cols, tiles, selected, word, totalWords, longestWord, idleGrids } = storeToRefs(game);
 const cleanBoard = ref(false);
 
 const upgradeList = [
@@ -93,7 +91,6 @@ function submit() {
 function copyLetters() {
   navigator.clipboard.writeText(game.copyLetters()).catch(() => {});
 }
-function growGrid() { game.growGrid(); }
 function exportSave() { const b64 = game.exportSave(); navigator.clipboard.writeText(b64).catch(() => {}); alert("Save copied to clipboard"); }
 function importSave() { const b64 = prompt("Paste save:"); if (b64) { const ok = game.importSave(b64); alert(ok ? "Imported" : "Failed"); } }
 function unlockRaw() {
