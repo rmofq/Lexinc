@@ -1,5 +1,6 @@
 <template>
   <div class="relative min-h-screen w-full">
+  <button class="absolute top-2 right-2 z-20 px-2 py-1 rounded bg-slate-700" @click="onToggleMute">{{ muted ? "??" : "??" }}</button>
     <div class="absolute inset-0 bg-[url('/art/backgrounds/bg_main.png')] bg-cover bg-center" />
     <div
             v-if="!cleanBoard"
@@ -14,7 +15,7 @@
           Mini-grids: {{ idleGrids }} ({{ idleSpeed }}x speed)
         </p>
         <p class="text-xs text-slate-500">
-          Points: {{ points }}
+          Points: {{ formatPoints(points) }}
         </p>
         <p class="text-xs text-slate-500">
           Shards: {{ shards }}
@@ -225,7 +226,7 @@
           Word: <span class="font-mono">{{ word }}</span>
         </p>
         <p class="text-sm">
-          Points: {{ points }} | Pages: {{ pages }} | Shards: {{ shards }}
+          Points: {{ formatPoints(points) }} | Pages: {{ pages }} | Shards: {{ shards }}
         </p>
         <p class="text-xs text-slate-500">
           Words: {{ totalWords }} | Longest: {{ longestWord }} | Codex: {{ codex.size }}
@@ -259,11 +260,14 @@ import { ref, onMounted, onUnmounted, computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useGame, ACHIEVEMENTS, MAX_IDLE_GRIDS } from "./engine/state";
 import { layerThemeFor } from "./engine/themes";
+import { isMuted, toggleMute } from "./engine/sound";
 import DebugPanel from "./components/DebugPanel.vue";
 
 const game = useGame();
 const { points, pages, rows, cols, tiles, selected, word, totalWords, longestWord, codex, idleGrids, idleGridLevels, shards, challengeMode, dailySeed, dailyMode, dailyClaimed, achievements, layer, canShuffle } = storeToRefs(game);
 const cleanBoard = ref(false);
+const muted = ref(isMuted());
+function onToggleMute() { toggleMute(); muted.value = isMuted(); }
 const theme = computed(() => layerThemeFor(layer.value));
 const boardShadow = computed(() =>
   cleanBoard.value
@@ -290,6 +294,7 @@ const pagesUpgradeList = [
 const achievementsList = ACHIEVEMENTS;
 
 const idleSpeed = computed(() => 1 + game.level("idleSpeed") * 0.25);
+function formatPoints(v: any) { const n = typeof v?.toNumber === "function" ? v.toNumber() : Number(v); if (n < 1e6) return String(Math.floor(n)); return n.toExponential(2).replace(/e\+/, "e"); }
 
 function costGridIntelligence(i: number) { return game.costGridIntelligence(i); }
 function canUpgradeIntelligence(i: number) { return game.points.gte(costGridIntelligence(i)); }
@@ -302,7 +307,7 @@ function pageCost(id: string) { return game.pagesCost(id); }
 function canBuyPages(id: string) { return game.pages.gte(pageCost(id)); }
 function buyPages(id: string) { game.buyPagesUpgrade(id); }
 
-function onKeydown(e: KeyboardEvent) { if (e.key === "Enter") game.submit(); }
+function onKeydown(e: KeyboardEvent) { if (e.target instanceof HTMLInputElement) return; if (e.key === "Enter") { e.preventDefault(); game.submit(); } }
 
 onMounted(() => {
   game.init();
@@ -332,3 +337,6 @@ function completeChallenge() { game.completeChallenge(); }
 function autoSolve() { game.autoSolve(); }
 function autoSubmit() { game.autoSubmit(); }
 </script>
+
+
+

@@ -1,0 +1,86 @@
+export type SoundType = "valid" | "invalid" | "shuffle" | "publish" | "purchase" | "ping";
+
+let ctx: AudioContext | null = null;
+let muted = localStorage.getItem("lexinc-muted") === "1";
+
+function getContext(): AudioContext | null {
+  if (muted) return null;
+  if (ctx) return ctx;
+  try {
+    const AC = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    return ctx;
+  } catch {
+    return null;
+  }
+}
+
+export function setMuted(value: boolean) {
+  muted = value;
+  localStorage.setItem("lexinc-muted", value ? "1" : "0");
+}
+
+export function isMuted(): boolean {
+  return muted;
+}
+
+export function toggleMute(): boolean {
+  setMuted(!muted);
+  return muted;
+}
+
+function tone(ctx: AudioContext, freq: number, start: number, dur: number, vol: number, type: OscillatorType = "sine") {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(vol, start + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + dur);
+}
+
+export function playSound(type: SoundType) {
+  const c = getContext();
+  if (!c) return;
+  if (c.state === "suspended") c.resume().catch(() => {});
+  const now = c.currentTime;
+  switch (type) {
+    case "valid":
+      tone(c, 523.25, now, 0.1, 0.2);
+      tone(c, 783.99, now + 0.1, 0.1, 0.2);
+      break;
+    case "invalid":
+      tone(c, 150, now, 0.15, 0.2, "sawtooth");
+      break;
+    case "shuffle": {
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(800, now);
+      osc.frequency.exponentialRampToValueAtTime(150, now + 0.2);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+      break;
+    }
+    case "publish":
+      tone(c, 523.25, now, 0.5, 0.25);
+      tone(c, 659.25, now, 0.5, 0.25);
+      tone(c, 783.99, now, 0.5, 0.25);
+      break;
+    case "purchase":
+      tone(c, 1200, now, 0.05, 0.15);
+      break;
+    case "ping":
+      tone(c, 880, now, 0.08, 0.06);
+      break;
+  }
+}
