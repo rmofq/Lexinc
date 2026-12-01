@@ -1,0 +1,112 @@
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { setActivePinia, createPinia } from "pinia";
+import { useGame } from "./state";
+import Break from "break_infinity.js";
+
+function makeStorage() {
+  const store = new Map<string, string>();
+  return {
+    getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+    setItem: (k: string, v: string) => { store.set(k, v); },
+    removeItem: (k: string) => { store.delete(k); },
+    clear: () => { store.clear(); },
+    key: (i: number) => [...store.keys()][i] ?? null,
+    get length() { return store.size; },
+  } as Storage;
+}
+
+describe("save round trip", () => {
+  beforeEach(() => {
+    (globalThis as any).localStorage = makeStorage();
+    setActivePinia(createPinia());
+  });
+  it("restores state", () => {
+    const now = 1_700_000_000_000;
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    const g = useGame();
+    g.points = new Break("123.45");
+    g.pages = new Break("7");
+    g.rows = 3;
+    g.cols = 4;
+    g.tiles = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
+    g.upgrades = { grid: 2, tileValue: 1, lengthMult: 0, reroll: 0, wildcard: 0, idleGrids: 2, idleSpeed: 1 };
+    g.idleGrids = 2;
+    g.totalWords = 5;
+    g.longestWord = "HELLO";
+    g.codex = new Set(["hello", "world"]);
+    g.layer = 1;
+    g.rawUnlocked = true;
+    g.save();
+
+    g.points = new Break(0);
+    g.pages = new Break(0);
+    g.rows = 2;
+    g.cols = 2;
+    g.tiles = ["Z"];
+    g.upgrades = { grid: 0, tileValue: 0, lengthMult: 0, reroll: 0, wildcard: 0, idleGrids: 1, idleSpeed: 0 };
+    g.idleGrids = 1;
+    g.totalWords = 0;
+    g.longestWord = "";
+    g.codex = new Set();
+    g.layer = 0;
+    g.rawUnlocked = false;
+
+    const ok = g.load();
+    expect(ok).toBe(true);
+    expect(g.points.eq(new Break("123.45"))).toBe(true);
+    expect(g.pages.eq(new Break("7"))).toBe(true);
+    expect(g.rows).toBe(3);
+    expect(g.cols).toBe(4);
+    expect(g.tiles).toEqual(["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]);
+    expect(g.upgrades).toEqual({ grid: 2, tileValue: 1, lengthMult: 0, reroll: 0, wildcard: 0, idleGrids: 2, idleSpeed: 1 });
+    expect(g.idleGrids).toBe(2);
+    expect(g.totalWords).toBe(5);
+    expect(g.longestWord).toBe("HELLO");
+    expect([...g.codex].sort()).toEqual(["hello", "world"]);
+    expect(g.layer).toBe(1);
+    expect(g.rawUnlocked).toBe(true);
+    vi.restoreAllMocks();
+  });
+});
+
+describe("old-version save fixture", () => {
+  beforeEach(() => {
+    (globalThis as any).localStorage = makeStorage();
+    setActivePinia(createPinia());
+  });
+  it("v0 save (no v) loads with defaults", () => {
+    (globalThis as any).localStorage.setItem("lexinc-save", JSON.stringify({}));
+    const g = useGame();
+    const ok = g.load();
+    expect(ok).toBe(true);
+    expect(g.points.eq(new Break(0))).toBe(true);
+    expect(g.pages.eq(new Break(0))).toBe(true);
+    expect(g.rows).toBe(2);
+    expect(g.cols).toBe(2);
+    expect(g.tiles).toEqual([]);
+    expect(g.idleGrids).toBe(1);
+    expect(g.layer).toBe(0);
+  });
+});
+
+describe("offline 8h cap", () => {
+  beforeEach(() => {
+    (globalThis as any).localStorage = makeStorage();
+    setActivePinia(createPinia());
+  });
+  it("applies only 8h for 10h idle", () => {
+    const now0 = 1_700_000_000_000;
+    vi.spyOn(Date, "now").mockReturnValue(now0);
+    const g = useGame();
+    g.points = new Break(0);
+    g.idleGrids = 1;
+    g.upgrades = { grid: 0, tileValue: 0, lengthMult: 0, reroll: 0, wildcard: 0, idleGrids: 1, idleSpeed: 0 };
+    g.save();
+
+    vi.spyOn(Date, "now").mockReturnValue(now0 + 10 * 3600 * 1000);
+    const ok = g.load();
+    expect(ok).toBe(true);
+    expect(g.points.toNumber()).toBeCloseTo(1 * 0.5 * 1 * 8 * 3600, 3);
+    vi.restoreAllMocks();
+  });
+});

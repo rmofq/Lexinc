@@ -225,7 +225,11 @@ export const useGame = defineStore("game", () => {
   function copyLetters(): string {
     const r = rows.value,
       c = cols.value;
-    return `${r}x${c}:${tiles.value.join("")}`;
+    const letters = tiles.value
+      .map((t) => (t === "." ? null : t === "?" ? "?" : String(t).toLowerCase()))
+      .filter((t): t is string => t !== null)
+      .join("");
+    return `${r}x${c}:${letters}`;
   }
 
   function migrateSave(d: Record<string, unknown>): Record<string, unknown> {
