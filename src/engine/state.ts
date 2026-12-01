@@ -1,36 +1,60 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import * as dict from "./dictionary";
-import { generateBoard, scoreWord, setRawOnlySet } from "./board";
 import Break from "break_infinity.js";
+import { costCurve } from "./upgrades";
+
+const TILE_VALUE: Record<string, number> = { A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10 };
 
 export const useGame = defineStore("game", () => {
   const points = ref(new Break(0));
+  const pages = ref(new Break(0)); // prestige currency
   const rows = ref(2);
   const cols = ref(2);
   const tiles = ref<string[]>([]);
   const selected = ref<number[]>([]);
   const rawUnlocked = ref(false);
   const cleanLoaded = ref(false);
+  const layer = ref(0); // 0 points, 1 publish, ...
+  const upgrades = ref<Record<string, number>>({
+    grid: 0, tileValue: 0, lengthMult: 0, reroll: 0, wildcard: 0,
+    idleGrids: 1, idleSpeed: 0,
+  });
+  const idleGrids = ref(1);
+  const lastTick = ref(performance.now());
+  const totalWords = ref(0);
+  const longestWord = ref("");
+  const codex = ref<Set<string>>(new Set());
 
   const word = computed(() => selected.value.map((i) => tiles.value[i]).join(""));
 
   async function init() {
     await dict.loadClean();
     cleanLoaded.value = true;
-    // raw is lazy-loaded on unlock
-    regenerate();
+    if (!load()) regenerate();
+    lastTick.value = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function level(id: string): number { return upgrades.value[id] ?? 0; }
+  function cost(id: string): number {
+    const base: Record<string, number> = { grid:10, tileValue:25, lengthMult:50, reroll:100, wildcard:200, idleGrids:50, idleSpeed:75 };
+    const growth: Record<string, number> = { grid:2.5, tileValue:3, lengthMult:4, reroll:5, wildcard:6, idleGrids:2, idleSpeed:2.5 };
+    return costCurve(base[id] ?? 10, growth[id] ?? 2, level(id));
+  }
+  function buy(id: string) {
+    const c = cost(id);
+    if (points.value.lt(c)) return;
+    points.value = points.value.sub(c);
+    upgrades.value[id] = level(id) + 1;
+    if (id === "grid") growGrid();
+    if (id === "idleGrids") idleGrids.value++;
+    save();
   }
 
   function regenerate() {
-    tiles.value = generateBoard(rows.value, cols.value, cleanSetProxy());
+    tiles.value = generateBoard(rows.value, cols.value);
     selected.value = [];
-  }
-
-  function cleanSetProxy(): Set<string> {
-    // Minimal: treat any 2+ letter combo of common words as valid via dictionary.isWord check at submit time.
-    // For solvability, just return empty; generateBoard falls back to attempts cap.
-    return new Set();
   }
 
   function select(i: number) {
@@ -38,19 +62,21 @@ export const useGame = defineStore("game", () => {
     if (idx >= 0) selected.value.splice(idx, 1);
     else selected.value.push(i);
   }
-
   function clear() { selected.value = []; }
 
   function submit() {
     const w = word.value;
     if (w.length < 2) return;
     if (!dict.isWord(w)) return;
-    const gained = scoreWord(w, rawUnlocked.value);
+    const gained = scoreWord(w, rawUnlocked.value, level("tileValue"), level("lengthMult"));
     points.value = points.value.add(gained);
     for (const i of selected.value) tiles.value[i] = randomLetterImport();
     selected.value = [];
-    // solvability guarantee
+    totalWords.value++;
+    if (w.length > longestWord.value.length) longestWord.value = w;
+    codex.value.add(w.toLowerCase());
     if (!hasAnyWord(tiles.value)) regenerate();
+    save();
   }
 
   function growGrid() {
@@ -66,47 +92,80 @@ export const useGame = defineStore("game", () => {
     await dict.loadExtra();
     dict.unlockRaw();
     rawUnlocked.value = true;
-    setRawOnlySet(new Set()); // placeholder; could populate from extra
+    save();
   }
 
-  // copy letters row-major
-  function copyLetters(): string {
-    const r = rows.value, c = cols.value;
-    const tilesStr = tiles.value.join("");
-    if (rawUnlocked.value) return `${r}x${c}:${tilesStr}`;
-    return tilesStr;
+  // idle income
+  function idleTick(dt: number) {
+    const n = idleGrids.value;
+    const speed = 1 + level("idleSpeed") * 0.25;
+    const income = n * 0.5 * speed * dt; // (guess)
+    points.value = points.value.add(income);
   }
 
-  // delta ticker stub
-  let last = performance.now();
   function tick() {
     const now = performance.now();
-    const dt = (now - last) / 1000;
-    last = now;
-    // idle income stub
+    const dt = (now - lastTick.value) / 1000;
+    lastTick.value = now;
+    idleTick(dt);
+    // boost from active? stub
   }
 
-  // save/load
+  let raf = 0;
+  function loop() {
+    tick();
+    raf = requestAnimationFrame(loop);
+  }
+
+  // prestige: publish
+  function canPrestige(): boolean { return points.value.gte(1000); }
+  function prestige() {
+    if (!canPrestige()) return;
+    const gained = Math.floor(Math.log10(points.value.toNumber() + 1));
+    pages.value = pages.value.add(gained);
+    // reset
+    points.value = new Break(0);
+    rows.value = 2; cols.value = 2;
+    upgrades.value = { grid:0, tileValue:0, lengthMult:0, reroll:0, wildcard:0, idleGrids:1, idleSpeed:0 };
+    idleGrids.value = 1;
+    tiles.value = [];
+    regenerate();
+    layer.value = 1;
+    save();
+  }
+
+  function copyLetters(): string {
+    const r = rows.value, c = cols.value;
+    return `${r}x${c}:${tiles.value.join("")}`;
+  }
+
   function save() {
-    const data = { points: points.value.toString(), rows: rows.value, cols: cols.value, tiles: tiles.value, rawUnlocked: rawUnlocked.value, v: 1 };
+    const data = { points: points.value.toString(), pages: pages.value.toString(), rows: rows.value, cols: cols.value, tiles: tiles.value, rawUnlocked: rawUnlocked.value, upgrades: upgrades.value, idleGrids: idleGrids.value, totalWords: totalWords.value, longestWord: longestWord.value, codex: [...codex.value], layer: layer.value, v: 1 };
     localStorage.setItem("lexinc-save", JSON.stringify(data));
   }
-  function load() {
+  function load(): boolean {
     const raw = localStorage.getItem("lexinc-save");
     if (!raw) return false;
     try {
       const d = JSON.parse(raw);
-      points.value = new Break(d.points);
+      points.value = new Break(d.points ?? 0);
+      pages.value = new Break(d.pages ?? 0);
       rows.value = d.rows ?? 2;
       cols.value = d.cols ?? 2;
       tiles.value = d.tiles ?? [];
       rawUnlocked.value = d.rawUnlocked ?? false;
-      if (rawUnlocked.value) dict.unlockRaw();
+      if (rawUnlocked.value) { dict.unlockRaw(); }
+      upgrades.value = d.upgrades ?? upgrades.value;
+      idleGrids.value = d.idleGrids ?? 1;
+      totalWords.value = d.totalWords ?? 0;
+      longestWord.value = d.longestWord ?? "";
+      codex.value = new Set(d.codex ?? []);
+      layer.value = d.layer ?? 0;
       return true;
     } catch { return false; }
   }
 
-  return { points, rows, cols, tiles, selected, word, rawUnlocked, cleanLoaded, init, select, clear, submit, growGrid, unlockRaw, copyLetters, tick, save, load, regenerate };
+  return { points, pages, rows, cols, tiles, selected, word, rawUnlocked, cleanLoaded, upgrades, idleGrids, totalWords, longestWord, codex, layer, init, level, cost, buy, select, clear, submit, growGrid, unlockRaw, copyLetters, tick, save, load, regenerate, canPrestige: () => points.value.gte(1000), prestige };
 });
 
 function randomLetterImport(): string {
@@ -115,6 +174,25 @@ function randomLetterImport(): string {
 }
 
 function hasAnyWord(letters: string[]): boolean {
-  // simple: ensure at least one vowel
   return letters.some((l) => "AEIOU".includes(l));
+}
+
+function generateBoard(rows: number, cols: number): string[] {
+  const out: string[] = [];
+  let attempts = 0;
+  while (attempts < 100) {
+    attempts++;
+    out.length = 0;
+    for (let i = 0; i < rows * cols; i++) out.push(randomLetterImport());
+    if (hasAnyWord(out)) return out;
+  }
+  return out;
+}
+
+function scoreWord(word: string, rawUnlocked: boolean, tileValueLevel: number, lengthLevel: number): number {
+  const letters = word.toUpperCase().split("");
+  const sum = letters.reduce((a, l) => a + (TILE_VALUE[l] ?? 1), 0) + tileValueLevel * letters.length;
+  const lengthMult = Math.pow(word.length, 1.3 + lengthLevel * 0.1);
+  const categoryMult = rawUnlocked && dict.isRawOnly(word) ? 1.5 : 1;
+  return sum * lengthMult * categoryMult;
 }
