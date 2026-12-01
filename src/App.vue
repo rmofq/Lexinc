@@ -24,14 +24,16 @@
     </section>
     <section class="rounded-xl border border-slate-700 p-3 flex flex-col">
       <h2 class="text-lg font-bold mb-2">Active Board ({{ rows }}x{{ cols }})</h2>
-      <div class="grid gap-1" :style="{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))` }">
-        <button
-          v-for="(t, i) in tiles"
-          :key="i"
-          class="aspect-square rounded text-xl font-bold transition"
-          :class="selected.includes(i) ? 'bg-indigo-900/40 text-transparent border border-indigo-500' : 'bg-slate-800 hover:bg-slate-700'"
-          @click="select(i)"
-        >{{ selected.includes(i) ? '' : t }}</button>
+      <div class="board-frame border-2 border-indigo-500 rounded" style="width:480px;height:480px;">
+        <div class="grid w-full h-full" :style="{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0,1fr))` }">
+          <button
+            v-for="(t, i) in tiles"
+            :key="i"
+            class="flex items-center justify-center text-2xl font-bold transition"
+            :class="selected.includes(i) ? 'bg-indigo-900/40 text-transparent border border-indigo-500' : 'bg-slate-800 hover:bg-slate-700'"
+            @click="select(i)"
+          >{{ selected.includes(i) ? '' : t }}</button>
+        </div>
       </div>
       <div class="mt-3 flex gap-2 flex-wrap">
         <button class="px-3 py-1 rounded bg-slate-600" @click="clear">Clear</button>
