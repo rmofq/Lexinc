@@ -41,3 +41,10 @@ export function cleanSize() {
 export function extraSize() {
   return extraSet?.size ?? 0;
 }
+
+export function sampleWord(minLen = 2, maxLen = 3): string | null {
+  if (!cleanSet || cleanSet.size === 0) return "an";
+  const candidates = [...cleanSet].filter((w) => w.length >= minLen && w.length <= maxLen);
+  if (candidates.length === 0) return "an";
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}

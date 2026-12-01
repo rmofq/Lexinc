@@ -303,10 +303,17 @@ function randomLetterImport(): string {
 }
 
 function hasAnyWord(letters: string[]): boolean {
-  return letters.some((l) => "AEIOU".includes(l));
+  const n = letters.length;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      if (dict.isWord(letters[i] + letters[j])) return true;
+    }
+  }
+  return false;
 }
 
-function generateBoard(rows: number, cols: number): string[] {
+export function generateBoard(rows: number, cols: number): string[] {
   const out: string[] = [];
   let attempts = 0;
   while (attempts < 100) {
@@ -314,6 +321,13 @@ function generateBoard(rows: number, cols: number): string[] {
     out.length = 0;
     for (let i = 0; i < rows * cols; i++) out.push(randomLetterImport());
     if (hasAnyWord(out)) return out;
+  }
+  // plant a known valid word's letters into the first tiles
+  const word = dict.sampleWord(2, Math.min(4, rows * cols)) ?? "an";
+  out.length = 0;
+  for (let i = 0; i < rows * cols; i++) {
+    if (i < word.length) out.push(word[i].toUpperCase());
+    else out.push(randomLetterImport());
   }
   return out;
 }
