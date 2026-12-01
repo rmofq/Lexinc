@@ -49,12 +49,15 @@
       </label>
     </section>
   </div>
+  <DebugPanel />
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useGame } from "./engine/state";
+import DebugPanel from "./components/DebugPanel.vue";
+// in template, add <DebugPanel /> at end
 
 const game = useGame();
 const { points, pages, rows, cols, tiles, word, totalWords, longestWord, idleGrids, rawUnlocked } = storeToRefs(game);
