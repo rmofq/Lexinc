@@ -29,7 +29,7 @@ describe("prestige", () => {
     g.cols = 5;
     g.upgrades = { grid: 3, tileValue: 2, lengthMult: 1, reroll: 0, wildcard: 0, idleGrids: 3, idleSpeed: 2 };
     g.idleGrids = 3;
-    const gained = Math.max(1, Math.floor(Math.sqrt(5000 / BALANCE.publish.base)));
+    const gained = Math.max(1, Math.floor(Math.sqrt(5000 / BALANCE.pagesDivisor)));
     g.prestige();
     expect(g.pages.eq(new Break(2 + gained))).toBe(true);
     expect(g.points.eq(new Break(0))).toBe(true);

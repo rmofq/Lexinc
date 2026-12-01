@@ -423,7 +423,7 @@ export const useGame = defineStore("game", () => {
 
   function canPrestige(): boolean { return points.value.gte(publishThreshold()); }
   function publishThreshold(): number { return BALANCE.publish.base * Math.pow(BALANCE.publish.growth, publishCount.value); }
-  function pagesForPoints(p: number): number { return Math.max(1, Math.floor(Math.sqrt(p / BALANCE.publish.base))); }
+  function pagesForPoints(p: number): number { return Math.max(1, Math.floor(Math.sqrt(p / BALANCE.pagesDivisor))); }
   function prestige() {
     if (!canPrestige()) return;
     const gained = pagesForPoints(points.value.toNumber());
@@ -522,7 +522,7 @@ export const useGame = defineStore("game", () => {
       syncPagesUpgrades();
       if (d.lastSave) {
         const dt = Math.min((Date.now() - (d.lastSave as number)) / 1000, BALANCE.offlineCapSeconds);
-        if (dt > 0) points.value = points.value.add(idleIncome(dt));
+        if (dt > 0) points.value = points.value.add(idleIncome(dt) * BALANCE.offlineRate);
       }
       checkAchievements();
       return true;

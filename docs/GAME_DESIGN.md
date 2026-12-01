@@ -312,33 +312,34 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 
 ### 14.2 Verified gameplay numbers
 
-- **Prestige:** allowed at **>= 500 points**. Pages gained = `floor(log10(points + 1))`. At 500 points this is 2 Pages; at 1,000 it is 3. (Earlier commits and older notes used 1,000; this branch uses 500.)
+- **Publish:** threshold starts at **2,000 points** and grows by **1.4x per publish**. Pages gained = `max(1, floor(sqrt(points / 800)))`.
 - **Scoring:** `(sum of tile values + tileValueLevel * length) * length^(1.3 + 0.1 * lengthLevel) * categoryMult * pagesMultiplier`, where `categoryMult` is 1.5 only for raw-only words when the raw dictionary is unlocked, and `pagesMultiplier = 1 + 0.5 * multiplierLevel`.
 - **Tile values:** A1 B3 C3 D2 E1 F4 G2 H4 I1 J8 K5 L1 M3 N1 O1 P3 Q10 R1 S1 T1 U1 V4 W4 X8 Y4 Z10.
 - **Points upgrade cost:** `floor(base * growth^level)`.
+- **Balance simulation:** the 7-day reference run reaches first Publish at 15.5 active minutes, 12 total publishes, and unlocks Unabridged by day 7. This is intentionally faster than the original pacing estimate.
 
 | Upgrade | Base | Growth | Effect | In shop |
 | --- | ---: | ---: | --- | --- |
-| grid | 8 | 2.0 | Advance the active board one step | yes |
-| tileValue | 15 | 2.5 | +1 base tile value per letter per level | yes |
-| lengthMult | 30 | 3.0 | +0.1 to the length exponent per level | yes |
-| idleGrids | 25 | 1.8 | +1 idle mini-grid, capped at 8 | yes |
-| idleSpeed | 40 | 2.0 | Idle speed multiplier `1 + 0.25 * level` | yes |
-| reroll | 60 | 4.0 | Defined but hidden/unwired | no |
-| wildcard | 100 | 5.0 | Defined but hidden/unwired | no |
+| grid | 10 | 1.5 | Advance the active board one step | yes |
+| tileValue | 100 | 3.0 | +1 base tile value per letter per level | yes |
+| lengthMult | 500 | 5.0 | +0.1 to the length exponent per level | yes |
+| idleGrids | 50 | 2.0 | +1 idle mini-grid, capped at 8 | yes |
+| idleSpeed | 500 | 2.5 | Idle speed multiplier `1 + 0.25 * level` | yes |
+| reroll | 500 | 3.5 | Reduces the manual shuffle cooldown | yes |
+| wildcard | 1,000 | 4.0 | Adds wildcard tiles, up to a 12% roll chance | yes |
 
 - **Idle income (per grid):** `0.5 * (1 + 0.2 * intelligenceLevel) * speed * dt`, where `speed = 1 + 0.25 * idleSpeedLevel`. The per-grid sum is then multiplied by `(1 + 0.5 * idleAutomationLevel)` and by `(1 + 0.5 * multiplierLevel)`.
   - Base is therefore **0.5 points/s per grid** at intelligence 0 and speed 1x, not 1/s. See 14.8.
-  - Intelligence is per grid, range 0-5. Cost to raise grid index `i` from level `L` is `50 * 2^L * (i + 1)` points.
+  - Intelligence is per grid, range 0-5. Cost to raise grid index `i` from level `L` is `800 * 2.3^L * (i + 1)` points.
   - `MAX_IDLE_GRIDS = 8`. This is the idle-grid cap; the active board cap is separate (12x12).
 - **Active grid growth:** 2x2 up to 12x12 in 30 steps, rows never decrease. Starts `2x2, 2x3, 2x4, 3x3, 3x4, 3x5, 4x4, ...` and ends at `12x12`.
-- **Offline:** on `load()`, `dt = min(now - lastSave, 8h)` and the idle formula is applied once. `importSave()` applies no offline time.
+- **Offline:** on `load()`, idle income is calculated for at most 4 hours at 50% rate. `importSave()` applies no offline time.
 - **Save schema:** `v: 1` in `localStorage["lexinc-save"]` and in base64 exports.
 
 | Pages upgrade | Base | Growth | Effect |
 | --- | ---: | ---: | --- |
-| multiplier | 5 | 2 | `pagesMultiplier = 1 + 0.5 * level` (applies to word scores and idle) |
-| idleAutomation | 8 | 2 | Idle income x `(1 + 0.5 * level)` |
+| multiplier | 3 | 1.6 | `pagesMultiplier = 1 + 0.5 * level` (applies to word scores and idle) |
+| idleAutomation | 4 | 1.6 | Idle income x `(1 + 0.5 * level)` |
 | unabridged | 10 | 1 | One-time: unlocks the raw dictionary; cost becomes Infinity at level 1 |
 
 ### 14.3 Implemented and wired

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { setActivePinia, createPinia } from "pinia";
 import { useGame } from "./state";
 import Break from "break_infinity.js";
+import { BALANCE } from "./balance";
 
 function makeStorage() {
   const store = new Map<string, string>();
@@ -89,12 +90,12 @@ describe("old-version save fixture", () => {
   });
 });
 
-describe("offline 8h cap", () => {
+describe("offline cap", () => {
   beforeEach(() => {
     globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
   });
-  it("applies only 8h for 10h idle", () => {
+  it("applies only the offline cap for a longer idle", () => {
     const now0 = 1_700_000_000_000;
     vi.spyOn(Date, "now").mockReturnValue(now0);
     const g = useGame();
@@ -106,7 +107,7 @@ describe("offline 8h cap", () => {
     vi.spyOn(Date, "now").mockReturnValue(now0 + 10 * 3600 * 1000);
     const ok = g.load();
     expect(ok).toBe(true);
-    expect(g.points.toNumber()).toBeCloseTo(1 * 0.5 * 1 * 8 * 3600, 3);
+    expect(g.points.toNumber()).toBeCloseTo(1 * BALANCE.idle.ratePerGrid * 1 * BALANCE.offlineCapSeconds * BALANCE.offlineRate, 3);
     vi.restoreAllMocks();
   });
 });
