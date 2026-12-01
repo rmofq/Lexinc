@@ -140,11 +140,15 @@
       </section>
       <section class="rounded-xl border border-slate-700 p-3 flex flex-col">
         <h2 class="text-lg font-bold mb-2">
-          Active Board ({{ rows }}x{{ cols }})
+          <span :style="{ color: theme.accent }">{{ theme.name }}</span> · Active Board ({{ rows }}x{{ cols }})
         </h2>
         <div
           class="relative board-frame rounded"
-          style="width:480px;height:480px;"
+          :style="{
+            width: '480px',
+            height: '480px',
+            boxShadow: `inset 0 0 0 2px ${theme.accent}, inset 0 0 24px ${theme.tint}, 0 0 18px ${theme.tint}`,
+          }"
         >
           <div
             class="grid w-full h-full"
@@ -161,6 +165,10 @@
               {{ selected.includes(i) ? '' : t }}
             </button>
           </div>
+          <div
+            class="absolute inset-0 pointer-events-none rounded"
+            :style="{ background: theme.tint, mixBlendMode: 'overlay' }"
+          />
           <img
             src="/art/frames/frame_board.svg"
             class="absolute inset-0 w-full h-full pointer-events-none"
@@ -242,11 +250,13 @@
 import { ref, onMounted, onUnmounted, computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useGame, ACHIEVEMENTS, MAX_IDLE_GRIDS } from "./engine/state";
+import { layerThemeFor } from "./engine/themes";
 import DebugPanel from "./components/DebugPanel.vue";
 
 const game = useGame();
 const { points, pages, rows, cols, tiles, selected, word, totalWords, longestWord, codex, idleGrids, idleGridLevels, shards, challengeMode, dailySeed, dailyMode, dailyClaimed, achievements, layer } = storeToRefs(game);
 const cleanBoard = ref(false);
+const theme = computed(() => layerThemeFor(layer.value));
 
 const upgradeList = [
   { id: "grid", name: "Grid Growth" },
