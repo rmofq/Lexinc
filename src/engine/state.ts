@@ -33,6 +33,9 @@ const TILE_VALUE: Record<string, number> = {
   Z: 10,
 };
 
+let autosaveEnabled = true;
+export function setAutosave(enabled: boolean) { autosaveEnabled = enabled; }
+
 export const useGame = defineStore("game", () => {
   const points = ref(new Break(0));
   const pages = ref(new Break(0)); // prestige currency
@@ -232,6 +235,7 @@ export const useGame = defineStore("game", () => {
   }
 
   function save() {
+    if (!autosaveEnabled) return;
     const data = {
       points: points.value.toString(),
       pages: pages.value.toString(),
@@ -306,11 +310,6 @@ export const useGame = defineStore("game", () => {
       save();
       return true;
     } catch { return false; }
-  }
-
-  setInterval(() => save(), 30000);
-  if (typeof document !== "undefined") {
-    document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
   }
 
   return {

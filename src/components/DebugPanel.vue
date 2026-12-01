@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { useGame } from "../engine/state";
+import { useGame, setAutosave } from "../engine/state";
 import * as dict from "../engine/dictionary";
 
 const show = ref(new URLSearchParams(location.search).has("debug"));
@@ -37,6 +37,7 @@ function unlockAll() {
   }
 }
 function resetSave() {
+  setAutosave(false);
   localStorage.removeItem("lexinc-save");
   location.reload();
 }
