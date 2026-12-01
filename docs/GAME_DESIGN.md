@@ -1,51 +1,427 @@
-# (appended)
+# GAME_DESIGN.md — Incremental Word Game
+
+Title: **Lexinc**. Status: **draft v0.1 (2026-12-01)**.
+
+## 0. How to use this document
+
+- This file is the single source of truth for design decisions. Update it **before** changing behavior in code.
+- Every layer is outlined here now. **Detailed numbers are written only one layer ahead of what is built**, because balance depends on how the previous layer actually plays.
+- Values marked **(guess)** are starting points to tune in the balance spreadsheet, not decisions.
+- Section 13 is the decision log; section 12 lists open questions.
+- Section 14 records the as-built status of the current working tree. Where it differs from the design sections, section 14 is authoritative.
+
+## 1. Vision and pillars
+
+An incremental game with two always-visible sides:
+
+- **Right: the Active Board.** A Bookworm Adventures 2-style letter grid. The player picks tiles to spell words and submits them. Starts at 2x2 and grows to very large.
+- **Left: the Idle Side.** Several smaller grids that generate points on their own.
+
+Pillars:
+
+1. **The Active Board persists through every prestige layer.** Active play is always available and always relevant.
+2. **Long-term depth.** Multiple prestige layers, a word collection, challenge runs. Playable for a very long time.
+3. **Elegant and free.** Free tools only, a dark galaxy.click-like look.
+4. **Standalone, with an optional external helper.** The game never depends on the helper (section 6).
+
+## 2. Screen layout
+
+- Two panels side by side: Idle (left), Active Board (right). A header holds currencies, layer navigation and the debug menu (debug builds only).
+- The Active Board has a **fixed outer rectangle**. Its position and size never change when the grid grows; tiles get smaller instead. This keeps the helper's calibration valid (section 6).
+- The Submit button sits **outside** the board in a fixed position. In the points layers it is labeled Submit; once combat unlocks it becomes Attack, in the same place.
+- Toasts, achievements and modals must never cover the board. They appear in a corner away from it.
+- Style: dark theme, neon accents, panels and cards, clear numbers. All art and image assets are specified in `ART_ASSETS.md` (owned by the art agent); the code renders all letters, numbers and board geometry itself.
+
+## 3. Core mechanics (Layer 0: the Active Board)
+
+### 3.1 Tiles and selection
+
+- Selection is **any tile, any order**. There is no adjacency rule.
+- Click a tile to select it; click it again to deselect. A **Clear** button clears the selection.
+- The selected tiles show their order. The word is built in click order.
+- Submitting a valid word scores it and replaces **only the used tiles** with new random ones. Unused tiles stay.
+- An invalid word does nothing and costs nothing. The selection stays so the player can fix it.
+
+### 3.2 Letter generation
+
+- Weighted by standard English tile frequency (Scrabble distribution, out of 98 tiles): A9 B2 C2 D4 E12 F2 G3 H2 I9 J1 K1 L4 M2 N6 O8 P2 Q1 R6 S4 T6 U4 V2 W2 X1 Y2 Z1. **(guess; tune)**
+- **Solvability guarantee:** every board must contain at least one valid word of 2+ letters. Re-roll the board (or the replaced tiles) until it does.
+- A tile is a single letter. There is no combined "Qu" tile.
+- Wildcard tiles (`?`) appear through upgrades. A wildcard can stand for any letter.
+
+### 3.3 Scoring
+
+```
+score = (sum of tile values) x lengthMult x categoryMult x (upgrade and prestige multipliers)
+```
+
+- **Tile values (letter rarity)**, Scrabble-like: A1 B3 C3 D2 E1 F4 G2 H4 I1 J8 K5 L1 M3 N1 O1 P3 Q10 R1 S1 T1 U1 V4 W4 X8 Y4 Z10. **(guess)** These become the hook for per-letter upgrades in the Tile Forge layer.
+- **lengthMult (word rarity, part 1):** superlinear so long words matter. Start with `length^1.3`. **(guess)**
+- **categoryMult (word rarity, part 2):** words that exist only in the raw dictionary (section 5) get a bonus multiplier. Later: separate multipliers per category.
+- **First-find bonus:** the first time a word enters the Codex (Layer 3), one-time reward.
+- Keep the number of multiplicative sources small in early layers to keep later balance manageable.
+
+### 3.4 Early upgrades (Layer 0)
+
+Grid size (steps below), base tile value, length multiplier, free re-roll with a cooldown, better letter distribution (fewer awkward consonants), wildcard tile chance.
+
+### 3.5 Grid growth
+
+Steps (each a purchase): 2x2, 2x3, 3x3, 3x4, 4x4, then onward. **Visible cap: 12x12 (144 tiles).** The helper handles up to 144 tiles. Beyond the cap, growth comes from tile quality (bronze, silver, gold tiles with multipliers), multiple boards, and combo multipliers. Grid sizes are always written **rows x columns** (so 2x3 means 2 rows by 3 columns), matching the copy format in section 6.
+
+## 4. The Idle Side
+
+- A set of mini-grids. Each produces a word's worth of points every N seconds.
+- Upgrades: number of mini-grids, their size, their speed, their word quality.
+- **Simulation, not real play.** Mini-grids never generate letters or search for words. Output is a formula (expected word value for a grid of size X, with variance if wanted). Only a few mini-grids are animated; the rest are numbers. This keeps the game fast with hundreds of grids.
+- **Interaction with the Active Board:** active words charge a boost that speeds up idle grids; idle income buys active upgrades. Neither side can be ignored.
+- Offline progress: computed from the same formulas, with a cap on offline time (value **TBD**).
+
+## 5. Dictionary
+
+### 5.1 Lists
+
+- `scowl_95_clean.txt`: lowercase alphabetic only, deduplicated; proper nouns, acronyms, contractions and punctuation removed.
+- `scowl_95_raw.txt`: complete unfiltered list, up to 60 characters per entry.
+- The game **starts on clean**. Buying the **Unabridged Dictionary** upgrade makes the raw-only words valid.
+
+### 5.2 Normalization (one pipeline for game and helper)
+
+Applied per raw entry, in this exact order:
+
+1. Trim, lowercase.
+2. If the entry ends with `'s` (or the typographic `’s`), **reject** it (before apostrophes are stripped).
+3. Fold diacritics (NFD, remove combining marks). Characters that do not decompose (for example ß, ø, æ) stay and cause rejection in step 6.
+4. Remove apostrophes (`'` and `’`), hyphens and periods.
+5. (No other replacements.)
+6. Accept only if the result matches `^[a-z]{2,45}$`.
+7. Dedupe (ordinal).
+
+Test vectors (input -> output, `null` = rejected):
+
+| Input                                         | Output                 |
+| --------------------------------------------- | ---------------------- |
+| couldn't                                      | couldnt                |
+| o'clock                                       | oclock                 |
+| it's                                          | null                   |
+| a's                                           | null                   |
+| aaberg's                                      | null                   |
+| dogs'                                         | dogs                   |
+| London                                        | london                 |
+| NASA                                          | nasa                   |
+| mother-in-law                                 | motherinlaw            |
+| by-law                                        | bylaw                  |
+| x-ray                                         | xray                   |
+| café                                          | cafe                   |
+| naïve                                         | naive                  |
+| O'Brien                                       | obrien                 |
+| a.m.                                          | am                     |
+| U.S.A.                                        | usa                    |
+| a                                             | null (length 1)        |
+| straße                                        | null                   |
+| 3d                                            | null                   |
+| rock 'n' roll                                 | null                   |
+| pneumonoultramicroscopicsilicovolcanoconiosis | unchanged (45 letters) |
+
+Expected counts (from the helper's verified implementation, use as build-script tests):
+
+| Measure                                     | Value                                          |
+| ------------------------------------------- | ---------------------------------------------- |
+| raw lines -> normalized unique              | 657,792 -> 487,328                             |
+| clean lines -> normalized unique            | 425,976 -> 425,950 (26 single letters dropped) |
+| raw-only words (normalized raw minus clean) | 61,378                                         |
+| raw entries rejected by the `'s` rule       | 145,789                                        |
+| raw entries rejected at step 6              | 58 (one a-z-only entry is over 45 letters)     |
+| clean words missing from raw                | 0                                              |
+| longest word                                | 45                                             |
+
+Do not use `couldnt` to test clean vs raw: it already exists in clean. Raw-only examples: `aaberg` (proper noun), `aaaa` (acronym), `daeth` (from D'Aeth).
+
+### 5.3 Build pipeline
+
+- A Node script reads both files and writes `clean.txt` (normalized) and `extra.txt` (raw-only, normalized, deduped).
+- Optional later: split `extra` into categories (acronyms, proper nouns, contractions, other) if the raw file keeps capitals and punctuation, so the upgrade can be staged. Each category gets its own multiplier.
+- The game loads clean at startup into a `Set`. `extra` is **lazy-loaded** (Web Worker) only when the upgrade is bought.
+- Hosting must serve gzip or brotli.
+
+### 5.4 Long-word goals
+
+Length-tier achievements (10+, 15+, 20+ letters) and a longest-word record in the Codex. A very long word needs a big grid and the right letters; a targeted-letter upgrade later can make the longest ones reachable.
+
+## 6. Helper integration (the optional external solver)
+
+The helper ("Bookword Adventure 2 Solver") is a separate Windows app. It reads the board from the screen or from pasted letters, finds the longest words, and clicks the tiles. **The player still presses Submit/Attack manually, by design.**
+
+### 6.1 Letter order and copy format
+
+- Row-major: left to right, top to bottom. Index 0 is the top-left tile.
+- The game's **Copy letters** button copies one line: `RxC:letters` (R rows, C columns), lowercase, `?` for a wildcard, `.` for an excluded tile, no separators. Example: `3x4:abcdefghijkl`.
+- The helper's Paste (hotkey, default F2) accepts this format. Without the prefix it uses its own columns setting.
+
+### 6.2 Board geometry
+
+- Fixed outer board rectangle, square tiles, every tile centered in an equal-sized cell.
+- Tile centers: `TL + ((col + 0.5) * width / cols, (row + 0.5) * height / rows)`.
+- The helper's "Calibrate to: board corners" mode uses the outer rectangle, so calibration survives grid growth as long as the rectangle does not move. Provide a visible board frame to help the user place F9/F10.
+
+### 6.3 Readability
+
+- Light tile, bold dark letter, one letter per tile. No particles, wobble or glow over letters.
+- A **Clean board** toggle disables all board effects.
+- Special tiles must keep the letter readable. Wildcards use a clearly different look.
+- Click-to-select must work with simulated clicks (no drag-only input, no anti-automation).
+
+### 6.4 Dictionary compatibility
+
+The helper's Incremental mode can use SCOWL clean or SCOWL raw with the same normalization (section 5.2). After the raw upgrade, switch the helper to raw. The game must accept every word the helper can suggest for the list in use.
+
+### 6.5 Independence
+
+The game must be fully playable without the helper. An in-game **Auto-Solver** (and later auto-submit) is a late unlock, so the helper is a convenience, not a requirement.
+
+## 7. Prestige layers
+
+Working names; the right-side Active Board persists through all of them.
+
+| Layer | Name       | Adds                                                                                    | Resets                   | Keeps                    |
+| ----- | ---------- | --------------------------------------------------------------------------------------- | ------------------------ | ------------------------ |
+| 0     | Start      | Points from words, grid growth, idle grids                                              | n/a                      | n/a                      |
+| 1     | Publish    | Pages currency, permanent multipliers, idle automation, Unabridged Dictionary milestone | Points, grid, idle grids | Pages and their upgrades |
+| 2     | Adventure  | Attack button, enemies with HP, bosses, loot                                            | Layer 1 progress         | Pages                    |
+| 3     | Library    | Word Codex: every unique word recorded permanently, collection bonuses, records         | Combat progress          | Codex                    |
+| 4     | Tile Forge | Per-letter upgrades (A to Z each has a level), enchanted and special tiles              | Library bonuses          | Forge                    |
+| 5     | Multiverse | New dictionaries or alphabets, challenge runs                                           | Almost everything        | Meta currency            |
+
+Pacing target **(guess)**: first prestige in 20 to 30 minutes of play; each later layer roughly 5 to 20 times longer than the previous one.
+
+### 7.1 Layer 1: Publish (detail next)
+
+To be written before building M6. It needs: the Pages formula (from total points, soft-capped), the upgrade tree, what idle automation unlocks, and where the dictionary upgrade sits.
+
+### 7.2 Layer 2: Adventure (outline)
+
+- Words deal damage instead of (or as well as) points. Damage = word score x a combat multiplier. **(draft)**
+- Enemies have HP that scales by stage; bosses end zones; defeats drop loot.
+- Idea: enemy weakness letters give bonus damage, which rewards word variety.
+- Idle grids act as allies that attack on their own.
+- Details are deliberately not specified yet.
+
+### 7.3 Layers 3 to 5 (outline only)
+
+- **Library:** the dictionary has ~100k+ words (clean + raw), so collection never runs out. Collection milestones give bonuses.
+- **Tile Forge:** 26 letter upgrades, special tiles (bronze/silver/gold), enchantments.
+- **Multiverse:** new dictionaries or alphabets, challenge runs with permanent rewards.
+
+## 8. Meta features
+
+- **Challenge runs** with restrictions (for example no E tiles, max 3-letter words) and permanent rewards.
+- **Daily seeded board** for a short active session.
+- **Achievements**, including length tiers.
+- **Offline progress**, **save export/import**, and statistics.
+- **Late unlock:** auto-solver, then auto-submit.
+
+## 9. Tech stack and architecture
+
+- **TypeScript + Vue 3 + Vite.** Pinia for state, Tailwind CSS for styling, plus DaisyUI or shadcn-vue for components, and Lucide icons. (Svelte is a lighter alternative.)
+- **break_infinity.js** for large numbers (break_eternity.js if numbers go further).
+- **Architecture rule:** game logic lives in plain TypeScript (`/engine`) with no UI imports. The UI only reads state and calls actions. This makes the logic testable (Vitest) and easier to learn from.
+- **Game loop:** one ticker using delta time; the same formulas drive offline progress.
+- **Saves:** versioned JSON in localStorage, autosave, export/import (base64). The save format must reserve room for layers not yet built, with migrations between versions.
+- **Dictionary:** `Set` lookup; extra list lazy-loaded in a Web Worker.
+- **Board rendering:** CSS grid up to 12x12; canvas only if the idle visuals get heavy.
+- **Hosting:** GitHub Pages, Netlify or Cloudflare Pages (free). Tauri to wrap as a desktop app later (optional).
+- **Suggested folders:** `/engine` (logic), `/data` (generated dictionary files), `/scripts` (build scripts), `/ui` (components), `/docs`.
+
+## 10. Debug tools (built in from the start)
+
+Available only in debug builds or behind a flag:
+
+- Time skip (simulate N minutes or hours) and idle fast-forward.
+- Currency grant console.
+- Set grid size, unlock any upgrade, jump to a layer.
+- Seeded RNG for reproducible boards.
+- Dictionary swap (clean / raw) and a word checker.
+- Save slot reset and state inspector.
+
+## 11. Milestones
+
+Each milestone has exit criteria. Design the next layer's numbers only when its milestone starts.
+
+| ID  | Milestone                | Exit criteria                                                                                                                                                                                                                           |
+| --- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0  | Project setup            | Node, Vite, Vue 3, TS, Tailwind, lint/format, git, tests run, deploys to free hosting                                                                                                                                                   |
+| M1  | Engine skeleton          | Big-number library, delta-time ticker, state store, versioned save/load/export, offline calculation stub, unit tests                                                                                                                    |
+| M2  | Dictionary pipeline      | Build script outputs clean/extra, passes all vectors and counts in 5.2, Worker loading, validation API                                                                                                                                  |
+| M3  | Active Board             | 2x2 board, weighted letters, solvability guarantee, select/deselect/Clear, Submit, scoring, fixed rectangle, Clean board toggle, Copy letters; tested end to end with the helper (paste, corner calibration, auto-click, manual submit) |
+| M4  | Upgrades and shop        | Grid growth to the cap, tile value, length multiplier, re-roll, distribution; cost curves in the spreadsheet                                                                                                                            |
+| M5  | Idle side                | Simulated mini-grids, upgrades, boost interaction with the board                                                                                                                                                                        |
+| M6  | First prestige (Publish) | Pages formula, reset rules, upgrade tree, dictionary upgrade milestone                                                                                                                                                                  |
+| M7  | Polish                   | Theme, offline progress, achievements, statistics                                                                                                                                                                                       |
+| M8+ | Layer 2 onward           | Design numbers first (section 7), then build                                                                                                                                                                                            |
+
+## 12. Open questions
+
+- Currency names. (Art direction and palette are tracked in `ART_ASSETS.md`.)
+- Combat details: enemy HP formula, damage model, loot.
+- Offline progress cap.
+- Whether to add an Enter hotkey for Submit (convenience only).
+- Exact visible grid cap (12x12 assumed) and tile size limits.
+- Whether to stage the raw upgrade by category (depends on whether the raw file keeps capitals and punctuation).
+- Whether a Qu tile should ever exist.
+
+## 13. Decision log
+
+| Date       | Decision                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-01 | Active Board persists through every layer; idle side on the left                                                   |
+| 2026-12-01 | Selection: any tile, any order; Submit by button; the helper only selects tiles                                    |
+| 2026-12-01 | Start on SCOWL 95 clean; raw is a major upgrade                                                                    |
+| 2026-12-01 | Normalization: drop `'s` entries; strip apostrophes, periods, hyphens; fold diacritics; `^[a-z]{2,45}$`; dedupe    |
+| 2026-12-01 | Copy format `RxC:letters`, row-major, `?` wildcard, `.` excluded                                                   |
+| 2026-12-01 | Helper calibrates to board corners so grid growth does not break calibration                                       |
+| 2026-12-01 | Stack: TypeScript, Vue 3, Vite, Pinia, Tailwind; break_infinity.js; engine separated from UI                       |
+| 2026-12-01 | Overview of all layers now; detailed numbers one layer ahead                                                       |
+| 2026-12-01 | Debug tools built in from the start                                                                                |
+| 2026-12-01 | Art and image generation handled by a separate agent via `ART_ASSETS.md`; code renders all text and board geometry |
+| 2026-12-01 | Game title: Lexinc                                                                                                 |
 
 ## 14. Implementation status (as-built, 2026-12-01)
 
-### Status table
-| Milestone | Status | Notes |
-|---|---|---|
-| M0 Project setup | done | Node 18.20.8, Vite 5.4, Vue 3.4, TS 5.4, Tailwind 3.4, Vitest 1.6 |
-| M1 Engine skeleton | done | break_infinity.js, delta ticker, Pinia store, versioned save, export/import, offline 8h cap |
-| M2 Dictionary pipeline | done | normalize.mjs, clean 425,950 / extra 61,378, verify:dict PASS, 21-vector tests |
-| M3 Active Board | done | weighted letters, exact solvability with planting fallback, select/submit/scoring, Copy letters, Clean board toggle (UI only), fixed 480x480 rect, gapless grid |
-| M4 Upgrades | partial | 5 visible (grid, tileValue, lengthMult, idleGrids, idleSpeed); reroll/wildcard hidden (unwired) |
-| M5 Idle side | partial | simulated mini-grids, upgrades, boost stub |
-| M6 First prestige (Publish) | partial | Pages = floor(log10(points+1)), reset/keep, no upgrade tree yet |
-| M7 Polish | partial | offline progress, stats (codex, totalWords, longestWord), autosave, base64 export/import. Achievements UI not implemented |
+> Sections 0-13 record the original design intent. This section is the as-built record for the
+> current working tree (HEAD `1bd5ae6`, 2026-12-01) and is authoritative wherever it differs.
+> Verified against `src/engine/state.ts`, `src/engine/board.ts`, `src/engine/rng.ts`,
+> `src/engine/upgrades.ts`, `src/App.vue`, `src/components/DebugPanel.vue`, and the Vitest suite.
+> Test status at the time of writing: **62/62 tests pass** (typecheck and build also pass).
+> Breakdown: 25 board tests (21 normalization vectors, 3 scoring, 1 letter) + 5 board helpers
+> + 2 copy-format + 21 normalize vectors + 1 prestige + 3 save/offline + 2 solvability
+> + 3 upgrade-cost cases = 62.
 
-### Stubs / unwired (not implemented)
-- reroll, wildcard upgrades (hidden from shop)
-- idle boost interaction with active board
-- Clean board toggle (UI only, effects not wired)
-- Achievements UI
-- Auto-solver, auto-submit
-- Challenge runs, daily seeded board
-- Web Worker for dictionary loading
-- Export/import base64 UI (implemented)
+### 14.1 Milestone status
 
-### Numeric values (guess)
-Tile values, lengthMult exponent 1.3, idle income 0.5, prestige Pages formula, cost bases/growths, offline cap 8h, wildcard chance.
+| ID | Milestone | Status | As-built notes |
+| --- | --- | --- | --- |
+| M0 | Project setup | done | Node >=18, Vite 5.4, Vue 3.5, TS 5.9, Tailwind 3.4, Vitest 1.6, ESLint/Prettier, git |
+| M1 | Engine skeleton | done | `break_infinity.js` points, `requestAnimationFrame` delta ticker, Pinia store, v1 save/load, base64 export/import, 8h offline cap |
+| M2 | Dictionary pipeline | done | `normalize.mjs`, clean 425,950 / extra 61,378, `verify:dict` PASS, 21 normalization vectors |
+| M3 | Active Board | done | Weighted Scrabble bag, exact solvability with planting fallback, select/deselect, Submit, scoring, Copy letters, fixed 480x480 board, gapless CSS grid, wired tile/frame/background art |
+| M4 | Upgrades and shop | partial | 5 visible and wired: grid, tileValue, lengthMult, idleGrids, idleSpeed. `reroll` and `wildcard` are defined but hidden and unwired |
+| M5 | Idle side | done (numeric) | 1-8 simulated mini-grids, per-grid intelligence 0-5, idle speed, Pages idle automation. No rendered mini-grid boards; output is a formula |
+| M6 | First prestige (Publish) | done | Threshold 500 points, Pages = floor(log10(points+1)), reset/keep rules, 3 Pages upgrades including Unabridged Dictionary |
+| M7 | Polish | done | Offline progress (8h cap), stats (codex / totalWords / longestWord), event-driven autosave, base64 export/import, `?debug` panel, 9 achievements tracked |
+| M8 | Meta layer (build label) | partial | Shards, challenge mode, daily seeded board, achievements, auto-solver stubs, seeded RNG module, per-grid intelligence, art wiring, Enter-to-submit, reduced cost curves. This is **not** design section 7 Layer 2; Layers 2-5 are not built |
 
-### Decision log (additional rows)
+### 14.2 Verified gameplay numbers
+
+- **Prestige:** allowed at **>= 500 points**. Pages gained = `floor(log10(points + 1))`. At 500 points this is 2 Pages; at 1,000 it is 3. (Earlier commits and older notes used 1,000; this branch uses 500.)
+- **Scoring:** `(sum of tile values + tileValueLevel * length) * length^(1.3 + 0.1 * lengthLevel) * categoryMult * pagesMultiplier`, where `categoryMult` is 1.5 only for raw-only words when the raw dictionary is unlocked, and `pagesMultiplier = 1 + 0.5 * multiplierLevel`.
+- **Tile values:** A1 B3 C3 D2 E1 F4 G2 H4 I1 J8 K5 L1 M3 N1 O1 P3 Q10 R1 S1 T1 U1 V4 W4 X8 Y4 Z10.
+- **Points upgrade cost:** `floor(base * growth^level)`.
+
+| Upgrade | Base | Growth | Effect | In shop |
+| --- | ---: | ---: | --- | --- |
+| grid | 8 | 2.0 | Advance the active board one step | yes |
+| tileValue | 15 | 2.5 | +1 base tile value per letter per level | yes |
+| lengthMult | 30 | 3.0 | +0.1 to the length exponent per level | yes |
+| idleGrids | 25 | 1.8 | +1 idle mini-grid, capped at 8 | yes |
+| idleSpeed | 40 | 2.0 | Idle speed multiplier `1 + 0.25 * level` | yes |
+| reroll | 60 | 4.0 | Defined but hidden/unwired | no |
+| wildcard | 100 | 5.0 | Defined but hidden/unwired | no |
+
+- **Idle income (per grid):** `0.5 * (1 + 0.2 * intelligenceLevel) * speed * dt`, where `speed = 1 + 0.25 * idleSpeedLevel`. The per-grid sum is then multiplied by `(1 + 0.5 * idleAutomationLevel)` and by `(1 + 0.5 * multiplierLevel)`.
+  - Base is therefore **0.5 points/s per grid** at intelligence 0 and speed 1x, not 1/s. See 14.8.
+  - Intelligence is per grid, range 0-5. Cost to raise grid index `i` from level `L` is `50 * 2^L * (i + 1)` points.
+  - `MAX_IDLE_GRIDS = 8`. This is the idle-grid cap; the active board cap is separate (12x12).
+- **Active grid growth:** 2x2 up to 12x12 in 30 steps, rows never decrease. Starts `2x2, 2x3, 2x4, 3x3, 3x4, 3x5, 4x4, ...` and ends at `12x12`.
+- **Offline:** on `load()`, `dt = min(now - lastSave, 8h)` and the idle formula is applied once. `importSave()` applies no offline time.
+- **Save schema:** `v: 1` in `localStorage["lexinc-save"]` and in base64 exports.
+
+| Pages upgrade | Base | Growth | Effect |
+| --- | ---: | ---: | --- |
+| multiplier | 5 | 2 | `pagesMultiplier = 1 + 0.5 * level` (applies to word scores and idle) |
+| idleAutomation | 8 | 2 | Idle income x `(1 + 0.5 * level)` |
+| unabridged | 10 | 1 | One-time: unlocks the raw dictionary; cost becomes Infinity at level 1 |
+
+### 14.3 Implemented and wired
+
+- **Active Board:** click to select/deselect in any order (no adjacency), click order builds the word, Submit button or **Enter** submits. Invalid words do nothing and keep the selection. Clear empties the selection. Used tiles are replaced from the bag; the board regenerates if no 2-letter word remains.
+- **Copy letters:** `RxC:lowercaseletters`, row-major; `.` is omitted and `?` is preserved as a wildcard placeholder (no wildcard tiles are generated today).
+- **Solvability:** `generateBoard` tries up to 100 random boards, checking all ordered tile pairs against the active dictionary; if none succeed, it plants a sampled 2-4 letter word at the front. Challenge "no-e" boards make up to 50 attempts and then map any remaining E to A.
+- **Prestige (Publish):** resets points, board size, score upgrades, idle grids and per-grid intelligence to 2x2 / 0 / 1 / [0]; keeps Pages, Pages upgrades, raw unlock, codex/stats, shards, achievements. Sets `layer = 1`.
+- **Shards:** daily first submission grants +1; completing a challenge grants +5. `spendShards` exists but has no UI or sink.
+- **Challenges:** `startChallenge` defaults to "no-e". Restrictions are parsed heuristically from the mode id (no-e, max-3). `completeChallenge` grants the reward and clears the mode.
+- **Daily:** `startDaily` sets a `dailySeedFor(today)` seed (`yyyy*10000 + mm*100 + dd`) and generates a seeded board with `mulberry32`; the first valid submission claims +1 shard.
+- **Achievements:** 9 ids are tracked (word length 10/15/20, first prestige, raw unlock, first word, first shard, daily complete, challenge complete) and persisted in the save.
+- **Save/offline:** event-driven autosave on state-changing actions (no timer), 8h offline cap on load, versioned save, base64 export/import via clipboard.
+- **RNG:** `src/engine/rng.ts` provides `mulberry32`, `dailySeedFor`, `hashSeed` and aliases. It seeds the **daily board only**; general board generation and tile refills use `Math.random`.
+- **Debug:** `?debug` shows time skip (+1 min / +1 hour), +1000 points, unlock all upgrades, reset save, and a word checker.
+- **Art:** `bg_main.png` (1920x1080) with a `bg-black/50` overlay, `frame_board.svg` as an absolute board overlay, tile edge SVGs for normal/selected/hover/disabled, and `favicon.svg` linked from `index.html`.
+
+### 14.4 Not implemented, partial, or stubbed
+
+- **Layers 2-5 do not exist.** `layer` is initialized to 0 and set to exactly 1 on prestige; it is never incremented. Layers 2 (Adventure), 3 (Library), 4 (Tile Forge) and 5 (Multiverse) from section 7 are design only.
+- **Auto-solver / auto-submit are no-op stubs.** The buttons are shown only when `layer >= 5`, but `layer` never reaches 5 in normal play, so the gate is unreachable without an imported/debug save.
+- **Reroll and wildcard** upgrades are hidden from the shop and their effects are not wired. As a result no wildcard (`?`) tiles are produced.
+- **Achievements UI is incomplete/missing as designed.** A bare list is rendered in the idle panel with unlocked rows tinted emerald, but there are no toasts/modals/notifications, and the list glyphs are placeholder `?` in both states, so unlocked state is only conveyed by color.
+- **Web Worker dictionary loading is not done.** Clean (and, on unlock, extra) dictionaries are fetched and parsed on the main thread.
+- **Clean board toggle** is a UI-only checkbox; it does not disable effects or change rendering.
+- **No manual shuffle button.** Boards regenerate automatically on init, grid growth, prestige, daily/challenge start, and after a submission that leaves no 2-letter word.
+- **Challenges have no objective validation.** "Complete Challenge" immediately grants the reward.
+- **Daily runs are only partially reproducible.** The initial board is seeded; tile refills after submission use `Math.random`.
+- **Raw dictionary after reload:** `load()` sets `rawUnlocked` and calls `dict.unlockRaw()`, but does not fetch `extra.txt`; `unlockRaw()` early-returns when already unlocked. Raw-only words can therefore stay invalid after a reload until `extra.txt` is loaded by a fresh unlock/import path.
+- **Tile types (silver/gold/bronze/wild)** exist only as SVG assets. Tiles are plain letter strings; there is no tile-type data model, no special-tile scoring, and those four edge SVGs are unused.
+- **"Buy new grid" (`buyIdleGrid`)** adds an idle grid without deducting points, while the shop "Idle Grids" upgrade charges points. Both stop at 8.
+- **`upgrades.ts` `UPGRADE_DEFS` is stale.** It still lists the old bases/growths (10/2.5, 25/3, 50/4, ...). Pricing uses `state.ts` `cost()`, so the shop is correct; the definitions are unused for pricing.
+- **`board.ts` is a parallel helper module, not the live logic.** Its `scoreWord` applies the 1.5 raw bonus whenever `rawUnlocked` (not only to raw-only words), and its `hasValidWord` only checks for a vowel. The live store uses its own `scoreWord`/`hasAnyWord`.
+
+### 14.5 Art assets
+
+| Asset | Status |
+| --- | --- |
+| `public/art/backgrounds/bg_main.png` (1920x1080) | wired as cover background + `bg-black/50` overlay |
+| `public/art/frames/frame_board.svg` | wired as absolute board overlay |
+| `public/art/tiles/tile_edge_normal.svg` | wired (default tile) |
+| `public/art/tiles/tile_edge_selected.svg` | wired (selected tile) |
+| `public/art/tiles/tile_edge_hover.svg` | wired (hover) |
+| `public/art/tiles/tile_edge_disabled.svg` | wired (disabled) |
+| `public/art/favicon.svg` | wired via `<link rel="icon">` in `index.html` |
+| `tile_edge_silver/gold/bronze/wild.svg` | present but unused (no tile-type model) |
+
+There is no `docs/ART_ASSETS.md` in this tree; the README's "(if present)" is accurate.
+
+### 14.6 Design decision updates (D1, D2)
+
+**D1 - Board geometry.** Fixed 480x480 outer rectangle, never resized. Cell size is `480/cols x 480/rows`; font size is `max(10, min(480/cols, 480/rows) * 0.5)` px. The frame is now the `frame_board.svg` overlay (the earlier `border-2 border-indigo-500` note is obsolete). Selected tiles render a blank face in this build. Tile centers remain `TL + ((col + 0.5) * width / cols, (row + 0.5) * height / rows)` for helper calibration.
+
+**D2 - Solvability.** Every generated board is checked for at least one 2-letter word using all ordered tile pairs against the active dictionary. Generation allows up to **100 attempts**, then plants a short (2-4 letter) sampled word at the front. There is no manual shuffle button in the current UI; regeneration is automatic.
+
+### 14.7 Decision log addendum
+
 | Date | Decision |
-|---|---|
-| 2026-12-01 | break_infinity.js for big numbers |
-| 2026-12-01 | Idle income formula n * 0.5 * speed * dt |
-| 2026-12-01 | Prestige Pages = floor(log10(points+1)) |
-| 2026-12-01 | Grid growth: lowest tile count next step, cap 12x12 |
-| 2026-12-01 | Solvability: known deviation, replaced by D2 (rejection sampling) |
-| 2026-12-01 | Clean board toggle: checkbox (not yet wired to effects) |
+| --- | --- |
+| 2026-12-01 | Prestige threshold is 500 points on this branch; Pages = floor(log10(points + 1)) |
+| 2026-12-01 | Idle income is 0.5 x (1 + 0.2 x intelligence) per grid (see 14.8 about the "1/s" claim) |
+| 2026-12-01 | Reduced points-upgrade bases/growths: grid 8/2.0, tileValue 15/2.5, lengthMult 30/3, idleGrids 25/1.8, idleSpeed 40/2.0 |
+| 2026-12-01 | Max 8 idle grids; per-grid intelligence levels 0-5 |
+| 2026-12-01 | Active grid growth 2x2 -> 12x12 in 30 steps, rows never decrease |
+| 2026-12-01 | Enter submits the current selection |
+| 2026-12-01 | Daily board seeded by `yyyy*10000 + mm*100 + dd` via `mulberry32` |
+| 2026-12-01 | Save schema v1; `migrateSave` only normalizes `v < 1` to 1 |
+| 2026-12-01 | Art wired: background + overlay, board frame, four tile edges, favicon |
+| 2026-12-01 | Clean board remains a UI-only checkbox |
+| 2026-12-01 | No manual shuffle; solvability is enforced by generation + post-submit regeneration |
 
-### D1 — Board geometry: Option B (stretch to fill)
-- Outer rectangle fixed 480x480, never moves/resizes.
-- Cell size = 480/cols x 480/rows. Tile centered with small padding. Font size = min(cellW, cellH) * 0.5, floor 10px.
-- Thin board frame (border-2 border-indigo-500) drawn.
-- Matches helper's board-corners calibration: TL + ((col+0.5)*w/cols, (row+0.5)*h/rows).
+### 14.8 Reconciliation notes (brief / older doc vs code)
 
-### D2 — Solvability: rejection sampling + shuffle button
-- Generation invariant: every board has at least one valid word >= 2 letters.
-- Method: generate randomly, exact check (all tile pairs, both orders, against active dict Set). Regenerate if none. Cap 50 attempts.
-- Fallback: plant a short word's letters into two tiles.
-- Exact check cost: ~cols*rows*(cols*rows-1) lookups (~20k at 12x12). Measured: 2x2 10,000 boards in 24.7ms; 12x12 1,000 boards in 12.9ms.
-- Shuffle button: player-initiated, available from start with cooldown (5s), or free while no valid word. (Not yet implemented in UI.)
+| Topic | Claimed elsewhere | Code (source) | Resolution |
+| --- | --- | --- | --- |
+| Idle income | 1/s ("idle 1/s" in the commit message/brief) | 0.5/s per grid at intelligence 0, speed 1x (`state.ts` `idleTick`; `save.test.ts` asserts `1 * 0.5 * 1 * 8 * 3600`) | Documented **0.5/s**; the 1/s claim does not match the implementation or tests |
+| Prestige threshold | Older code/notes used 1,000 | `canPrestige()` and exported `canPrestige` use `gte(500)` | Documented 500 |
+| Tile types | normal/silver/gold/bronze/wild | Only SVGs; tiles are strings; silver/gold/bronze/wild unused | Documented as assets-only; no tile-type system |
+| Achievements UI | "missing" | Bare list in `App.vue` with color state; no toasts/modals; glyphs are placeholder `?` | Documented as incomplete/missing as designed |
+| Layers 2-5 | Section 7 describes them | Not implemented; `layer` set to 1 and never incremented | Documented as not built; `layer >= 5` gate unreachable |
+| Auto-solver | Late unlock | No-op stubs; gate `layer >= 5` unreachable | Documented as stubs, effectively unreachable |
+| Shuffle button | Old D2: 5s cooldown shuffle | No shuffle control; automatic regeneration only | Documented as absent |
+| Grid cap wording | "max 8" vs "cap 12x12" | Idle grids max 8; active board max 12x12 | Documented separately |
+| M8 | Section 11: "Layer 2 onward" | Build M8 delivered meta features, not Layer 2 | Documented; Layers 2-5 unbuilt |
+| `upgrades.ts` | Older bases/growths | `UPGRADE_DEFS` stale; `state.ts` `cost()` is authoritative | Documented actual; stale defs flagged |
+| `board.ts` scoring | - | Raw bonus applied to all words when `rawUnlocked`; live store applies it only to raw-only words | Flagged as helper-only divergence |
