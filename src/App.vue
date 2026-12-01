@@ -1,5 +1,6 @@
 <template>
   <div class="relative min-h-screen w-full">
+  <div v-if="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-red-600 text-white">{{ toast }}</div>
   <button class="absolute top-2 right-2 z-20 px-2 py-1 rounded bg-slate-700" @click="onToggleMute">{{ muted ? "??" : "??" }}</button>
     <div class="absolute inset-0 bg-[url('/art/backgrounds/bg_main.png')] bg-cover bg-center" />
     <div
@@ -266,6 +267,13 @@ import DebugPanel from "./components/DebugPanel.vue";
 const game = useGame();
 const { points, pages, rows, cols, tiles, selected, word, totalWords, longestWord, codex, idleGrids, idleGridLevels, shards, challengeMode, dailySeed, dailyMode, dailyClaimed, achievements, layer, canShuffle } = storeToRefs(game);
 const cleanBoard = ref(false);
+const toast = ref<string | null>(null);
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
+function showToast(msg: string, ms = 2000) {
+  toast.value = msg;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.value = null; }, ms);
+}
 const muted = ref(isMuted());
 function onToggleMute() { toggleMute(); muted.value = isMuted(); }
 const theme = computed(() => layerThemeFor(layer.value));
@@ -307,7 +315,7 @@ function pageCost(id: string) { return game.pagesCost(id); }
 function canBuyPages(id: string) { return game.pages.gte(pageCost(id)); }
 function buyPages(id: string) { game.buyPagesUpgrade(id); }
 
-function onKeydown(e: KeyboardEvent) { if (e.target instanceof HTMLInputElement) return; if (e.key === "Enter") { e.preventDefault(); game.submit(); } }
+function onKeydown(e: KeyboardEvent) { if (e.target instanceof HTMLInputElement) return; if (e.key === "Enter") { e.preventDefault(); submit(); } }
 
 onMounted(() => {
   game.init();
@@ -320,7 +328,7 @@ onUnmounted(() => {
 
 function select(i: number) { game.select(i); }
 function clear() { game.clear(); }
-function submit() { game.submit(); }
+function submit() { const ok = game.submit(); if (!ok) showToast("Not a valid word"); }
 function copyLetters() { navigator.clipboard.writeText(game.copyLetters()).catch(() => {}); }
 function exportSave() { const b64 = game.exportSave(); navigator.clipboard.writeText(b64).catch(() => {}); alert("Save copied to clipboard"); }
 function importSave() { const b64 = prompt("Paste save:"); if (b64) { const ok = game.importSave(b64); alert(ok ? "Imported" : "Failed"); } }

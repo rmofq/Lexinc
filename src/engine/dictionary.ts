@@ -47,8 +47,10 @@ export async function loadClean(url = `${import.meta.env.BASE_URL}data/clean.txt
     const words = await loadFromWorker(url);
     cleanSet = new Set(words);
     return;
-  } catch {
+  } catch (e) {
+    console.error("loadClean failed:", e);
     const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
   }

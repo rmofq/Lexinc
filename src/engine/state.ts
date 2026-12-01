@@ -177,9 +177,13 @@ export const useGame = defineStore("game", () => {
   }
 
   async function init() {
-    await dict.loadClean();
-    cleanLoaded.value = true;
-    if (!load()) regenerate();
+    try {
+      await dict.loadClean();
+      if (dict.cleanSize() > 0) cleanLoaded.value = true;
+    } catch (e) {
+      console.error("loadClean failed:", e);
+    }
+    if (!load() || !tiles.value.length) regenerate();
     if (rawUnlocked.value) {
       try { await dict.loadExtra(); } catch { /* ignore */ }
     }
