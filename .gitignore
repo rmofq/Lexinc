@@ -3,3 +3,7 @@ dist/
 *.log
 .DS_Store
 tmp/
+
+# Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
