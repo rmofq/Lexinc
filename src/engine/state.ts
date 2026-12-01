@@ -140,7 +140,7 @@ export const useGame = defineStore("game", () => {
   }
 
   function save() {
-    const data = { points: points.value.toString(), pages: pages.value.toString(), rows: rows.value, cols: cols.value, tiles: tiles.value, rawUnlocked: rawUnlocked.value, upgrades: upgrades.value, idleGrids: idleGrids.value, totalWords: totalWords.value, longestWord: longestWord.value, codex: [...codex.value], layer: layer.value, v: 1 };
+    const data = { points: points.value.toString(), pages: pages.value.toString(), rows: rows.value, cols: cols.value, tiles: tiles.value, rawUnlocked: rawUnlocked.value, upgrades: upgrades.value, idleGrids: idleGrids.value, totalWords: totalWords.value, longestWord: longestWord.value, codex: [...codex.value], layer: layer.value, lastSave: Date.now(), v: 1 };
     localStorage.setItem("lexinc-save", JSON.stringify(data));
   }
   function load(): boolean {
@@ -161,6 +161,16 @@ export const useGame = defineStore("game", () => {
       longestWord.value = d.longestWord ?? "";
       codex.value = new Set(d.codex ?? []);
       layer.value = d.layer ?? 0;
+      // offline progress
+      if (d.lastSave) {
+        const dt = Math.min((Date.now() - d.lastSave) / 1000, 8 * 3600);
+        if (dt > 0) {
+          const n = idleGrids.value;
+          const speed = 1 + (upgrades.value.idleSpeed ?? 0) * 0.25;
+          const income = n * 0.5 * speed * dt;
+          points.value = points.value.add(income);
+        }
+      }
       return true;
     } catch { return false; }
   }
