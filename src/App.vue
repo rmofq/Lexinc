@@ -1,8 +1,9 @@
 <template>
   <div class="h-full grid grid-cols-2 gap-4 p-4">
-    <section class="rounded-xl border border-slate-700 p-3">
-      <h2 class="text-lg font-bold mb-2">Idle Side</h2>
-      <p class="text-sm text-slate-400">Coming soon.</p>
+    <section class="rounded-xl border border-slate-700 p-3 flex flex-col gap-2">
+      <h2 class="text-lg font-bold">Idle Side</h2>
+      <p class="text-sm text-slate-400">Coming in M5.</p>
+      <p class="text-xs text-slate-500">Points: {{ points }}</p>
     </section>
     <section class="rounded-xl border border-slate-700 p-3 flex flex-col">
       <h2 class="text-lg font-bold mb-2">Active Board</h2>
@@ -15,49 +16,34 @@
         >{{ t }}</button>
       </div>
       <div class="mt-3 flex gap-2">
-        <button class="px-3 py-1 rounded bg-indigo-600" @click="clear">Clear</button>
+        <button class="px-3 py-1 rounded bg-slate-600" @click="clear">Clear</button>
         <button class="px-3 py-1 rounded bg-emerald-600" @click="submit">Submit</button>
+        <button class="px-3 py-1 rounded bg-indigo-600" @click="copyLetters">Copy letters</button>
       </div>
-      <p class="mt-2 text-sm">Word: <span class="font-mono">{{ selected.join("") }}</span></p>
+      <p class="mt-2 text-sm">Word: <span class="font-mono">{{ word }}</span></p>
       <p class="text-sm">Points: {{ points }}</p>
+      <label class="mt-2 text-xs flex items-center gap-2">
+        <input type="checkbox" v-model="cleanBoard" /> Clean board
+      </label>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import Break from "break_infinity.js";
+import { ref, onMounted } from "vue";
+import { storeToRefs } from "pinia";
+import { useGame } from "./engine/state";
 
-const cols = ref(2);
-const rows = ref(2);
-const tiles = ref<string[]>(["A", "B", "C", "D"]);
-const selected = ref<number[]>([]);
-const points = ref<Break>(new Break(0));
+const game = useGame();
+const { points, cols, tiles, word } = storeToRefs(game);
+const cleanBoard = ref(false);
 
-function select(i: number) {
-  const idx = selected.value.indexOf(i);
-  if (idx >= 0) selected.value.splice(idx, 1);
-  else selected.value.push(i);
-}
+onMounted(() => { game.init(); });
 
-function clear() {
-  selected.value = [];
-}
-
-function submit() {
-  const word = selected.value.map((i) => tiles.value[i]).join("");
-  if (word.length >= 2) {
-    points.value = points.value.add(word.length);
-    // replace used tiles
-    for (const i of selected.value) {
-      tiles.value[i] = randomLetter();
-    }
-    selected.value = [];
-  }
-}
-
-const LETTERS = "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
-function randomLetter(): string {
-  return LETTERS[Math.floor(Math.random() * LETTERS.length)];
+function select(i: number) { game.select(i); }
+function clear() { game.clear(); }
+function submit() { game.submit(); }
+function copyLetters() {
+  navigator.clipboard.writeText(game.copyLetters()).catch(() => {});
 }
 </script>

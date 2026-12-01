@@ -1,0 +1,33 @@
+// Dictionary loading and validation.
+let cleanSet: Set<string> | null = null;
+let extraSet: Set<string> | null = null;
+let rawUnlocked = false;
+
+export function isWord(w: string): boolean {
+  const low = w.toLowerCase();
+  if (cleanSet?.has(low)) return true;
+  if (rawUnlocked && extraSet?.has(low)) return true;
+  return false;
+}
+
+export function isRawOnly(w: string): boolean {
+  return extraSet !== null && extraSet.has(w.toLowerCase());
+}
+
+export async function loadClean(url = "/data/clean.txt"): Promise<void> {
+  const res = await fetch(url);
+  const text = await res.text();
+  cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
+}
+
+export async function loadExtra(url = "/data/extra.txt"): Promise<void> {
+  const res = await fetch(url);
+  const text = await res.text();
+  extraSet = new Set(text.split(/\r?\n/).filter(Boolean));
+}
+
+export function unlockRaw() { rawUnlocked = true; }
+export function lockRaw() { rawUnlocked = false; }
+export function isRawUnlocked() { return rawUnlocked; }
+export function cleanSize() { return cleanSet?.size ?? 0; }
+export function extraSize() { return extraSet?.size ?? 0; }
