@@ -2,6 +2,10 @@
 
 Incremental word game (draft v0.1). Stack: TypeScript + Vue 3 + Vite + Pinia + Tailwind + break_infinity.js.
 
+## Play online
+
+https://rmofq.github.io/Lexinc/
+
 ## Requirements
 - Node.js >= 18 (LTS)
 - npm
