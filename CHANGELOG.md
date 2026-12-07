@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+- Board no longer starts empty (dictionary worker errors now propagate, allowing fallback loading)
+- Words are recognized after initialization (dictionary loading URL resolution fixed)
+
 ## v0.1.2 - 2026-12-07
 
 ### Added

@@ -1,13 +1,16 @@
 # AGENTS.md
 
 ## Shared GitHub Workflow
+
 - Follow `C:\Projects\AGENTS.md` and `C:\Projects\GITHUB_FLOW_TEMPLATE.md` for GitHub branch, PR, review, merge, and completion steps.
 - Do not edit the marked shared merge-policy block in `CONTRIBUTING.md`; synchronize it with `powershell -File C:\Projects\Sync-Contributing.ps1`.
 
 ## Project
+
 Lexinc: Vue 3 + Vite + TypeScript + Tailwind + Pinia incremental idle word game. Tauri scaffold for desktop. Tests via Vitest.
 
 ## Commands
+
 - `npm run dev` - dev server
 - `npm run build` - typecheck + build
 - `npm run typecheck` - vue-tsc --noEmit
@@ -16,18 +19,171 @@ Lexinc: Vue 3 + Vite + TypeScript + Tailwind + Pinia incremental idle word game.
 - `npm run format` - prettier
 
 ## Coding Standards
+
 - TypeScript strict. No `any` (lint error).
 - No comments unless explicitly requested.
 - Preserve public store API and test expectations.
 - Follow existing module boundaries in src/engine.
 
 ## Architecture Constraints
+
 - State lives in Pinia store `useGame` (`src/engine/state.ts`); feature logic is separated into boardActions, boardGeneration, upgradeActions, pagesUpgrades, persistence, achievements, challenges, idle, prestige, and scoring modules.
 - Shared services/configuration live in dictionary, sound, upgrades, balance, rng, themes, normalize, and dictWorker modules.
 - Components may call `useGame()` directly; store is singleton.
 - Do not introduce circular imports: engine modules must not import state.ts.
 
 ## Agent Behavior
+
 - Orchestrator plans/integrates. Frontend agent owns components. Backend/logic agent owns engine. QA owns tests. Refactoring agent owns module splits. Database agent N/A (localStorage only).
 - Avoid editing same files concurrently. Assign shared files to one owner.
 - Run typecheck + lint + tests after changes.
+
+## Mandatory Development Rules
+
+### File organization
+
+- Every file must have a coherent responsibility.
+- New functionality must belong to its appropriate domain module.
+- UI components must remain separate from engine/business logic.
+- Persistence, scoring, board generation, challenges, upgrades, achievements, idle systems, and prestige logic must remain organized by responsibility.
+- Avoid unrelated business logic in existing large files.
+- Follow established folder and naming conventions.
+- Create new modules only when they provide genuine responsibility boundaries.
+- Avoid creating unnecessary files solely to reduce line counts.
+
+### Multi-agent independence
+
+- New features should minimize shared-file modifications.
+- Domain modules should have clear inputs, outputs, and interfaces.
+- Avoid unnecessary cross-domain dependencies.
+- Avoid circular imports.
+- Keep implementation details inside their owning modules.
+- Coordinate shared contract changes.
+
+### Shared-file coordination
+
+The following files require additional review before modification:
+
+- `src/engine/state.ts`
+- `src/engine/dictionary.ts`
+- `src/engine/balance.ts`
+- `src/engine/upgrades.ts`
+
+For these files, agents must:
+
+1. Identify affected consumers.
+2. Determine whether changes can remain within an owning domain module.
+3. Check for overlapping agent work.
+4. Explain why a shared-file modification is necessary.
+5. Coordinate integration when multiple domains are affected.
+
+`src/engine/state.ts` must remain primarily a composition root and integration boundary. New domain logic belongs in its owning module, with only necessary wiring exposed through the store.
+
+Other high-traffic files, including `src/App.vue`, `src/engine/persistence.ts`, and configuration files, also benefit from single-owner coordination. See `MULTI_AGENT_READINESS.md`.
+
+### Before creating files
+
+Agents must:
+
+- Inspect existing modules.
+- Search for duplicate functionality.
+- Identify the correct domain owner.
+- Follow naming conventions.
+- Evaluate dependencies and consumers.
+- Justify new abstractions.
+
+### Before modifying files
+
+Agents must:
+
+- Understand the existing file's responsibilities.
+- Inspect Git history when the file is a known contention hotspot.
+- Determine whether the new functionality belongs elsewhere.
+- Evaluate file overlap and integration risks.
+
+### Completion requirements
+
+Completed work must include:
+
+- Correct module ownership.
+- No unnecessary dependencies.
+- No circular imports.
+- Consistent shared interfaces.
+- Meaningful tests.
+- Typecheck, lint, tests, and build validation as applicable.
+- Documentation updates when architecture or ownership changes.
+
+## Future Feature Development Protocol
+
+Before implementing a new feature, every coding agent must provide a brief implementation plan containing:
+
+1. Feature responsibility.
+2. Owning module.
+3. Expected files to create.
+4. Expected files to modify.
+5. Shared dependencies.
+6. Potential file overlap with other active agents.
+7. Testing requirements.
+
+The agent must inspect `ARCHITECTURE.md`, `MODULE_OWNERSHIP.md`, and `MULTI_AGENT_READINESS.md` before implementation.
+
+If a feature requires changes to a shared bottleneck, the agent must explain why and identify the integration requirements.
+
+Ordinary isolated changes do not require additional approval.
+
+## New Module Decision Rules
+
+A new module is justified when:
+
+- It represents a distinct responsibility.
+- It can be independently understood and maintained.
+- It has identifiable inputs and outputs.
+- It reduces unrelated responsibilities in an existing module.
+- It creates a meaningful ownership boundary.
+- It reduces future file contention.
+
+A new module is generally unnecessary when:
+
+- It only wraps a single trivial function.
+- It creates additional indirection without improving separation.
+- It splits one cohesive feature across too many files.
+- It duplicates existing functionality.
+- It introduces unnecessary shared interfaces.
+
+The goal is cohesive modularity, not maximum file count.
+
+## Git History and Contention Awareness
+
+Agents must consider Git history when:
+
+- Modifying high-traffic files.
+- Changing shared contracts.
+- Adding cross-domain functionality.
+- Refactoring existing architecture.
+- Assigning work to multiple agents.
+
+Use the project contention reports when available:
+
+- `FILE_CONTENTION_REPORT.md`
+- `docs/GIT_CONTENTION_REPORT.md`
+
+Distinguish:
+
+- Frequently modified files.
+- Frequently co-modified files.
+- Actual branch overlap.
+- Actual merge conflicts.
+- Genuine concurrent editing.
+
+Historical commit frequency and co-change are correlations, not proof of simultaneous editing. Branch refs do not establish concurrent editing.
+
+## Documentation Consistency
+
+The four governance documents must agree:
+
+- `AGENTS.md` defines mandatory rules.
+- `ARCHITECTURE.md` explains implementation structure.
+- `MODULE_OWNERSHIP.md` defines ownership boundaries.
+- `MULTI_AGENT_READINESS.md` explains parallel-development procedures.
+
+Avoid copying entire sections between documents. Use references where possible. If a module moves or a responsibility changes, update the relevant documentation.
