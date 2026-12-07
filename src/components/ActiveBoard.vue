@@ -1,155 +1,94 @@
 <template>
-  <section
-    class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif]"
-  >
-    <h2 class="text-lg font-bold mb-2">
-      <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{
-        cols
-      }})
-    </h2>
-    <div class="flex flex-wrap items-start gap-4">
-      <div
-        class="relative board-frame aspect-square w-full max-w-[360px] shrink-0"
-        :style="{ boxShadow: boardShadow }"
-      >
-        <div
-          class="grid w-full h-full rounded"
-          :style="{
+  <section class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif]">
+    <header class="flex items-center justify-between mb-3">
+      <h2 class="text-lg font-bold">
+        <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{ cols }})
+      </h2>
+      <label class="text-sm flex items-center gap-2">
+        <input v-model="cleanBoard" type="checkbox"> Clean board
+      </label>
+    </header>
+
+    <div class="flex flex-col md:flex-row gap-4">
+      <div class="flex flex-col items-center gap-3 flex-1 min-w-0">
+        <div class="relative board-frame aspect-square w-full max-w-[360px] shrink-0" :style="{ boxShadow: boardShadow }">
+          <div class="grid w-full h-full rounded" :style="{
             gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
             gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
-          }"
-        >
-          <button
-            v-for="(t, i) in tiles"
-            :key="i"
-            class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
-            :style="{ fontSize: Math.max(12, Math.min(360 / cols, 360 / rows) * 0.55) + 'px' }"
-            :class="
-              selected.includes(i)
-                ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]'
-                : cleanBoard
-                  ? 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')]'
-                  : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]'
-            "
-            @click="select(i)"
-          >
-            {{ selected.includes(i) ? "" : t }}
-          </button>
+          }">
+            <button
+              v-for="(t, i) in tiles"
+              :key="i"
+              class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
+              :style="{ fontSize: Math.max(12, Math.min(360 / cols, 360 / rows) * 0.55) + 'px' }"
+              :class="
+                selected.includes(i)
+                  ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]'
+                  : cleanBoard
+                    ? 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')]'
+                    : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]'
+              "
+              @click="select(i)"
+            >
+              {{ selected.includes(i) ? "" : t }}
+            </button>
+          </div>
+          <div v-if="!cleanBoard" class="absolute inset-0 pointer-events-none" :style="{ background: theme.tint, mixBlendMode: 'overlay' }" />
+          <img v-if="!cleanBoard" src="/art/frames/frame_board.svg" class="absolute inset-0 w-full h-full pointer-events-none" alt="" />
         </div>
-        <div
-          v-if="!cleanBoard"
-          class="absolute inset-0 pointer-events-none"
-          :style="{ background: theme.tint, mixBlendMode: 'overlay' }"
-        />
-        <img
-          v-if="!cleanBoard"
-          src="/art/frames/frame_board.svg"
-          class="absolute inset-0 w-full h-full pointer-events-none"
-          alt=""
-        >
+
+        <div class="w-full max-w-[360px] flex flex-wrap justify-center gap-1.5 min-h-[48px]" aria-label="Selected tiles" aria-live="polite">
+          <span v-for="(tileIndex, position) in selected" :key="`${tileIndex}-${position}`" class="flex h-12 min-w-10 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-2 text-2xl font-bold text-indigo-100 shadow-lg">
+            {{ tiles[tileIndex] }}
+          </span>
+          <span v-if="!selected.length" class="text-slate-500 text-sm self-center">No tiles selected</span>
+        </div>
       </div>
-      <div
-        class="flex min-h-20 max-w-full flex-wrap content-start gap-2"
-        aria-label="Selected tiles"
-        aria-live="polite"
-      >
-        <span
-          v-for="(tileIndex, position) in selected"
-          :key="`${tileIndex}-${position}`"
-          class="flex h-14 min-w-12 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-3 text-3xl font-bold text-indigo-100 shadow-lg"
-        >
-          {{ tiles[tileIndex] }}
-        </span>
-      </div>
+
+      <aside class="md:w-72 w-full flex flex-col gap-3 shrink-0">
+        <div class="flex flex-col gap-2">
+          <div class="flex gap-2 flex-wrap">
+            <button class="flex-1 min-w-0 px-3 py-1.5 rounded bg-indigo-700 disabled:opacity-40 text-sm" :disabled="!canShuffle" @click="shuffle">Shuffle</button>
+            <button class="flex-1 min-w-0 px-3 py-1.5 rounded bg-slate-600 text-sm" @click="clear">Clear</button>
+            <button class="flex-1 min-w-0 px-3 py-1.5 rounded bg-emerald-600 text-sm" @click="submit">Submit</button>
+          </div>
+          <details class="group">
+            <summary class="flex gap-2">
+              <button class="flex-1 min-w-0 px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm" @click="copyLetters">Copy letters</button>
+              <span class="text-xs text-slate-400 self-center">▼</span>
+            </summary>
+            <div class="mt-1 flex flex-col gap-1.5 pl-2 border-l border-slate-700">
+              <button class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm" @click="exportSave">Export save</button>
+              <button class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm" @click="importSave">Import save</button>
+              <button class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm" @click="unlockRaw">Unlock Raw</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="bg-slate-900/50 rounded-lg p-3 space-y-2">
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <div class="text-slate-400">Points</div>
+            <div class="font-mono text-right text-slate-100">{{ formatNumber(points) }}</div>
+            <div class="text-slate-400">Pages</div>
+            <div class="font-mono text-right text-slate-100">{{ formatNumber(pages) }}</div>
+            <div class="text-slate-400">Shards</div>
+            <div class="font-mono text-right text-slate-100">{{ formatNumber(shards) }}</div>
+            <div class="text-slate-400">Idle income/s</div>
+            <div class="font-mono text-right text-cyan-300">{{ idleRatePerSec.toFixed(1) }}</div>
+          </div>
+          <div class="border-t border-slate-700 pt-2 space-y-1 text-xs">
+            <p v-if="!l1Unlocked" class="text-violet-300">Unlock Page Press in Shard Tree for Layer 1</p>
+            <p v-else class="text-amber-200/80">L1 / Next Publish: {{ formatNumber(publishThreshold) }} pts → +{{ formatNumber(nextPages) }} Pages</p>
+            <p v-if="comboStatus.bonusPercent > 0" class="text-cyan-200 font-semibold">Combo +{{ comboStatus.bonusPercent }}% / {{ comboStatus.streak }}-chain / {{ Math.ceil(comboStatus.remainingMs / 1000) }}s</p>
+            <p class="text-slate-400">Words: {{ totalWords }} | Longest: {{ longestWord || "—" }} | Codex: {{ codex.size }}</p>
+            <p class="text-slate-400">Grid: {{ rows }}x{{ cols }} ({{ rows * cols }} tiles)</p>
+            <p class="text-slate-400">Upgrades: {{ Object.values(upgrades).reduce((a,b)=>a+b,0) }} total levels</p>
+            <p v-if="challengeMode" class="text-amber-400">Challenge: {{ challengeMode }}</p>
+            <p v-if="dailyMode" class="text-cyan-400">Daily: {{ dailySeed }} {{ dailyClaimed ? "(claimed)" : "" }}</p>
+          </div>
+        </div>
+      </aside>
     </div>
-    <div class="mt-3 flex gap-2 flex-wrap">
-      <button
-        class="px-3 py-1 rounded bg-indigo-700 disabled:opacity-40"
-        :disabled="!canShuffle"
-        @click="shuffle"
-      >
-        Shuffle
-      </button>
-      <button
-        class="px-3 py-1 rounded bg-slate-600"
-        @click="clear"
-      >
-        Clear
-      </button>
-      <button
-        class="px-3 py-1 rounded bg-emerald-600"
-        @click="submit"
-      >
-        Submit
-      </button>
-      <button
-        class="px-3 py-1 rounded bg-indigo-600"
-        @click="copyLetters"
-      >
-        Copy letters
-      </button>
-      <button
-        class="px-3 py-1 rounded bg-slate-600"
-        @click="exportSave"
-      >
-        Export save
-      </button>
-      <button
-        class="px-3 py-1 rounded bg-slate-600"
-        @click="importSave"
-      >
-        Import save
-      </button>
-      <button
-        class="px-3 py-1 rounded bg-slate-600"
-        @click="unlockRaw"
-      >
-        Unlock Raw
-      </button>
-    </div>
-    <p class="text-base">
-      Points: {{ formatNumber(points) }} | Pages: {{ formatNumber(pages) }} | Shards:
-      {{ formatNumber(shards) }}
-    </p>
-    <p
-      v-if="!l1Unlocked"
-      class="text-sm text-violet-300"
-    >
-      Unlock Page Press in the Shard Tree to enter Layer 1 Publish.
-    </p>
-    <p
-      v-else
-      class="text-xs text-amber-200/80"
-    >
-      Layer 1 / next Publish at {{ formatNumber(publishThreshold) }} points / +{{ formatNumber(nextPages) }} Pages
-    </p>
-    <p
-      v-if="comboStatus.bonusPercent > 0"
-      class="text-xs font-semibold text-cyan-200"
-    >
-      Word combo +{{ comboStatus.bonusPercent }}% / {{ comboStatus.streak }}-word chain / {{ Math.ceil(comboStatus.remainingMs / 1000) }}s
-    </p>
-    <p class="text-sm text-slate-500">
-      Words: {{ totalWords }} | Longest: {{ longestWord }} | Codex: {{ codex.size }}
-    </p>
-    <p
-      v-if="challengeMode"
-      class="text-sm text-amber-400"
-    >
-      Challenge: {{ challengeMode }}
-    </p>
-    <p
-      v-if="dailyMode"
-      class="text-sm text-cyan-400"
-    >
-      Daily: {{ dailySeed }} {{ dailyClaimed ? "(claimed)" : "" }}
-    </p>
-    <label class="mt-2 text-sm flex items-center gap-2">
-      <input
-        v-model="cleanBoard"
-        type="checkbox"
-      > Clean board
-    </label>
   </section>
 </template>
 
@@ -180,6 +119,8 @@ const {
   layer,
   l1Unlocked,
   comboStatus,
+  upgrades,
+  idleRatePerSec,
 } = storeToRefs(game);
 const props = defineProps<{ cleanBoard: boolean }>();
 const emit = defineEmits<{
@@ -200,34 +141,12 @@ const boardShadow = computed(() =>
     : `inset 0 0 24px ${theme.value.tint}, 0 0 18px ${theme.value.tint}`,
 );
 
-function select(i: number) {
-  game.select(i);
-}
-function clear() {
-  game.clear();
-}
-function submit() {
-  if (!game.submit()) emit("invalid-word");
-}
-function shuffle() {
-  game.shuffle();
-}
-function copyLetters() {
-  navigator.clipboard.writeText(game.copyLetters()).catch(() => {});
-}
-function exportSave() {
-  const b64 = game.exportSave();
-  navigator.clipboard.writeText(b64).catch(() => {});
-  alert("Save copied to clipboard");
-}
-function importSave() {
-  const b64 = prompt("Paste save:");
-  if (b64) {
-    const ok = game.importSave(b64);
-    alert(ok ? "Imported" : "Failed");
-  }
-}
-function unlockRaw() {
-  game.unlockRaw();
-}
+function select(i: number) { game.select(i); }
+function clear() { game.clear(); }
+function submit() { if (!game.submit()) emit("invalid-word"); }
+function shuffle() { game.shuffle(); }
+function copyLetters() { navigator.clipboard.writeText(game.copyLetters()).catch(() => {}); }
+function exportSave() { const b64 = game.exportSave(); navigator.clipboard.writeText(b64).catch(() => {}); alert("Save copied to clipboard"); }
+function importSave() { const b64 = prompt("Paste save:"); if (b64) { const ok = game.importSave(b64); alert(ok ? "Imported" : "Failed"); } }
+function unlockRaw() { game.unlockRaw(); }
 </script>
