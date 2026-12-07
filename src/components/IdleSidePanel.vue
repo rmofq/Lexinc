@@ -285,7 +285,7 @@ const { points, shards, idleGrids, idleGridLevels, achievements, layer, challeng
   storeToRefs(game);
 
 const activeTab = ref("upgrades");
-const tabs = computed(() => ["upgrades", "idle", "achievements", "shards", ...(l1Unlocked.value ? ["pages"] : [])]);
+const tabs = computed(() => ["upgrades", "idle", "achievements", ...(game.layer >= 1 ? ["shards"] : []), ...(l1Unlocked.value ? ["pages"] : [])]);
 
 const upgradeList = [
   { id: "grid", name: "Grid Growth" },

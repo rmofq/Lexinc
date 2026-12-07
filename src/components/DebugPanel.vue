@@ -74,6 +74,7 @@ function unlockAll() {
 function resetSave() {
   setAutosave(false);
   localStorage.removeItem("lexinc-save");
+  sessionStorage.removeItem("lexinc-save");
   location.reload();
 }
 function checkWord() {
