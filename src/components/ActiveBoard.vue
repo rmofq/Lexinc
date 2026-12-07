@@ -1,49 +1,66 @@
 <template>
-  <section class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif]">
+  <section
+    class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif]"
+  >
     <h2 class="text-lg font-bold mb-2">
       <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{
         cols
       }})
     </h2>
-    <div
-      class="relative board-frame rounded"
-      :style="{ width: '360px', height: '360px', boxShadow: boardShadow }"
-    >
+    <div class="flex flex-wrap items-start gap-4">
       <div
-        class="grid w-full h-full"
-        :style="{
-          gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
-          gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
-        }"
+        class="relative board-frame aspect-square w-full max-w-[360px] shrink-0 rounded"
+        :style="{ boxShadow: boardShadow }"
       >
-        <button
-          v-for="(t, i) in tiles"
-          :key="i"
-          class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
-          :style="{ fontSize: Math.max(12, Math.min(360 / cols, 360 / rows) * 0.55) + 'px' }"
-          :class="
-            selected.includes(i)
-              ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]'
-              : cleanBoard
-                ? 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')]'
-                : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]'
-          "
-          @click="select(i)"
+        <div
+          class="grid w-full h-full"
+          :style="{
+            gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
+            gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
+          }"
         >
-          {{ selected.includes(i) ? "" : t }}
-        </button>
+          <button
+            v-for="(t, i) in tiles"
+            :key="i"
+            class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
+            :style="{ fontSize: Math.max(12, Math.min(360 / cols, 360 / rows) * 0.55) + 'px' }"
+            :class="
+              selected.includes(i)
+                ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]'
+                : cleanBoard
+                  ? 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')]'
+                  : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]'
+            "
+            @click="select(i)"
+          >
+            {{ t }}
+          </button>
+        </div>
+        <div
+          v-if="!cleanBoard"
+          class="absolute inset-0 pointer-events-none rounded"
+          :style="{ background: theme.tint, mixBlendMode: 'overlay' }"
+        />
+        <img
+          v-if="!cleanBoard"
+          src="/art/frames/frame_board.svg"
+          class="absolute inset-0 w-full h-full pointer-events-none"
+          alt=""
+        >
       </div>
       <div
-        v-if="!cleanBoard"
-        class="absolute inset-0 pointer-events-none rounded"
-        :style="{ background: theme.tint, mixBlendMode: 'overlay' }"
-      />
-      <img
-        v-if="!cleanBoard"
-        src="/art/frames/frame_board.svg"
-        class="absolute inset-0 w-full h-full pointer-events-none"
-        alt=""
+        class="flex min-h-20 max-w-full flex-wrap content-start gap-2"
+        aria-label="Selected tiles"
+        aria-live="polite"
       >
+        <span
+          v-for="(tileIndex, position) in selected"
+          :key="`${tileIndex}-${position}`"
+          class="flex h-14 min-w-12 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-3 text-3xl font-bold text-indigo-100 shadow-lg"
+        >
+          {{ tiles[tileIndex] }}
+        </span>
+      </div>
     </div>
     <div class="mt-3 flex gap-2 flex-wrap">
       <button
@@ -90,11 +107,9 @@
         Unlock Raw
       </button>
     </div>
-    <p class="mt-2 text-base">
-      Word: <span class="font-mono">{{ word }}</span>
-    </p>
     <p class="text-base">
-      Points: {{ formatPoints(points) }} | Pages: {{ pages }} | Shards: {{ shards }}
+      Points: {{ formatNumber(points) }} | Pages: {{ formatNumber(pages) }} | Shards:
+      {{ formatNumber(shards) }}
     </p>
     <p class="text-sm text-slate-500">
       Words: {{ totalWords }} | Longest: {{ longestWord }} | Codex: {{ codex.size }}
@@ -125,6 +140,7 @@ import { computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useGame } from "../engine/state";
 import { layerThemeFor } from "../engine/themes";
+import { formatNumber } from "../formatNumber";
 
 const game = useGame();
 const {
@@ -134,7 +150,6 @@ const {
   cols,
   tiles,
   selected,
-  word,
   totalWords,
   longestWord,
   codex,
@@ -163,12 +178,6 @@ const boardShadow = computed(() =>
     : `inset 0 0 0 2px ${theme.value.accent}, inset 0 0 24px ${theme.value.tint}, 0 0 18px ${theme.value.tint}`,
 );
 
-function formatPoints(v: unknown) {
-  const o = v as { toNumber?: () => number } | null;
-  const n = typeof o?.toNumber === "function" ? o.toNumber()! : Number(v);
-  if (n < 1e6) return String(Math.floor(n));
-  return n.toExponential(2).replace(/e\+/, "e");
-}
 function select(i: number) {
   game.select(i);
 }
