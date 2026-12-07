@@ -24,6 +24,8 @@
 - Rebalance grid growth, tile value, idle intelligence, and reroll costs
 - Board frame moved outside tile grid with rounded-3xl corners so edge letters are no longer covered
 - Dark grey theme-matched scrollbars on the active board section
+- Grid growth rebalanced to base 100, growth 100 (100x per level) so early growth stays reachable but higher grids are endgame
+- Balance sim now loads words up to 12 letters and scales submission length with grid level
 
 ### Fixed
 - Board no longer starts empty (dictionary worker errors now propagate, allowing fallback loading)

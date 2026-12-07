@@ -22,7 +22,7 @@ export const BALANCE = {
     pages: { multiplier: 1, idleAutomation: 3, unabridged: 5, pageGain: 1 },
   },
   costs: {
-    grid: { base: 50, growth: 1.55 },
+    grid: { base: 100, growth: 100 },
     tileValue: { base: 200, growth: 3 },
     lengthMult: { base: 500, growth: 5 },
     idleSpeed: { base: 500, growth: 2.5 },

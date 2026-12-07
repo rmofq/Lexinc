@@ -17,7 +17,7 @@ const text = readFileSync("public/data/clean.txt", "utf8");
 dict.loadCleanFromText(text);
 const byLen = new Map<number, string[]>();
 for (const w of text.split(/\r?\n/)) {
-  if (w.length < 2 || w.length > 5 || !/^[a-z]+$/.test(w)) continue;
+  if (w.length < 2 || w.length > 12 || !/^[a-z]+$/.test(w)) continue;
   const arr = byLen.get(w.length) ?? [];
   arr.push(w);
   byLen.set(w.length, arr);
@@ -35,9 +35,12 @@ const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed
 const pick = <T>(a: T[]): T => a[Math.floor(rnd() * a.length)];
 
 function submitWord() {
-  const len = Math.min(3 + Math.floor(rnd() * 3), g.rows * g.cols);
+  const baseLen = 3 + Math.floor(rnd() * 3) + Math.floor(g.level("grid") / 2);
+  const maxLen = g.rows * g.cols;
+  let len = Math.min(baseLen, maxLen);
+  while (len >= 2 && (!byLen.has(len) || byLen.get(len)!.length === 0)) len--;
   const w = pick(byLen.get(len) ?? byLen.get(2) ?? []);
-  const idx = Array.from({ length: g.rows * g.cols }, (_, i) => i).sort(() => rnd() - 0.5).slice(0, len);
+  const idx = Array.from({ length: g.rows * g.cols }, (_, i) => i).sort(() => rnd() - 0.5).slice(0, w.length);
   g.clear();
   idx.forEach((t, k) => { g.tiles[t] = w[k].toUpperCase(); });
   idx.forEach((t) => g.select(t));
