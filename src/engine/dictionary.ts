@@ -15,10 +15,9 @@ export function isWordWithWildcards(w: string): boolean {
   const low = w.toLowerCase();
   const first = low.indexOf("?");
   if (first === -1) return isWord(low);
-  if (low.indexOf("?", first + 1) !== -1) return false;
   for (let c = 97; c <= 122; c++) {
     const cand = low.slice(0, first) + String.fromCharCode(c) + low.slice(first + 1);
-    if (isWord(cand)) return true;
+    if (isWordWithWildcards(cand)) return true;
   }
   return false;
 }
