@@ -1,0 +1,95 @@
+name: Windows Desktop Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing GitHub release tag to build and upload
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tauri-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  windows-release:
+    name: Build Windows installers and standalone executable
+    runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Verify release tag matches package versions
+        shell: pwsh
+        run: |
+          $packageVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tauriVersion = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $cargoText = Get-Content src-tauri/Cargo.toml -Raw
+          $cargoVersionMatch = [regex]::Match($cargoText, '(?m)^version\s*=\s*"([^"]+)"')
+          if (-not $cargoVersionMatch.Success) { throw 'Could not read the Cargo package version.' }
+          $cargoVersion = $cargoVersionMatch.Groups[1].Value
+          $expectedTag = "v$packageVersion"
+          if ($env:RELEASE_TAG -ne $expectedTag -or $tauriVersion -ne $packageVersion -or $cargoVersion -ne $packageVersion) {
+            throw "Release tag or app versions do not match: tag=$env:RELEASE_TAG package=$packageVersion tauri=$tauriVersion cargo=$cargoVersion"
+          }
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build and upload NSIS/MSI installers
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ env.RELEASE_TAG }}
+          releaseDraft: false
+          prerelease: false
+          tauriScript: npx tauri
+          uploadUpdaterJson: false
+          args: --target x86_64-pc-windows-msvc
+
+      - name: Build unbundled game executable
+        run: npx tauri build --no-bundle --target x86_64-pc-windows-msvc
+
+      - name: Name portable executable
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:GITHUB_WORKSPACE 'src-tauri\target\x86_64-pc-windows-msvc\release\lexinc.exe'
+          if (-not (Test-Path -LiteralPath $source)) { throw "Tauri did not produce the expected executable: $source" }
+          $destination = Join-Path $env:GITHUB_WORKSPACE "Lexinc-$env:RELEASE_TAG-x64-standalone.exe"
+          Copy-Item -LiteralPath $source -Destination $destination -Force
+          "STANDALONE_EXE=$destination" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Upload standalone game executable
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: ${{ env.STANDALONE_EXE }}
+          fail_on_unmatched_files: true
+          overwrite_files: true

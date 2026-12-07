@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Automated Windows Tauri installer and standalone executable builds for GitHub releases
+
 ## v0.1.1 - 2026-12-07
 
 ### Fixed
