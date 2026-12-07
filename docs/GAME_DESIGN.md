@@ -212,6 +212,27 @@ Layer 1 is the Publish/Pages loop. The persistent 30-node Shard tree is the L0 g
 - **Tile Forge:** 26 letter upgrades, special tiles (bronze/silver/gold), enchantments.
 - **Multiverse:** new dictionaries or alphabets, challenge runs with permanent rewards.
 
+### 7.4 Layer 5: Multiverse — Planet System (design notes)
+
+Each planet is a distinct ruleset/conquerable node. The player travels to a planet, completes its challenge, and gains a permanent reward. Planet inhabitants may appear as lore hints or allies in the later Battle layer.
+
+| Planet | Core Mechanic | Example |
+|--------|---------------|---------|
+| **Consonantia** | Bonus points for all-consonant words (no A/E/I/O/U). Y counts as consonant. | "CRYPT", "GLYPH", "RHYTHM" score 2x. |
+| **Cipher Shift** | Only words that are Caesar ±1 from a dictionary entry are valid. Shift is +1 (next letter) or -1 (prev letter), wrapping A↔Z. | Dictionary has "RAY" → valid words: "SBZ" (+1) or "QZX" (-1). Each run picks a shift direction. |
+| **Pluralis** | Only plural nouns valid (ending in S, ES, IES, etc.). Dictionary filtered for plural forms. | "CATS", "BOXES", "FLIES" valid; "CAT" invalid. |
+| **Adjectiva** | Only adjectives valid. Requires POS-tagged dictionary or heuristic (ends in -ED, -ING, -ABLE, -OUS, -IVE, -AL, -FUL, -LESS, -ISH, -Y). | "BRIGHT", "SWIFT", "HAPPY", "ANCIENT". |
+| **Nominus** | Only nouns valid. Heuristic: capitalized in raw dict, or ends in -TION, -NESS, -MENT, -ITY, -ER, -OR, -IST. | "KNOWLEDGE", "TRAVELER", "FREEDOM". |
+| **Chroma** | Only color words valid. Fixed curated list (~150 names: RED, CRIMSON, AZURE, VERDANT, OCHRE, etc.). | "CERULEAN", "AMBER", "VIOLET", "SABLE". |
+| **Vowelara** | Only words with ≥50% vowels. Complement to Consonantia. | "AUDIO", "QUEUE", "OUIJA", "EULOGY". |
+| **Palindromia** | Only palindromes valid. | "LEVEL", "RADAR", "CIVIC", "MADAM", "RACECAR". |
+| **Anagramia** | Only words that are anagrams of other dictionary words valid. | "LISTEN" ↔ "SILENT", "CARE" ↔ "RACE". |
+| **Primeval** | Only words from Old English / Germanic roots (no Latin/Greek loans). Heuristic: no -TION, -ABLE, -IVE, -OUS endings. | "HEART", "STONE", "WOLF", "BREAD". |
+
+**Conquest flow:** Arrive at planet → board generates with planet's constraint active → submit valid words to fill a progress bar → conquer → unlock permanent reward (e.g., Consonantia grants +10% points for all-consonant words globally; Cipher Shift grants a "Shift Cipher" artifact for challenge runs).
+
+**Lore hooks:** Each planet has an inhabitant species (e.g., **Consonantia** → *Glyph Wardens*; **Cipher Shift** → *Shiftlings*; **Pluralis** → *The Many*; **Chroma** → *Prism Weavers*). These may appear as allies, enemy types, or narrative logs in Layer 6+ Battle layer.
+
 ## 8. Meta features
 
 - **Challenge runs** with restrictions (for example no E tiles, max 3-letter words) and permanent rewards.

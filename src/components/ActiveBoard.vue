@@ -12,26 +12,32 @@
     <div class="flex flex-col md:flex-row gap-4">
       <div class="flex flex-col items-center gap-3 flex-1 min-w-0">
         <div class="relative board-frame aspect-square w-full max-w-[360px] shrink-0" :style="{ boxShadow: boardShadow }">
-          <div class="grid w-full h-full rounded" :style="{
-            gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
-            gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
+          <div class="grid w-full h-full rounded p-2" :style="{
+            gridTemplateColumns: `repeat(${cols + 2}, minmax(0,1fr))`,
+            gridTemplateRows: `repeat(${rows + 2}, minmax(0,1fr))`,
           }">
-            <button
-              v-for="(t, i) in tiles"
-              :key="i"
-              class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
-              :style="{ fontSize: Math.max(12, Math.min(360 / cols, 360 / rows) * 0.55) + 'px' }"
-              :class="
-                selected.includes(i)
-                  ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]'
-                  : cleanBoard
-                    ? 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')]'
-                    : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]'
-              "
-              @click="select(i)"
-            >
-              {{ selected.includes(i) ? "" : t }}
-            </button>
+            <template v-for="r in rows + 2" :key="`row-${r}`">
+              <template v-for="c in cols + 2" :key="`col-${c}`">
+                <button
+                  v-if="r > 1 && r <= rows && c > 1 && c <= cols"
+                  :key="`tile-${(r - 2) * cols + (c - 2)}`"
+                  :data-index="(r - 2) * cols + (c - 2)"
+                  class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
+                  :style="{ fontSize: Math.max(12, Math.min(360 / cols, 360 / rows) * 0.55) + 'px' }"
+                  :class="
+                    selected.includes((r - 2) * cols + (c - 2))
+                      ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]'
+                      : cleanBoard
+                        ? 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')]'
+                        : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]'
+                  "
+                  @click="select((r - 2) * cols + (c - 2))"
+                >
+                  {{ selected.includes((r - 2) * cols + (c - 2)) ? "" : tiles[(r - 2) * cols + (c - 2)] }}
+                </button>
+                <div v-else class="invisible" />
+              </template>
+            </template>
           </div>
           <div v-if="!cleanBoard" class="absolute inset-0 pointer-events-none" :style="{ background: theme.tint, mixBlendMode: 'overlay' }" />
           <img v-if="!cleanBoard" src="/art/frames/frame_board.svg" class="absolute inset-0 w-full h-full pointer-events-none" alt="" />

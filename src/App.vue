@@ -72,6 +72,16 @@ function onKeydown(e: KeyboardEvent) {
     game.deselectLast();
     return;
   }
+  if (e.key === " " || e.key === "Space") {
+    e.preventDefault();
+    if (game.canShuffle) game.shuffle();
+    return;
+  }
+  if (e.key === "r" || e.key === "R") {
+    e.preventDefault();
+    if (game.canShuffle) game.shuffle();
+    return;
+  }
   if (/^[a-z]$/i.test(e.key)) {
     e.preventDefault();
     game.selectLetter(e.key);
