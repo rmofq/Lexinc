@@ -79,7 +79,7 @@ For these files, agents must:
 
 `src/engine/state.ts` must remain primarily a composition root and integration boundary. New domain logic belongs in its owning module, with only necessary wiring exposed through the store.
 
-Other high-traffic files, including `src/App.vue`, `src/engine/persistence.ts`, and configuration files, also benefit from single-owner coordination. See `MULTI_AGENT_READINESS.md`.
+Other high-traffic files, including `src/App.vue`, `src/engine/persistence.ts`, and configuration files, also benefit from single-owner coordination. See `docs/MULTI_AGENT_READINESS.md`.
 
 ### Before creating files
 
@@ -125,7 +125,7 @@ Before implementing a new feature, every coding agent must provide a brief imple
 6. Potential file overlap with other active agents.
 7. Testing requirements.
 
-The agent must inspect `ARCHITECTURE.md`, `MODULE_OWNERSHIP.md`, and `MULTI_AGENT_READINESS.md` before implementation.
+The agent must inspect `docs/ARCHITECTURE.md`, `docs/MODULE_OWNERSHIP.md`, and `docs/MULTI_AGENT_READINESS.md` before implementation.
 
 If a feature requires changes to a shared bottleneck, the agent must explain why and identify the integration requirements.
 
@@ -164,7 +164,7 @@ Agents must consider Git history when:
 
 Use the project contention reports when available:
 
-- `FILE_CONTENTION_REPORT.md`
+- `docs/FILE_CONTENTION_REPORT.md`
 - `docs/GIT_CONTENTION_REPORT.md`
 
 Distinguish:
@@ -182,9 +182,9 @@ Historical commit frequency and co-change are correlations, not proof of simulta
 The four governance documents must agree:
 
 - `AGENTS.md` defines mandatory rules.
-- `ARCHITECTURE.md` explains implementation structure.
-- `MODULE_OWNERSHIP.md` defines ownership boundaries.
-- `MULTI_AGENT_READINESS.md` explains parallel-development procedures.
+- `docs/ARCHITECTURE.md` explains implementation structure.
+- `docs/MODULE_OWNERSHIP.md` defines ownership boundaries.
+- `docs/MULTI_AGENT_READINESS.md` explains parallel-development procedures.
 
 Avoid copying entire sections between documents. Use references where possible. If a module moves or a responsibility changes, update the relevant documentation.
 

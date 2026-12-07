@@ -151,7 +151,7 @@ Domain modules must not import `state.ts`.
 
 ## Rules for introducing new modules
 
-See `AGENTS.md`. A new module is justified only when it creates a genuine responsibility boundary, has identifiable inputs and outputs, and reduces unrelated responsibilities or future contention.
+See `../AGENTS.md`. A new module is justified only when it creates a genuine responsibility boundary, has identifiable inputs and outputs, and reduces unrelated responsibilities or future contention.
 
 ## Existing vs recommended future boundaries
 

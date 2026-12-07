@@ -54,8 +54,8 @@ These are examples. Verify current module boundaries before assigning work.
 
 ## Integration procedures
 
-1. Inspect `AGENTS.md`, `ARCHITECTURE.md`, and `MODULE_OWNERSHIP.md`.
-2. Provide the feature implementation plan required by `AGENTS.md`.
+1. Inspect `../AGENTS.md`, `ARCHITECTURE.md`, and `MODULE_OWNERSHIP.md`.
+2. Provide the feature implementation plan required by `../AGENTS.md`.
 3. Implement changes in the owning module.
 4. If a shared contract or bottleneck must change, coordinate before editing.
 5. Add or update meaningful tests.
