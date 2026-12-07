@@ -80,12 +80,12 @@
             />
           </div>
           <span
-            v-for="bubble in bubbleCount(lvl)"
-            :key="bubble"
+            v-for="(bubble, b) in bubbleCount(lvl)"
+            :key="b"
             class="idle-word-bubble"
-            :style="{ animationDelay: `${(i * 0.37 + bubble * 0.68) % 2.6}s` }"
+            :style="{ animationDelay: `${((i * 0.37 + b * 0.68) % 2.6)}s` }"
           >
-            {{ idleWords[i] ?? "AN" }}
+            {{ idleWords[i]?.[b] ?? "AN" }}
           </span>
           <span
             class="idle-drop-target"
@@ -328,11 +328,12 @@ const achievementGroups = computed(() => {
 });
 
 const idleSpeed = computed(() => 1 + game.level("idleSpeed") * 0.25);
-const idleWords = ref<string[]>([]);
+const idleWords = ref<string[][]>([]);
 const fallbackWords = ["AN", "CAT", "WORD", "GRID", "WORDS", "LEXICON", "THOUGHT", "PUZZLES"];
-let idleWordTimer: number | undefined;
+let idleWordTimers: number[] = [];
 
 const ANIMATION_DURATION = 2600;
+const STAGGER_BASE = 370;
 
 function sampleIdleWord(level: number) {
   const minLength = Math.min(2 + level, 9);
@@ -352,21 +353,36 @@ function sampleIdleWord(level: number) {
   return (word ?? fallbackWord ?? "an").toUpperCase();
 }
 
-function refreshIdleWords() {
-  const wordsByLevel = new Map<number, string>();
-  idleWords.value = idleGridLevels.value.map((level) => {
-    if (!wordsByLevel.has(level)) wordsByLevel.set(level, sampleIdleWord(level));
-    return wordsByLevel.get(level)!;
+function refreshIdleWords(gridIndex: number, level: number) {
+  const bubbleCt = bubbleCount(level);
+  const newWords: string[] = [];
+  for (let b = 0; b < bubbleCt; b++) {
+    newWords.push(sampleIdleWord(level));
+  }
+  const current = [...idleWords.value];
+  current[gridIndex] = newWords;
+  idleWords.value = current;
+}
+
+function startIdleWordTimers() {
+  idleWordTimers.forEach((t) => window.clearInterval(t));
+  idleWordTimers = [];
+  idleGridLevels.value.forEach((level, i) => {
+    const stagger = (i * STAGGER_BASE) % ANIMATION_DURATION;
+    refreshIdleWords(i, level);
+    setTimeout(() => {
+      const timer = window.setInterval(() => refreshIdleWords(i, level), ANIMATION_DURATION);
+      idleWordTimers.push(timer);
+    }, stagger);
   });
 }
 
 onMounted(() => {
-  refreshIdleWords();
-  idleWordTimer = window.setInterval(refreshIdleWords, ANIMATION_DURATION);
+  startIdleWordTimers();
 });
 
 onUnmounted(() => {
-  if (idleWordTimer !== undefined) window.clearInterval(idleWordTimer);
+  idleWordTimers.forEach((t) => window.clearInterval(t));
 });
 
 function miniGridSize(level: number) {
@@ -509,11 +525,11 @@ function autoSubmit() {
 @keyframes idle-word-drop {
   0% {
     transform: translate(-50%, -8px) scale(0.75);
-    opacity: 0;
+    opacity: 1;
   }
   70% {
     transform: translate(-50%, 68px) scale(1);
-    opacity: 0;
+    opacity: 1;
   }
   85% {
     transform: translate(-50%, 68px) scale(1);
