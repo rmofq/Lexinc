@@ -46,6 +46,12 @@ Expected counts: clean 425,950; raw normalized 487,328; raw-only 61,378.
 ## Debug mode
 Run with `?debug` in the URL (e.g. http://localhost:5173/?debug) to show the debug panel (time skip, grants, unlock all, reset save, word checker).
 
+## Word history
+Each submitted word is recorded in the Active Board sidebar. Entries show the word and points gained; click the points to expand the scoring breakdown (letter sum, tile-value bonus, length multiplier, category multiplier, page/shard/combo multipliers).
+
+## Keyboard controls
+- `Enter` submit · `Backspace` deselect last · `Space` shuffle · `/` shuffle · `?` select a wildcard tile on the board · `A-Z` select tiles
+
 ## Helper integration
 Optional external solver: Bookword Adventure 2 Solver. See docs/GAME_DESIGN.md section 6 (letter order RxC:letters, board corners calibration, dictionary compatibility).
 

@@ -86,6 +86,30 @@
             <p v-if="challengeMode" class="text-amber-400">Challenge: {{ challengeMode }}</p>
             <p v-if="dailyMode" class="text-cyan-400">Daily: {{ dailySeed }} {{ dailyClaimed ? "(claimed)" : "" }}</p>
           </div>
+          <div class="border-t border-slate-700 pt-2 space-y-1">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-300 mb-1">
+              <span>Word History</span>
+              <span>{{ wordHistory.length }}</span>
+            </div>
+            <div class="space-y-0.5 max-h-[120px] overflow-y-auto pr-1">
+              <div
+                v-for="(entry, i) in wordHistory"
+                :key="i"
+                class="flex items-center justify-between gap-2 text-xs px-1 py-0.5 rounded hover:bg-slate-800/50 cursor-pointer"
+                @click="toggleBreakdown(i)"
+              >
+                <span class="text-slate-200 truncate">{{ entry.word }}</span>
+                <span
+                  :class="showBreakdown === i ? 'text-cyan-400 underline' : 'text-slate-400'"
+                  class="font-mono text-right min-w-[40px]"
+                >{{ formatNumber(entry.points) }}</span>
+                <span
+                  v-if="showBreakdown === i"
+                  class="text-xs text-slate-400 ml-2 whitespace-pre-wrap"
+                >{{ breakdownText(entry.breakdown) }}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </aside>
     </div>
@@ -116,11 +140,13 @@
 </style>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { useGame } from "../engine/state";
 import { layerThemeFor } from "../engine/themes";
 import { formatNumber } from "../formatNumber";
+import type { WordScoreBreakdown } from "../engine/scoring";
+import { wordHistory } from "../engine/state";
 
 const game = useGame();
 const {
@@ -156,6 +182,15 @@ const cleanBoard = computed({
 });
 
 const theme = computed(() => layerThemeFor(layer.value));
+const showBreakdown = ref<number | null>(null);
+function toggleBreakdown(i: number) { showBreakdown.value = showBreakdown.value === i ? null : i; }
+function breakdownText(b: WordScoreBreakdown): string {
+  return [
+    `base ${b.baseSum.toFixed(0)} × len ^${b.lengthMult.toFixed(2)} × cat ${b.categoryMult}`,
+    `pages ×${b.pagesMult} shard ×${b.shardWordMult} combo ×${b.comboMult}`,
+    `total ${b.total.toFixed(0)}`,
+  ].join("  •  ");
+}
 const publishThreshold = computed(() => game.publishThreshold());
 const nextPages = computed(() => game.pagesForPoints(points.value.toNumber()));
 const boardShadow = computed(() =>
