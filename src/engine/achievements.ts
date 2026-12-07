@@ -1,3 +1,4 @@
+﻿import Break from "break_infinity.js";
 export const LENGTH10_IDS = [
   "length-10",
   "word-10",
@@ -109,7 +110,7 @@ export const ACHIEVEMENTS = [
 
 export interface AchievementsContext {
   longestWord: { value: string };
-  pages: { value: { gt: (n: number) => boolean } };
+  pages: { value: Break };
   layer: { value: number };
   rawUnlocked: { value: boolean };
   totalWords: { value: number };
@@ -138,3 +139,4 @@ export function checkAchievements(ctx: AchievementsContext) {
   if (ctx.dailyClaimed.value) unlockAchievement(ctx.achievements.value, DAILY_IDS);
   if (ctx.challengeCompleted.value) unlockAchievement(ctx.achievements.value, CHALLENGE_IDS);
 }
+

@@ -14,6 +14,7 @@ function readMuted(): boolean {
 }
 
 function getContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
   if (readMuted()) return null;
   if (ctx) return ctx;
   try {

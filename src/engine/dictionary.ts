@@ -59,6 +59,10 @@ export function loadCleanFromText(text: string): void {
   cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
 }
 
+export function loadExtraFromText(text: string): void {
+  extraSet = new Set(text.split(/\r?\n/).filter(Boolean));
+}
+
 export async function loadExtra(url = `${import.meta.env.BASE_URL}data/extra.txt`): Promise<void> {
   try {
     const words = await loadFromWorker(url);
@@ -93,3 +97,4 @@ export function sampleWord(minLen = 2, maxLen = 3): string | null {
   if (candidates.length === 0) return "an";
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
+

@@ -82,41 +82,45 @@ export function save(ctx: PersistenceContext) {
   }
 }
 
+function hydrate(ctx: PersistenceContext, d: Record<string, unknown>) {
+  ctx.points.value = new Break((d.points as string) ?? "0");
+  ctx.pages.value = new Break((d.pages as string) ?? "0");
+  ctx.rows.value = (d.rows as number) ?? 2;
+  ctx.cols.value = (d.cols as number) ?? 2;
+  ctx.tiles.value = (d.tiles as string[]) ?? [];
+  ctx.rawUnlocked.value = (d.rawUnlocked as boolean) ?? false;
+  if (ctx.rawUnlocked.value) {
+    ctx.unlockRaw();
+  }
+  ctx.upgrades.value = (d.upgrades as Record<string, number>) ?? ctx.upgrades.value;
+  ctx.pagesUpgrades.value = (d.pagesUpgrades as Record<string, number>) ?? {};
+  ctx.idleGrids.value = (d.idleGrids as number) ?? 1;
+  const _levels = (d.idleGridLevels as number[]) ?? [0];
+  ctx.idleGridLevels.value = Array.from({ length: ctx.idleGrids.value }, (_, i) =>
+    Math.max(0, Math.min(5, _levels[i] ?? 0)),
+  );
+  ctx.totalWords.value = (d.totalWords as number) ?? 0;
+  ctx.longestWord.value = (d.longestWord as string) ?? "";
+  ctx.codex.value = new Set((d.codex as string[]) ?? []);
+  ctx.layer.value = (d.layer as number) ?? 0;
+  ctx.shards.value = (d.shards as number) ?? 0;
+  ctx.challengeMode.value = (d.challengeMode as string | null) ?? null;
+  ctx.dailySeed.value = (d.dailySeed as number) ?? ctx.dailySeedFor();
+  ctx.achievements.value = new Set((d.achievements as string[]) ?? []);
+  ctx.dailyClaimed.value = (d.dailyClaimed as boolean) ?? false;
+  ctx.dailyMode.value = (d.dailyMode as boolean) ?? false;
+  ctx.challengeReward.value = (d.challengeReward as number) ?? 5;
+  ctx.publishCount.value = (d.publishCount as number) ?? 0;
+  ctx.challengeCompleted.value = (d.challengeCompleted as boolean) ?? false;
+  ctx.syncPagesUpgrades();
+}
+
 export function load(ctx: PersistenceContext): boolean {
   const raw = typeof localStorage !== "undefined" ? localStorage.getItem("lexinc-save") : null;
   if (!raw) return false;
   try {
     const d = migrateSave(JSON.parse(raw)) as Record<string, unknown>;
-    ctx.points.value = new Break((d.points as string) ?? "0");
-    ctx.pages.value = new Break((d.pages as string) ?? "0");
-    ctx.rows.value = (d.rows as number) ?? 2;
-    ctx.cols.value = (d.cols as number) ?? 2;
-    ctx.tiles.value = (d.tiles as string[]) ?? [];
-    ctx.rawUnlocked.value = (d.rawUnlocked as boolean) ?? false;
-    if (ctx.rawUnlocked.value) {
-      ctx.unlockRaw();
-    }
-    ctx.upgrades.value = (d.upgrades as Record<string, number>) ?? ctx.upgrades.value;
-    ctx.pagesUpgrades.value = (d.pagesUpgrades as Record<string, number>) ?? {};
-    ctx.idleGrids.value = (d.idleGrids as number) ?? 1;
-    const _levels = (d.idleGridLevels as number[]) ?? [0];
-    ctx.idleGridLevels.value = Array.from({ length: ctx.idleGrids.value }, (_, i) =>
-      Math.max(0, Math.min(5, _levels[i] ?? 0)),
-    );
-    ctx.totalWords.value = (d.totalWords as number) ?? 0;
-    ctx.longestWord.value = (d.longestWord as string) ?? "";
-    ctx.codex.value = new Set((d.codex as string[]) ?? []);
-    ctx.layer.value = (d.layer as number) ?? 0;
-    ctx.shards.value = (d.shards as number) ?? 0;
-    ctx.challengeMode.value = (d.challengeMode as string | null) ?? null;
-    ctx.dailySeed.value = (d.dailySeed as number) ?? ctx.dailySeedFor();
-    ctx.achievements.value = new Set((d.achievements as string[]) ?? []);
-    ctx.dailyClaimed.value = (d.dailyClaimed as boolean) ?? false;
-    ctx.dailyMode.value = (d.dailyMode as boolean) ?? false;
-    ctx.challengeReward.value = (d.challengeReward as number) ?? 5;
-    ctx.publishCount.value = (d.publishCount as number) ?? 0;
-    ctx.challengeCompleted.value = (d.challengeCompleted as boolean) ?? false;
-    ctx.syncPagesUpgrades();
+    hydrate(ctx, d);
     if (d.lastSave) {
       const dt = Math.min((Date.now() - (d.lastSave as number)) / 1000, ctx.offlineCapSeconds);
       if (dt > 0) ctx.points.value = ctx.points.value.add(ctx.idleIncome(dt) * ctx.offlineRate);
@@ -162,36 +166,7 @@ export function exportSave(ctx: PersistenceContext): string {
 export function importSave(ctx: PersistenceContext, b64: string): boolean {
   try {
     const d = migrateSave(JSON.parse(atob(b64))) as Record<string, unknown>;
-    ctx.points.value = new Break((d.points as string) ?? "0");
-    ctx.pages.value = new Break((d.pages as string) ?? "0");
-    ctx.rows.value = (d.rows as number) ?? 2;
-    ctx.cols.value = (d.cols as number) ?? 2;
-    ctx.tiles.value = (d.tiles as string[]) ?? [];
-    ctx.rawUnlocked.value = (d.rawUnlocked as boolean) ?? false;
-    if (ctx.rawUnlocked.value) {
-      ctx.unlockRaw();
-    }
-    ctx.upgrades.value = (d.upgrades as Record<string, number>) ?? ctx.upgrades.value;
-    ctx.pagesUpgrades.value = (d.pagesUpgrades as Record<string, number>) ?? {};
-    ctx.idleGrids.value = (d.idleGrids as number) ?? 1;
-    const _lvls2 = (d.idleGridLevels as number[]) ?? [0];
-    ctx.idleGridLevels.value = Array.from({ length: ctx.idleGrids.value }, (_, i) =>
-      Math.max(0, Math.min(5, _lvls2[i] ?? 0)),
-    );
-    ctx.totalWords.value = (d.totalWords as number) ?? 0;
-    ctx.longestWord.value = (d.longestWord as string) ?? "";
-    ctx.codex.value = new Set((d.codex as string[]) ?? []);
-    ctx.layer.value = (d.layer as number) ?? 0;
-    ctx.shards.value = (d.shards as number) ?? 0;
-    ctx.challengeMode.value = (d.challengeMode as string | null) ?? null;
-    ctx.dailySeed.value = (d.dailySeed as number) ?? ctx.dailySeedFor();
-    ctx.achievements.value = new Set((d.achievements as string[]) ?? []);
-    ctx.dailyClaimed.value = (d.dailyClaimed as boolean) ?? false;
-    ctx.dailyMode.value = (d.dailyMode as boolean) ?? false;
-    ctx.challengeReward.value = (d.challengeReward as number) ?? 5;
-    ctx.challengeCompleted.value = (d.challengeCompleted as boolean) ?? false;
-    ctx.publishCount.value = (d.publishCount as number) ?? 0;
-    ctx.syncPagesUpgrades();
+    hydrate(ctx, d);
     save(ctx);
     return true;
   } catch {
