@@ -197,7 +197,7 @@ const nextPages = computed(() => game.pagesForPoints(points.value.toNumber()));
 const boardShadow = computed(() =>
   cleanBoard.value
     ? "none"
-    : `inset 0 0 0 2px ${theme.value.accent}, inset 0 0 24px ${theme.value.tint}, 0 0 18px ${theme.value.tint}`,
+    : `inset 0 0 24px ${theme.value.tint}, 0 0 18px ${theme.value.tint}`,
 );
 
 function select(i: number) {

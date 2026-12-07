@@ -55,13 +55,13 @@
     </div>
     <div
       v-if="idleGridLevels.length"
-      class="idle-grid-strip mt-2 flex gap-3 overflow-x-auto pb-2"
+      class="idle-grid-strip mt-2 grid grid-cols-2 gap-2 pb-2"
       aria-label="Idle grid activity"
     >
       <article
         v-for="(lvl, i) in idleGridLevels"
         :key="i"
-        class="idle-grid-card shrink-0 rounded-lg border border-cyan-700/60 bg-slate-950/70 p-2"
+        class="idle-grid-card rounded-lg border border-cyan-700/60 bg-slate-950/70 p-2"
       >
         <h3 class="mb-1 text-xs font-semibold text-cyan-200">
           Grid {{ i + 1 }} <span class="text-slate-400">Int {{ lvl }}</span>
@@ -510,10 +510,11 @@ function autoSubmit() {
     transform: translate(-50%, -8px) scale(0.75);
     opacity: 0;
   }
-  18% {
-    opacity: 1;
+  70% {
+    transform: translate(-50%, 68px) scale(1);
+    opacity: 0;
   }
-  78% {
+  85% {
     transform: translate(-50%, 68px) scale(1);
     opacity: 1;
   }
