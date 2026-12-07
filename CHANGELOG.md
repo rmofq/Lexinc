@@ -12,6 +12,10 @@
 - Web Audio sound design (submit, invalid, shuffle, publish, purchase sounds)
 - Point display uses integer format for small values, scientific for large
 - GitHub Pages link in README
+- Project-specific contributor guide based on the shared GitHub Flow template
+
+### Changed
+- Split game and UI responsibilities into feature-focused modules and panels to clarify parallel ownership boundaries
 
 ## v0.1.0 (unreleased)
 
