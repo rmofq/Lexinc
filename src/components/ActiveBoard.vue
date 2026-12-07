@@ -159,3 +159,12 @@ function exportSave() { const b64 = game.exportSave(); navigator.clipboard.write
 function importSave() { const b64 = prompt("Paste save:"); if (b64) { const ok = game.importSave(b64); alert(ok ? "Imported" : "Failed"); } }
 function unlockRaw() { game.unlockRaw(); }
 </script>
+
+<style scoped>
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+</style>
