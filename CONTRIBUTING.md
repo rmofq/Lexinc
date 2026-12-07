@@ -2,15 +2,24 @@
 
 ## Shared Workflow Source
 
-For work in this local workspace, use the shared baseline at `../GITHUB_FLOW_TEMPLATE.md`. This project-specific guide adapts that template; its validation and deployment notes below take precedence. The template is outside this repository, so this file remains self-contained for other contributors.
+The shared workflow is defined by `C:\Projects\GITHUB_FLOW_TEMPLATE.md`. Its marked PR merge policy below is synchronized by `C:\Projects\Sync-Contributing.ps1`; project-specific validation and deployment details remain here.
 
 ## Workflow
 
 - Read `AGENTS.md` and inspect the branch, working tree, and diff. Preserve existing work.
 - Branch from `main`; do not push directly to it. Open a pull request for each completed change.
 - Assess `CHANGELOG.md` for every PR. Add meaningful entries under `## Unreleased` and its existing `Added`, `Changed`, or `Fixed` subsections. Change `package.json` version only for an approved release.
-- Review the PR and run local validation before requesting squash auto-merge with `gh pr merge <PR_NUMBER> --auto --squash`. If GitHub rejects the request because the PR is clean and has no required checks, verify it is mergeable, all required approvals are satisfied, and no available checks are pending or failing; then complete the workflow with `gh pr merge <PR_NUMBER> --squash`. This is an immediate merge, not deferred auto-merge. Never bypass outstanding reviews, checks, or branch protections. If GitHub CLI is unavailable, use the shared template's authenticated REST fallback. Stop if auto-merge is disabled by repository settings or another requirement blocks merging.
 - Use Git Credential Manager or GitHub CLI authentication. Never store or expose tokens in files, command history, or remote URLs.
+
+## Pull Request Merge Policy
+
+<!-- BEGIN SHARED PR MERGE POLICY -->
+- After review, local validation, and required approvals, request automatic squash merging with `gh pr merge <PR_NUMBER> --auto --squash`.
+- If GitHub rejects auto-merge because the PR is already clean and there are no required status checks, verify the PR is open and mergeable, all required approvals are satisfied, no review changes are requested, and no available check is pending or failing. Then perform an immediate squash merge with `gh pr merge <PR_NUMBER> --squash` and verify the merge commit. Never bypass pending/failing checks, required reviews, or other branch protections.
+- If auto-merge is disabled by repository settings or another requirement blocks merging, stop and report the blocker. Configure required checks only when deferred merging is desired and authorized.
+- If GitHub CLI is unavailable, the immediate squash-merge REST fallback is `PUT https://api.github.com/repos/<OWNER>/<REPOSITORY>/pulls/<PR_NUMBER>/merge` with `Authorization: Bearer ${GITHUB_TOKEN}`, `Accept: application/vnd.github+json`, and JSON body `{"merge_method":"squash"}`. Obtain the token through the configured secure credential flow; never print or persist it.
+- After any successful merge, follow step 10 to synchronize the local default branch and verify the resulting commit before reporting completion.
+<!-- END SHARED PR MERGE POLICY -->
 
 ## Validation
 

@@ -17,6 +17,7 @@
 ### Changed
 - Split game and UI responsibilities into feature-focused modules and panels to clarify parallel ownership boundaries
 - Document immediate squash-merge fallback for clean pull requests with no required checks
+- Link contributor merge policy to the workspace template and generated sync block
 
 ## v0.1.0 (unreleased)
 
