@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif]">
+  <section class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif] hide-scrollbar">
     <header class="flex items-center justify-between mb-3">
       <h2 class="text-lg font-bold">
         <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{ cols }})
@@ -91,6 +91,15 @@
     </div>
   </section>
 </template>
+
+<style scoped>
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+</style>
 
 <script setup lang="ts">
 import { computed } from "vue";
