@@ -39,7 +39,7 @@ export const BALANCE = {
     idleSpeed: 8,
     reroll: 5,
     wildcard: 5,
-    idleGrids: 8,
+    idleGrids: 9,
     intelligence: 5,
     multiplier: 10,
     idleAutomation: 10,

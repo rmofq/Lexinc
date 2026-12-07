@@ -9,7 +9,7 @@
     </h2>
     <div class="flex flex-wrap items-start gap-4">
       <div
-        class="relative board-frame aspect-square w-full max-w-[360px] shrink-0 rounded"
+        class="relative board-frame aspect-square w-full max-w-[360px] shrink-0"
         :style="{ boxShadow: boardShadow }"
       >
         <div
@@ -38,7 +38,7 @@
         </div>
         <div
           v-if="!cleanBoard"
-          class="absolute inset-0 pointer-events-none rounded"
+          class="absolute inset-0 pointer-events-none"
           :style="{ background: theme.tint, mixBlendMode: 'overlay' }"
         />
         <img
