@@ -1,6 +1,8 @@
 name: Windows Desktop Release
 
 on:
+  pull_request:
+    branches: [main]
   release:
     types: [published]
   workflow_dispatch:
@@ -11,23 +13,26 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: tauri-release-${{ github.event.release.tag_name || inputs.tag }}
+  group: tauri-release-${{ github.event.release.tag_name || inputs.tag || github.event.pull_request.number }}
   cancel-in-progress: false
 
+env:
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || '' }}
+  RELEASE_LABEL: ${{ github.event.release.tag_name || inputs.tag || format('pr-{0}', github.event.pull_request.number) }}
+
 jobs:
-  windows-release:
+  build-windows:
     name: Build Windows installers and standalone executable
     runs-on: windows-latest
-    env:
-      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
       - name: Checkout release source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -46,6 +51,7 @@ jobs:
           workspaces: src-tauri -> target
 
       - name: Verify release tag matches package versions
+        if: github.event_name != 'pull_request'
         shell: pwsh
         run: |
           $packageVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
@@ -62,34 +68,62 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Build and upload NSIS/MSI installers
+      - name: Build Windows installers
         uses: tauri-apps/tauri-action@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ env.RELEASE_TAG }}
-          releaseDraft: false
-          prerelease: false
           tauriScript: npx tauri
           uploadUpdaterJson: false
           args: --target x86_64-pc-windows-msvc
 
-      - name: Build unbundled game executable
+      - name: Build standalone game executable
         run: npx tauri build --no-bundle --target x86_64-pc-windows-msvc
 
-      - name: Name portable executable
+      - name: Collect Windows release assets
         shell: pwsh
         run: |
-          $source = Join-Path $env:GITHUB_WORKSPACE 'src-tauri\target\x86_64-pc-windows-msvc\release\lexinc.exe'
-          if (-not (Test-Path -LiteralPath $source)) { throw "Tauri did not produce the expected executable: $source" }
-          $destination = Join-Path $env:GITHUB_WORKSPACE "Lexinc-$env:RELEASE_TAG-x64-standalone.exe"
-          Copy-Item -LiteralPath $source -Destination $destination -Force
-          "STANDALONE_EXE=$destination" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $targetRoot = 'src-tauri\target\x86_64-pc-windows-msvc\release'
+          $bundleRoot = Join-Path $targetRoot 'bundle'
+          $nsisInstallers = @(Get-ChildItem -Path (Join-Path $bundleRoot 'nsis') -Filter '*-setup.exe' -File)
+          $msiInstallers = @(Get-ChildItem -Path (Join-Path $bundleRoot 'msi') -Filter '*.msi' -File)
+          $standalone = Join-Path $targetRoot 'lexinc.exe'
+          if ($nsisInstallers.Count -eq 0) { throw 'Tauri did not produce an NSIS setup executable.' }
+          if ($msiInstallers.Count -eq 0) { throw 'Tauri did not produce an MSI installer.' }
+          if (-not (Test-Path -LiteralPath $standalone)) { throw "Tauri did not produce the standalone executable: $standalone" }
 
-      - name: Upload standalone game executable
+          $assetsDirectory = Join-Path $env:GITHUB_WORKSPACE 'release-assets'
+          New-Item -ItemType Directory -Path $assetsDirectory -Force | Out-Null
+          foreach ($installer in ($nsisInstallers + $msiInstallers)) {
+            Copy-Item -LiteralPath $installer.FullName -Destination $assetsDirectory -Force
+          }
+          $standaloneName = "Lexinc-$env:RELEASE_LABEL-x64-standalone.exe"
+          Copy-Item -LiteralPath $standalone -Destination (Join-Path $assetsDirectory $standaloneName) -Force
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lexinc-windows-${{ env.RELEASE_LABEL }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  publish-release-assets:
+    name: Attach Windows assets to release
+    if: github.event_name != 'pull_request'
+    needs: build-windows
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download Windows build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: lexinc-windows-${{ env.RELEASE_LABEL }}
+          path: release-assets
+
+      - name: Upload Windows assets to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          files: ${{ env.STANDALONE_EXE }}
+          files: release-assets/*
           fail_on_unmatched_files: true
           overwrite_files: true
