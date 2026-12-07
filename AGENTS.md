@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## Shared GitHub Workflow
+- Follow `C:\Projects\AGENTS.md` and `C:\Projects\GITHUB_FLOW_TEMPLATE.md` for GitHub branch, PR, review, merge, and completion steps.
+- Do not edit the marked shared merge-policy block in `CONTRIBUTING.md`; synchronize it with `powershell -File C:\Projects\Sync-Contributing.ps1`.
+
 ## Project
 Lexinc: Vue 3 + Vite + TypeScript + Tailwind + Pinia incremental idle word game. Tauri scaffold for desktop. Tests via Vitest.
 
