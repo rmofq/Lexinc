@@ -6,6 +6,12 @@ Incremental word game (v0.1.1). Stack: TypeScript + Vue 3 + Vite + Pinia + Tailw
 
 https://rmofq.github.io/Lexinc/
 
+## Windows desktop
+
+Each GitHub release includes a Tauri setup executable and MSI installer. It also includes a standalone `Lexinc-<tag>-x64-standalone.exe` that opens the game without running the installer. This unbundled executable is best-effort rather than an officially supported Tauri portable mode, and may require the Microsoft Edge WebView2 Runtime.
+
+Download the latest Windows artifacts from [GitHub Releases](https://github.com/rmofq/Lexinc/releases/latest).
+
 ## Requirements
 - Node.js >= 18 (LTS)
 - npm

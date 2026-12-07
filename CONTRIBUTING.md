@@ -38,3 +38,5 @@ npm run build
 ## Deployment
 
 `.github/workflows/deploy.yml` deploys to GitHub Pages on pushes to `main`. It runs `npm ci` and `npm run build:pages`, then publishes the `dist/` artifact. A PR merge to `main` triggers deployment; no separate local publish command is defined. Validate the build before enabling auto-merge because the deploy workflow does not run on pull requests.
+
+`.github/workflows/release-tauri.yml` builds Windows NSIS/MSI installers and an unbundled game executable for published GitHub releases. It can be manually dispatched to rebuild an existing release tag. The unbundled executable is best-effort rather than an officially supported Tauri portable mode, and may require the WebView2 Runtime.
