@@ -67,6 +67,12 @@ interface PagesUpgradeContext {
 export function createPagesUpgrades(ctx: PagesUpgradeContext) {
   const pagesUpgradeSeen: Record<string, Set<string>> = {};
 
+  function isPagesUpgradeUnlocked(id: string): boolean {
+    const canon = pagesCanonical(id);
+    const unlockPages = (BALANCE.unlocks.pages as Record<string, number>)[canon] ?? 0;
+    return pagesLevel(canon) > 0 || ctx.pages.value.gte(unlockPages);
+  }
+
   function pagesAliasKeys(id: string): string[] {
     const canon = pagesCanonical(id);
     if (!pagesUpgradeSeen[canon]) {
@@ -121,6 +127,7 @@ export function createPagesUpgrades(ctx: PagesUpgradeContext) {
 
   function buyPagesUpgrade(id: string): boolean {
     const canon = pagesCanonical(id);
+    if (!isPagesUpgradeUnlocked(canon)) return false;
     const cost = pagesCost(canon);
     if (!Number.isFinite(cost) || ctx.pages.value.lt(cost)) return false;
     if (pagesLevel(canon) >= ctx.maxLevel(canon)) return false;
@@ -144,6 +151,7 @@ export function createPagesUpgrades(ctx: PagesUpgradeContext) {
   return {
     pagesLevel,
     pagesCost,
+    isPagesUpgradeUnlocked,
     syncPagesUpgrades,
     pagesMultiplier,
     buyPagesUpgrade,

@@ -7,6 +7,18 @@ export const BALANCE = {
   pagesDivisor: 800,
   shuffle: { baseCooldown: 5, perLevel: 0.5, minCooldown: 1 },
   wildcard: { perLevel: 0.02, max: 0.12 },
+  unlocks: {
+    points: {
+      grid: 0,
+      tileValue: 100,
+      idleGrids: 250,
+      lengthMult: 500,
+      idleSpeed: 1000,
+      reroll: 2500,
+      wildcard: 5000,
+    },
+    pages: { multiplier: 1, idleAutomation: 3, unabridged: 5 },
+  },
   costs: {
     grid: { base: 10, growth: 1.5 },
     tileValue: { base: 100, growth: 3 },

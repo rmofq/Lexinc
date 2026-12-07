@@ -33,7 +33,7 @@
             "
             @click="select(i)"
           >
-            {{ t }}
+            {{ selected.includes(i) ? "" : t }}
           </button>
         </div>
         <div

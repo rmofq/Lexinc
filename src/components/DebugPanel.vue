@@ -62,8 +62,13 @@ function grant() {
   game.points = game.points.add(1000);
 }
 function unlockAll() {
+  game.points = game.points.add(1_000_000_000);
   for (const k of Object.keys(game.upgrades)) {
-    while (game.cost(k) <= game.points.toNumber()) game.buy(k);
+    while (game.level(k) < game.maxLevel(k) && game.cost(k) <= game.points.toNumber()) {
+      const currentLevel = game.level(k);
+      game.buy(k);
+      if (game.level(k) === currentLevel) break;
+    }
   }
 }
 function resetSave() {

@@ -5,12 +5,15 @@
 ### Added
 - Tabs for upgrades, Pages upgrades, idle grids, and achievements
 - Animated idle-grid previews with intelligence-scaled board and word activity
+- Keyboard letter selection and backspace deselection for the active board
+- Grouped, tiered achievements with one-time resource rewards
 
 ### Changed
 - Reduced board footprint, enlarged interface text, refreshed panel typography, and added tile-selection sound
 - Show selected tiles in a larger rack beside the active board instead of a separate word label
 - Round displayed costs and balances, using engineering notation from one billion
 - Run Windows installer and executable builds for published releases, not pull requests
+- Keep a starter board visible while a fresh save initializes and reveal upgrades progressively
 
 ### Fixed
 - Board no longer starts empty (dictionary worker errors now propagate, allowing fallback loading)

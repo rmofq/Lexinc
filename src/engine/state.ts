@@ -94,6 +94,7 @@ export const useGame = defineStore("game", () => {
   const {
     pagesLevel,
     pagesCost,
+    isPagesUpgradeUnlocked,
     syncPagesUpgrades,
     pagesMultiplier,
     buyPagesUpgrade,
@@ -101,13 +102,14 @@ export const useGame = defineStore("game", () => {
     isPagesUpgrade,
   } = createPagesUpgrades({ pages, pagesUpgrades, rawUnlocked, maxLevel, checkAchievements, save });
   async function init() {
+    const loaded = load();
+    if (!loaded || !tiles.value.length) regenerate();
     try {
       await dict.loadClean();
       if (dict.cleanSize() > 0) cleanLoaded.value = true;
     } catch (e) {
       console.error("loadClean failed:", e);
     }
-    if (!load() || !tiles.value.length) regenerate();
     if (rawUnlocked.value) {
       try {
         await dict.loadExtra();
@@ -119,6 +121,7 @@ export const useGame = defineStore("game", () => {
     lastTick.value = performance.now();
     requestAnimationFrame(loop);
     checkAchievements();
+    save();
   }
 
   function maxLevel(id: string): number {
@@ -140,7 +143,7 @@ export const useGame = defineStore("game", () => {
   const canShuffle = computed(
     () => !dailyMode.value && (nowMs.value >= shuffleReadyAt.value || !boardHasWord.value),
   );
-  const { regenerate, select, clear, shuffle, submit, growGrid } = createBoardActions({
+  const { regenerate, select, selectLetter, deselectLast, clear, shuffle, submit, growGrid } = createBoardActions({
     rows,
     cols,
     tiles,
@@ -164,7 +167,7 @@ export const useGame = defineStore("game", () => {
     checkAchievements,
     playSound,
   });
-  const { buy, buyIdleGrid, costGridIntelligence, upgradeGridIntelligence } = createUpgradeActions({
+  const { buy, isUnlocked, buyIdleGrid, costGridIntelligence, upgradeGridIntelligence } = createUpgradeActions({
     points,
     upgrades,
     idleGrids,
@@ -214,8 +217,9 @@ export const useGame = defineStore("game", () => {
   }
   function checkAchievements() {
     checkAchievementsImpl({
-      longestWord,
+      points,
       pages,
+      longestWord,
       layer,
       rawUnlocked,
       totalWords,
@@ -224,6 +228,7 @@ export const useGame = defineStore("game", () => {
       challengeCompleted,
       achievements,
       syncPagesUpgrades,
+      save,
     });
   }
 
@@ -445,11 +450,14 @@ export const useGame = defineStore("game", () => {
     init,
     level,
     cost,
+    isUpgradeUnlocked: isUnlocked,
     buy,
     buyIdleGrid,
     upgradeGridIntelligence,
     costGridIntelligence,
     select,
+    selectLetter,
+    deselectLast,
     clear,
     shuffle,
     canShuffle,
@@ -490,6 +498,7 @@ export const useGame = defineStore("game", () => {
     autoSolve,
     autoSubmit,
     pagesCost,
+    isPagesUpgradeUnlocked,
     costPages,
     pageCost,
     pagesUpgradeCost,

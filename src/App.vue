@@ -54,11 +54,27 @@ function onToggleMute() {
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.target instanceof HTMLInputElement) return;
+  if (
+    e.target instanceof HTMLElement &&
+    (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))
+  ) {
+    return;
+  }
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === "Enter") {
     e.preventDefault();
     const ok = game.submit();
     if (!ok) showToast("Not a valid word");
+    return;
+  }
+  if (e.key === "Backspace") {
+    e.preventDefault();
+    game.deselectLast();
+    return;
+  }
+  if (/^[a-z]$/i.test(e.key)) {
+    e.preventDefault();
+    game.selectLetter(e.key);
   }
 }
 

@@ -34,6 +34,40 @@ describe("upgrade costs", () => {
       expect(c2).toBeGreaterThan(c1);
     }
   });
+  it("introduces point upgrades at balance thresholds", () => {
+    const g = useGame();
+    expect(g.isUpgradeUnlocked("grid")).toBe(true);
+    expect(g.isUpgradeUnlocked("tileValue")).toBe(false);
+
+    g.points = new Break(99);
+    g.buy("tileValue");
+    expect(g.level("tileValue")).toBe(0);
+
+    g.points = new Break(100);
+    expect(g.isUpgradeUnlocked("tileValue")).toBe(true);
+    g.buy("tileValue");
+    expect(g.level("tileValue")).toBe(1);
+    expect(g.isUpgradeUnlocked("tileValue")).toBe(true);
+
+    g.points = new Break(249);
+    expect(g.isUpgradeUnlocked("idleGrids")).toBe(false);
+    expect(g.buyIdleGrid()).toBe(false);
+    g.points = new Break(250);
+    expect(g.buyIdleGrid()).toBe(true);
+    expect(g.isUpgradeUnlocked("idleGrids")).toBe(true);
+  });
+
+  it("introduces Pages upgrades at Pages thresholds", () => {
+    const g = useGame();
+    expect(g.isPagesUpgradeUnlocked("multiplier")).toBe(false);
+    expect(g.buyPagesUpgrade("multiplier")).toBe(false);
+
+    g.pages = new Break(3);
+    expect(g.isPagesUpgradeUnlocked("multiplier")).toBe(true);
+    expect(g.buyPagesUpgrade("multiplier")).toBe(true);
+    expect(g.isPagesUpgradeUnlocked("multiplier")).toBe(true);
+    expect(g.isPagesUpgradeUnlocked("idleAutomation")).toBe(false);
+  });
   it("grid max 12x12", () => {
     const g = useGame();
     g.points = new Break(1e15);
