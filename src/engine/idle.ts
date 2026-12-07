@@ -8,6 +8,7 @@ export function idleIncome(
   automationLevel: number,
   pageMultiplier: number,
   ratePerGrid: number,
+  shardMultiplier = 1,
 ): number {
   const speed = 1 + speedLevel * 0.25;
   let income = 0;
@@ -15,7 +16,7 @@ export function idleIncome(
     income += ratePerGrid * (1 + 0.2 * (gridLevels[i] ?? 0)) * speed * dt;
   }
   if (automationLevel > 0) income *= 1 + automationLevel * 0.5;
-  return income * pageMultiplier;
+  return income * pageMultiplier * shardMultiplier;
 }
 
 interface IdleActionsContext {

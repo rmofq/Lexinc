@@ -49,6 +49,9 @@ interface BoardActionsContext {
   canShuffle: { value: boolean };
   level: (id: string) => number;
   pagesMultiplier: () => number;
+  shardWordMultiplier: () => number;
+  recordCombo: (word: string, isUnique: boolean) => number;
+  resetCombo: () => void;
   save: () => void;
   checkAchievements: () => void;
   playSound: (type: SoundType) => void;
@@ -139,26 +142,33 @@ export function createBoardActions(ctx: BoardActionsContext) {
       ctx.playSound("invalid");
       return false;
     }
+    const normalizedWord = word.toLowerCase();
+    const comboMultiplier = ctx.recordCombo(word, !ctx.codex.value.has(normalizedWord));
     const gained = scoreWord(
       word,
       ctx.rawUnlocked.value,
       ctx.level("tileValue"),
       ctx.level("lengthMult"),
     );
-    ctx.points.value = ctx.points.value.add(gained * ctx.pagesMultiplier());
+    ctx.points.value = ctx.points.value.add(
+      gained * ctx.pagesMultiplier() * ctx.shardWordMultiplier() * comboMultiplier,
+    );
     for (const index of ctx.selected.value) {
       ctx.tiles.value[index] = wildcardRoll(randomLetterImport(), wildcardLevelNow());
     }
     ctx.selected.value = [];
     ctx.totalWords.value++;
     if (word.length > ctx.longestWord.value.length) ctx.longestWord.value = word;
-    ctx.codex.value.add(word.toLowerCase());
+    ctx.codex.value.add(normalizedWord);
+    let claimedDaily = false;
     if (ctx.dailyMode.value && !ctx.dailyClaimed.value) {
       ctx.shards.value += 1;
       ctx.dailyClaimed.value = true;
+      claimedDaily = true;
     }
     if (!hasAnyWord(ctx.tiles.value)) regenerate();
     ctx.checkAchievements();
+    if (claimedDaily) ctx.resetCombo();
     ctx.save();
     ctx.playSound("valid");
     return true;

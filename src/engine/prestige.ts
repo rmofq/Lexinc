@@ -19,6 +19,7 @@ export function canPrestige(
 interface PrestigeContext {
   points: { value: Break };
   pages: { value: Break };
+  shards: { value: number };
   publishCount: { value: number };
   rows: { value: number };
   cols: { value: number };
@@ -33,14 +34,17 @@ interface PrestigeContext {
   checkAchievements: () => void;
   save: () => void;
   playSound: (type: SoundType) => void;
+  resetCombo: () => void;
 }
 
 export function createPrestigeActions(ctx: PrestigeContext) {
   function prestige() {
     if (!ctx.canPrestige()) return;
+    ctx.resetCombo();
     const gained = ctx.pagesForPoints(ctx.points.value.toNumber());
     ctx.pages.value = ctx.pages.value.add(gained);
     ctx.publishCount.value += 1;
+    ctx.shards.value += 1;
     ctx.points.value = new Break(0);
     ctx.rows.value = 2;
     ctx.cols.value = 2;

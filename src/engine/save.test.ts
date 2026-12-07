@@ -27,6 +27,7 @@ describe("save round trip", () => {
     const g = useGame();
     g.points = new Break("123.45");
     g.pages = new Break("7");
+    g.pagesUpgrades = { pageGain: 1, multiplier: 1 };
     g.rows = 3;
     g.cols = 4;
     g.tiles = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
@@ -38,6 +39,7 @@ describe("save round trip", () => {
     g.layer = 1;
     g.rawUnlocked = true;
     g.shards = 2;
+    g.shardNodes = new Set(["primer", "marginalia", "readingLamp", "pagePress"]);
     g.achievements = new Set([
       "length-5",
       "first-word",
@@ -54,6 +56,7 @@ describe("save round trip", () => {
 
     g.points = new Break(0);
     g.pages = new Break(0);
+    g.pagesUpgrades = {};
     g.rows = 2;
     g.cols = 2;
     g.tiles = ["Z"];
@@ -65,12 +68,14 @@ describe("save round trip", () => {
     g.layer = 0;
     g.rawUnlocked = false;
     g.shards = 0;
+    g.shardNodes = new Set();
     g.achievements = new Set();
 
     const ok = g.load();
     expect(ok).toBe(true);
     expect(g.points.eq(new Break("123.45"))).toBe(true);
     expect(g.pages.eq(new Break("7"))).toBe(true);
+    expect(g.pagesUpgrades.pageGain).toBe(1);
     expect(g.rows).toBe(3);
     expect(g.cols).toBe(4);
     expect(g.tiles).toEqual(["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]);
@@ -82,6 +87,7 @@ describe("save round trip", () => {
     expect(g.layer).toBe(1);
     expect(g.rawUnlocked).toBe(true);
     expect(g.shards).toBe(2);
+    expect(g.shardNodes).toEqual(new Set(["primer", "marginalia", "readingLamp", "pagePress"]));
     expect(g.achievements.has("first-word")).toBe(true);
     vi.restoreAllMocks();
   });
@@ -104,6 +110,22 @@ describe("old-version save fixture", () => {
     expect(g.tiles).toEqual([]);
     expect(g.idleGrids).toBe(1);
     expect(g.layer).toBe(0);
+    expect(g.shardNodes.size).toBe(0);
+  });
+
+  it("migrates v1 saves to the v2 Shard tree schema", () => {
+    globalThis.localStorage.setItem(
+      "lexinc-save",
+      JSON.stringify({ v: 1, points: "0", pages: "0", shards: 0, publishCount: 0 }),
+    );
+    const g = useGame();
+
+    expect(g.load()).toBe(true);
+    expect(g.shardNodes.size).toBe(0);
+    expect(g.l1Unlocked).toBe(false);
+
+    g.save();
+    expect(JSON.parse(localStorage.getItem("lexinc-save") ?? "{}").v).toBe(2);
   });
 });
 

@@ -111,6 +111,24 @@
       Points: {{ formatNumber(points) }} | Pages: {{ formatNumber(pages) }} | Shards:
       {{ formatNumber(shards) }}
     </p>
+    <p
+      v-if="!l1Unlocked"
+      class="text-sm text-violet-300"
+    >
+      Unlock Page Press in the Shard Tree to enter Layer 1 Publish.
+    </p>
+    <p
+      v-else
+      class="text-xs text-amber-200/80"
+    >
+      Layer 1 / next Publish at {{ formatNumber(publishThreshold) }} points / +{{ formatNumber(nextPages) }} Pages
+    </p>
+    <p
+      v-if="comboStatus.bonusPercent > 0"
+      class="text-xs font-semibold text-cyan-200"
+    >
+      Word combo +{{ comboStatus.bonusPercent }}% / {{ comboStatus.streak }}-word chain / {{ Math.ceil(comboStatus.remainingMs / 1000) }}s
+    </p>
     <p class="text-sm text-slate-500">
       Words: {{ totalWords }} | Longest: {{ longestWord }} | Codex: {{ codex.size }}
     </p>
@@ -160,6 +178,8 @@ const {
   dailyClaimed,
   canShuffle,
   layer,
+  l1Unlocked,
+  comboStatus,
 } = storeToRefs(game);
 const props = defineProps<{ cleanBoard: boolean }>();
 const emit = defineEmits<{
@@ -172,6 +192,8 @@ const cleanBoard = computed({
 });
 
 const theme = computed(() => layerThemeFor(layer.value));
+const publishThreshold = computed(() => game.publishThreshold());
+const nextPages = computed(() => game.pagesForPoints(points.value.toNumber()));
 const boardShadow = computed(() =>
   cleanBoard.value
     ? "none"

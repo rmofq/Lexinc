@@ -23,12 +23,14 @@ interface ChallengeContext {
   dailyClaimed: { value: boolean };
   dailySeedFor: (date?: Date) => number;
   regenerate: () => void;
+  resetCombo: () => void;
   save: () => void;
   checkAchievements: () => void;
 }
 
 export function createChallengeActions(ctx: ChallengeContext) {
   function startChallenge(mode?: string) {
+    ctx.resetCombo();
     ctx.challengeMode.value = mode ?? "no-e";
     ctx.challengeReward.value = 5;
     ctx.challengeCompleted.value = false;
@@ -39,6 +41,7 @@ export function createChallengeActions(ctx: ChallengeContext) {
 
   function completeChallenge() {
     if (!ctx.challengeMode.value) return;
+    ctx.resetCombo();
     ctx.shards.value += ctx.challengeReward.value;
     ctx.challengeCompleted.value = true;
     ctx.challengeMode.value = null;
@@ -47,11 +50,13 @@ export function createChallengeActions(ctx: ChallengeContext) {
   }
 
   function endChallenge() {
+    ctx.resetCombo();
     ctx.challengeMode.value = null;
     ctx.save();
   }
 
   function startDaily() {
+    ctx.resetCombo();
     ctx.dailyMode.value = true;
     ctx.challengeMode.value = null;
     ctx.dailySeed.value = ctx.dailySeedFor(new Date());

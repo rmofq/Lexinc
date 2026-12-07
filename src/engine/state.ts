@@ -28,6 +28,8 @@ import {
   type PersistenceContext,
 } from "./persistence";
 import { createIdleActions, idleIncome as calculateIdleIncome } from "./idle";
+import { createShardTree, SHARD_BRANCHES, SHARD_NODES } from "./shardTree";
+import { createComboActions } from "./combos";
 import {
   createPrestigeActions,
   canPrestige as canPrestigeImpl,
@@ -41,6 +43,7 @@ export { mulberry32, dailySeedFor } from "./rng";
 export { seededRng, hashSeed } from "./rng";
 export { seededRandom, createRng, randomSeeded, getDailySeed } from "./rng";
 export const MAX_IDLE_GRIDS = BALANCE.caps.idleGrids;
+export { SHARD_BRANCHES, SHARD_NODES };
 
 let autosaveEnabled = true;
 export function setAutosave(enabled: boolean) {
@@ -75,6 +78,7 @@ export const useGame = defineStore("game", () => {
   const codex = ref<Set<string>>(new Set());
 
   const shards = ref(0);
+  const shardNodes = ref<Set<string>>(new Set());
   const challengeMode = ref<string | null>(null);
   const dailySeed = ref(dailySeedFor());
   const achievements = ref<Set<string>>(new Set());
@@ -86,6 +90,20 @@ export const useGame = defineStore("game", () => {
 
   const shuffleReadyAt = ref(0);
   const nowMs = ref(performance.now());
+  const comboStreak = ref(0);
+  const comboLastWord = ref("");
+  const comboLastLength = ref(0);
+  const comboLastSubmittedAt = ref<number | null>(null);
+  const comboMultiplier = ref(1);
+  const comboActions = createComboActions({
+    nowMs,
+    streak: comboStreak,
+    lastWord: comboLastWord,
+    lastLength: comboLastLength,
+    lastSubmittedAt: comboLastSubmittedAt,
+    multiplier: comboMultiplier,
+  });
+  const comboStatus = computed(() => comboActions.status());
 
   const autoSolverUnlocked = computed(() => layer.value >= 5);
 
@@ -97,10 +115,13 @@ export const useGame = defineStore("game", () => {
     isPagesUpgradeUnlocked,
     syncPagesUpgrades,
     pagesMultiplier,
+    pagesPerPublishBonus,
     buyPagesUpgrade,
     pagesAliasKeys,
     isPagesUpgrade,
   } = createPagesUpgrades({ pages, pagesUpgrades, rawUnlocked, maxLevel, checkAchievements, save });
+  const shardTree = createShardTree({ shards, unlockedNodes: shardNodes, pages, publishCount, layer, save, playSound });
+  const l1Unlocked = computed(() => shardTree.isL1Unlocked());
   async function init() {
     const loaded = load();
     if (!loaded || !tiles.value.length) regenerate();
@@ -136,7 +157,10 @@ export const useGame = defineStore("game", () => {
   function cost(id: string): number {
     if (isPagesUpgrade(id)) return pagesCost(id);
     const c = (BALANCE.costs as Record<string, { base: number; growth: number }>)[id];
-    return costCurve(c?.base ?? 10, c?.growth ?? 2, level(id));
+    return Math.max(
+      1,
+      Math.floor(costCurve(c?.base ?? 10, c?.growth ?? 2, level(id)) * shardTree.pointCostMultiplier()),
+    );
   }
   const idleRatePerSec = computed(() => idleIncome(1));
   const boardHasWord = computed(() => hasAnyWord(tiles.value));
@@ -163,6 +187,9 @@ export const useGame = defineStore("game", () => {
     canShuffle,
     level,
     pagesMultiplier,
+    shardWordMultiplier: shardTree.wordMultiplier,
+    recordCombo: comboActions.record,
+    resetCombo: comboActions.reset,
     save,
     checkAchievements,
     playSound,
@@ -176,6 +203,7 @@ export const useGame = defineStore("game", () => {
     level,
     cost,
     maxLevel,
+    pointCostMultiplier: shardTree.pointCostMultiplier,
     isPagesUpgrade,
     buyPagesUpgrade,
     growGrid,
@@ -193,6 +221,7 @@ export const useGame = defineStore("game", () => {
     regenerate,
     save,
     checkAchievements,
+    resetCombo: comboActions.reset,
   });
 
   function checkChallengeRestriction(...args: unknown[]): boolean {
@@ -254,22 +283,26 @@ export const useGame = defineStore("game", () => {
       pagesLevel("idleAutomation"),
       pagesMultiplier(),
       BALANCE.idle.ratePerGrid,
+      shardTree.idleMultiplier(),
     );
   }
   const { idleTick, tick, loop } = createIdleActions({ points, lastTick, nowMs, idleIncome });
 
   function canPrestige(): boolean {
-    return canPrestigeImpl(points.value, publishThreshold());
+    return l1Unlocked.value && canPrestigeImpl(points.value, publishThreshold());
   }
   function publishThreshold(): number {
     return publishThresholdImpl(BALANCE.publish.base, BALANCE.publish.growth, publishCount.value);
   }
   function pagesForPoints(p: number): number {
-    return pagesForPointsImpl(p, BALANCE.pagesDivisor);
+    const basePages = pagesForPointsImpl(p, BALANCE.pagesDivisor);
+    const boostedPages = Math.max(1, Math.floor(basePages * shardTree.pageYieldMultiplier()));
+    return boostedPages + pagesPerPublishBonus();
   }
   const { prestige } = createPrestigeActions({
     points,
     pages,
+    shards,
     publishCount,
     rows,
     cols,
@@ -280,6 +313,7 @@ export const useGame = defineStore("game", () => {
     layer,
     canPrestige,
     pagesForPoints,
+    resetCombo: comboActions.reset,
     regenerate,
     checkAchievements,
     save,
@@ -308,6 +342,7 @@ export const useGame = defineStore("game", () => {
       codex,
       layer,
       shards,
+      shardNodes,
       challengeMode,
       dailySeed,
       dailySeedFor,
@@ -439,6 +474,9 @@ export const useGame = defineStore("game", () => {
     codex,
     layer,
     shards,
+    shardNodes,
+    l1Unlocked,
+    comboStatus,
     challengeMode,
     dailySeed,
     achievements,
@@ -473,7 +511,13 @@ export const useGame = defineStore("game", () => {
     importSave,
     regenerate,
     canPrestige,
+    isShardNodeOwned: shardTree.isNodeOwned,
+    canPurchaseShardNode: shardTree.canPurchaseNode,
+    buyShardNode: shardTree.purchaseNode,
+    shardWordMultiplier: shardTree.wordMultiplier,
+    shardIdleMultiplier: shardTree.idleMultiplier,
     publishThreshold,
+    pagesForPoints,
     publishCount,
     idleRatePerSec,
     maxLevel,

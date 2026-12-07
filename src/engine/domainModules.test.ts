@@ -24,6 +24,7 @@ describe("idle income calculation", () => {
   it("combines grid levels, speed, automation, and page multiplier", () => {
     const income = idleIncome(2, 2, [0, 1], 2, 1, 1.5, 0.5);
     expect(income).toBeCloseTo(7.425);
+    expect(idleIncome(2, 2, [0, 1], 2, 1, 1.5, 0.5, 1.25)).toBeCloseTo(9.28125);
   });
 });
 

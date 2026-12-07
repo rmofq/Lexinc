@@ -95,13 +95,19 @@
     </div>
     <div class="flex gap-2 flex-wrap mt-2">
       <button
-        v-for="tab in ['upgrades', 'pages', 'idle', 'achievements']"
+        v-for="tab in tabs"
         :key="tab"
         class="px-3 py-1 rounded text-sm"
-        :class="activeTab === tab ? 'bg-indigo-600' : 'bg-slate-700'"
+        :class="
+          activeTab === tab
+            ? tab === 'pages'
+              ? 'l1-tab-active'
+              : 'bg-indigo-600'
+            : 'bg-slate-700'
+        "
         @click="activeTab = tab"
       >
-        {{ tab }}
+        {{ tabLabel(tab) }}
       </button>
     </div>
     <div
@@ -178,20 +184,45 @@
     </button>
     <div
       v-if="activeTab === 'pages'"
-      class="mt-2"
+      class="l1-page-surface mt-2 rounded-xl border p-3"
     >
-      <h3 class="text-base font-bold mb-1 font-['Georgia',serif]">
-        Pages Upgrades
-      </h3>
+      <div class="l1-page-header mb-3 flex items-center gap-3 rounded-lg p-2">
+        <svg
+          class="l1-page-icon h-10 w-10 shrink-0"
+          viewBox="0 0 48 48"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M7 9.5c6-2 11-1 17 2v28c-6-3-11-4-17-2v-28Z" />
+          <path d="M41 9.5c-6-2-11-1-17 2v28c6-3 11-4 17-2v-28Z" />
+          <path d="M12 16c3-.5 6 0 9 1.3M12 21c3-.5 6 0 9 1.3M36 16c-3-.5-6 0-9 1.3M36 21c-3-.5-6 0-9 1.3" />
+        </svg>
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200/70">
+            Layer 1 / Publish
+          </p>
+          <h3 class="text-lg font-bold font-['Georgia',serif] text-amber-100">
+            The Archive
+          </h3>
+        </div>
+      </div>
+      <p class="mb-2 text-xs text-slate-500">
+        Publish resets L0 progress for Pages. These permanent upgrades improve future L0 runs and Pages earnings.
+      </p>
       <div class="flex flex-col gap-1">
         <button
           v-for="u in visiblePagesUpgradeList"
           :key="u.id"
-          class="text-left px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
+          class="l1-upgrade-button text-left px-2 py-1 rounded disabled:opacity-40 text-sm"
           :disabled="!canBuyPages(u.id)"
           @click="buyPages(u.id)"
         >
-          {{ u.name }} (Lv {{ pageLevel(u.id) }}) - cost {{ formatNumber(pageCost(u.id)) }} pages
+          <span class="block">
+            {{ u.name }} (Lv {{ pageLevel(u.id) }}) - cost {{ formatNumber(pageCost(u.id)) }} Pages
+          </span>
+          <span class="block text-xs text-slate-400">
+            {{ u.description }}
+          </span>
         </button>
       </div>
       <p
@@ -201,6 +232,7 @@
         Next: {{ nextPagesUpgrade.name }} at {{ formatNumber(unlockPages(nextPagesUpgrade.id)) }} Pages.
       </p>
     </div>
+    <ShardTree v-if="activeTab === 'shards'" />
     <div
       v-if="activeTab === 'achievements'"
       class="mt-3"
@@ -246,12 +278,14 @@ import { BALANCE } from "../engine/balance";
 import * as dict from "../engine/dictionary";
 import type { AchievementDefinition } from "../engine/achievements";
 import { formatNumber } from "../formatNumber";
+import ShardTree from "./ShardTree.vue";
 
 const game = useGame();
-const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode } =
+const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, l1Unlocked } =
   storeToRefs(game);
 
 const activeTab = ref("upgrades");
+const tabs = computed(() => ["upgrades", "idle", "achievements", "shards", ...(l1Unlocked.value ? ["pages"] : [])]);
 
 const upgradeList = [
   { id: "grid", name: "Grid Growth" },
@@ -263,9 +297,10 @@ const upgradeList = [
   { id: "wildcard", name: "Wildcard Chance" },
 ];
 const pagesUpgradeList = [
-  { id: "multiplier", name: "Page Multiplier" },
-  { id: "idleAutomation", name: "Idle Automation" },
-  { id: "unabridged", name: "Unabridged Dictionary" },
+  { id: "pageGain", name: "Printing Press", description: "+1 Page on each Publish per level." },
+  { id: "multiplier", name: "Page Multiplier", description: "+50% word and idle points per level." },
+  { id: "idleAutomation", name: "Idle Automation", description: "+50% idle income per level." },
+  { id: "unabridged", name: "Unabridged Dictionary", description: "Add rare raw-only words to the dictionary." },
 ];
 const visibleUpgradeList = computed(() => upgradeList.filter((u) => game.isUpgradeUnlocked(u.id)));
 const nextUpgrade = computed(() => upgradeList.find((u) => !game.isUpgradeUnlocked(u.id)) ?? null);
@@ -343,6 +378,11 @@ function unlockPages(id: string) {
 function rewardLabel(resource: string) {
   return resource === "points" ? "points" : resource;
 }
+function tabLabel(tab: string) {
+  if (tab === "shards") return "Shard Tree";
+  if (tab === "pages") return "L1 Pages";
+  return tab;
+}
 function costGridIntelligence(i: number) {
   return game.costGridIntelligence(i);
 }
@@ -396,3 +436,124 @@ function autoSubmit() {
   game.autoSubmit();
 }
 </script>
+
+<style scoped>
+.idle-grid-card {
+  width: 148px;
+}
+
+.idle-grid-scene {
+  position: relative;
+  height: 92px;
+  overflow: hidden;
+}
+
+.idle-mini-board {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  display: grid;
+  width: 68px;
+  height: 68px;
+  transform: translateX(-50%);
+  border: 1px solid rgb(148 163 184 / 60%);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 35%);
+}
+
+.idle-mini-tile {
+  border: 1px solid rgb(15 23 42 / 65%);
+}
+
+.idle-mini-tile-light {
+  background: #cbd5e1;
+}
+
+.idle-mini-tile-dark {
+  background: #64748b;
+}
+
+.idle-word-bubble {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 1;
+  padding: 2px 6px;
+  border: 1px solid rgb(103 232 249 / 65%);
+  border-radius: 999px;
+  background: rgb(8 47 73 / 95%);
+  color: #cffafe;
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0;
+  animation: idle-word-drop 2.6s ease-in infinite;
+  white-space: nowrap;
+}
+
+.idle-drop-target {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  left: 6px;
+  border-bottom: 1px dashed rgb(103 232 249 / 40%);
+}
+
+@keyframes idle-word-drop {
+  0% {
+    transform: translate(-50%, -8px) scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  78% {
+    transform: translate(-50%, 68px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 78px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.l1-tab-active {
+  border: 1px solid rgb(245 158 11 / 60%);
+  background: linear-gradient(135deg, #92400e, #78350f);
+  color: #fef3c7;
+  box-shadow: inset 0 0 12px rgb(251 191 36 / 12%);
+}
+
+.l1-page-surface {
+  border-color: rgb(180 83 9 / 55%);
+  background:
+    radial-gradient(ellipse at 15% 0%, rgb(245 158 11 / 10%), transparent 50%),
+    linear-gradient(155deg, rgb(41 30 21 / 96%), rgb(15 23 42 / 96%) 72%);
+  box-shadow: inset 0 1px rgb(253 230 138 / 8%), 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+.l1-page-header {
+  border: 1px solid rgb(217 119 6 / 35%);
+  background: linear-gradient(110deg, rgb(120 53 15 / 35%), rgb(41 30 21 / 5%));
+}
+
+.l1-page-icon {
+  stroke: #fbbf24;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.l1-upgrade-button {
+  border: 1px solid rgb(180 83 9 / 30%);
+  background: rgb(68 45 27 / 70%);
+}
+
+.l1-upgrade-button:hover {
+  background: rgb(92 55 25 / 85%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idle-word-bubble {
+    animation-duration: 7s;
+  }
+}
+</style>
