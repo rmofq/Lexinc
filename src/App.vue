@@ -1,5 +1,5 @@
 <template>
-  <div class="relative min-h-screen w-full">
+  <div class="relative min-h-screen w-full overflow-hidden">
     <div
       v-if="toast"
       class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-red-600 text-white"

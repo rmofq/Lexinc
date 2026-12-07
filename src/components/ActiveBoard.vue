@@ -11,8 +11,8 @@
 
     <div class="flex flex-col md:flex-row gap-4">
       <div class="flex flex-col items-center gap-3 flex-1 min-w-0">
-        <div class="relative board-frame aspect-square w-full max-w-[360px] shrink-0" :style="{ boxShadow: boardShadow }">
-          <div class="grid w-full h-full p-2" :style="{
+        <div class="relative board-frame aspect-square w-full max-w-[360px] shrink-0 p-2" :style="{ boxShadow: boardShadow, '--sb-track': theme.tint, '--sb-thumb': theme.accent }">
+          <div class="grid w-full h-full" :style="{
             gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
             gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
           }">
@@ -34,7 +34,7 @@
             </button>
           </div>
           <div v-if="!cleanBoard" class="absolute inset-0 pointer-events-none" :style="{ background: theme.tint, mixBlendMode: 'overlay' }" />
-          <img v-if="!cleanBoard" src="/art/frames/frame_board.svg" class="absolute -inset-10 w-[calc(100%+80px)] h-[calc(100%+80px)] pointer-events-none" alt="" />
+          <img v-if="!cleanBoard" src="/art/frames/frame_board.svg" class="absolute inset-0 w-full h-full pointer-events-none" alt="" />
         </div>
 
         <div class="w-full max-w-[360px] flex flex-wrap justify-center gap-1.5 min-h-[48px]" aria-label="Selected tiles" aria-live="polite">
@@ -98,6 +98,20 @@
 }
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+.board-frame::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.board-frame::-webkit-scrollbar-track {
+  background: var(--sb-track, rgba(15, 23, 42, 0.6));
+}
+.board-frame::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb, #6366f1);
+  border-radius: 4px;
+}
+.board-frame::-webkit-scrollbar-thumb:hover {
+  opacity: 0.8;
 }
 </style>
 
