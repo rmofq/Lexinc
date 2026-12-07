@@ -39,7 +39,7 @@ describe("save round trip", () => {
     g.layer = 1;
     g.rawUnlocked = true;
     g.shards = 2;
-    g.shardNodes = new Set(["primer", "marginalia", "readingLamp", "pagePress"]);
+    g.shardNodes = new Set(["primer", "pagePress", "word0", "idle0"]);
     g.achievements = new Set([
       "length-5",
       "first-word",
@@ -51,7 +51,19 @@ describe("save round trip", () => {
       "achievement-reward:first-prestige",
       "achievement-reward:raw-unlocked",
       "achievement-reward:first-shard",
+      "achievement-reward:points-1k",
+      "achievement-reward:points-10k",
+      "achievement-reward:prestige-5",
+      "achievement-reward:prestige-10",
+      "achievement-reward:shards-1",
+      "achievement-reward:shards-5",
+      "achievement-reward:shards-10",
+      "achievement-reward:idle-grids-2",
     ]);
+    g.activeTime = 1000;
+    g.idleTime = 500;
+    g.maxPoints = new Break("10000");
+    g.maxShards = 10;
     g.save();
 
     g.points = new Break(0);
@@ -70,6 +82,10 @@ describe("save round trip", () => {
     g.shards = 0;
     g.shardNodes = new Set();
     g.achievements = new Set();
+    g.activeTime = 0;
+    g.idleTime = 0;
+    g.maxPoints = new Break(0);
+    g.maxShards = 0;
 
     const ok = g.load();
     expect(ok).toBe(true);
@@ -87,8 +103,12 @@ describe("save round trip", () => {
     expect(g.layer).toBe(1);
     expect(g.rawUnlocked).toBe(true);
     expect(g.shards).toBe(2);
-    expect(g.shardNodes).toEqual(new Set(["primer", "marginalia", "readingLamp", "pagePress"]));
+    expect(g.shardNodes).toEqual(new Set(["primer", "pagePress", "word0", "idle0"]));
     expect(g.achievements.has("first-word")).toBe(true);
+    expect(g.activeTime).toBe(1000);
+    expect(g.idleTime).toBe(500);
+    expect(g.maxPoints.eq(new Break("10000"))).toBe(true);
+    expect(g.maxShards).toBe(10);
     vi.restoreAllMocks();
   });
 });
@@ -113,7 +133,7 @@ describe("old-version save fixture", () => {
     expect(g.shardNodes.size).toBe(0);
   });
 
-  it("migrates v1 saves to the v2 Shard tree schema", () => {
+  it("migrates v1 saves to the v3 Shard tree schema", () => {
     globalThis.localStorage.setItem(
       "lexinc-save",
       JSON.stringify({ v: 1, points: "0", pages: "0", shards: 0, publishCount: 0 }),
@@ -125,7 +145,7 @@ describe("old-version save fixture", () => {
     expect(g.l1Unlocked).toBe(false);
 
     g.save();
-    expect(JSON.parse(localStorage.getItem("lexinc-save") ?? "{}").v).toBe(2);
+    expect(JSON.parse(localStorage.getItem("lexinc-save") ?? "{}").v).toBe(3);
   });
 });
 

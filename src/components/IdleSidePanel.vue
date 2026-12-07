@@ -82,7 +82,7 @@
             v-for="bubble in bubbleCount(lvl)"
             :key="bubble"
             class="idle-word-bubble"
-            :style="{ animationDelay: `${(i * 0.37 + bubble * 0.68) % 2.5}s` }"
+            :style="{ animationDelay: `${(i * 0.37 + bubble * 0.68) % 2.6}s` }"
           >
             {{ idleWords[i] ?? "AN" }}
           </span>
@@ -250,7 +250,7 @@
         </h4>
         <ol class="flex flex-col gap-2">
           <li
-            v-for="a in group.achievements"
+            v-for="a in group.highestTier"
             :key="a.id"
             class="rounded bg-slate-900/70 px-2 py-1"
           >
@@ -310,6 +310,7 @@ const visiblePagesUpgradeList = computed(() =>
 const nextPagesUpgrade = computed(
   () => pagesUpgradeList.find((u) => !game.isPagesUpgradeUnlocked(u.id)) ?? null,
 );
+
 const achievementGroups = computed(() => {
   const groups = new Map<string, AchievementDefinition[]>();
   for (const achievement of ACHIEVEMENTS) {
@@ -317,13 +318,20 @@ const achievementGroups = computed(() => {
     group.push(achievement);
     groups.set(achievement.group, group);
   }
-  return [...groups].map(([name, achievements]) => ({ name, achievements }));
+  return [...groups].map(([name, groupAchievements]) => {
+    const sorted = [...groupAchievements].sort((a, b) => a.tier - b.tier);
+    const unlocked = sorted.filter((a) => game.achievements.has(a.id));
+    const highestUnlocked = unlocked.length > 0 ? unlocked[unlocked.length - 1] : sorted[0];
+    return { name, achievements: sorted, highestTier: [highestUnlocked] };
+  });
 });
 
 const idleSpeed = computed(() => 1 + game.level("idleSpeed") * 0.25);
 const idleWords = ref<string[]>([]);
 const fallbackWords = ["AN", "CAT", "WORD", "GRID", "WORDS", "LEXICON", "THOUGHT", "PUZZLES"];
 let idleWordTimer: number | undefined;
+
+const ANIMATION_DURATION = 2600;
 
 function sampleIdleWord(level: number) {
   const minLength = Math.min(2 + level, 9);
@@ -353,7 +361,7 @@ function refreshIdleWords() {
 
 onMounted(() => {
   refreshIdleWords();
-  idleWordTimer = window.setInterval(refreshIdleWords, 3000);
+  idleWordTimer = window.setInterval(refreshIdleWords, ANIMATION_DURATION);
 });
 
 onUnmounted(() => {
@@ -381,7 +389,7 @@ function rewardLabel(resource: string) {
 function tabLabel(tab: string) {
   if (tab === "shards") return "Shard Tree";
   if (tab === "pages") return "L1 Pages";
-  return tab;
+  return tab.charAt(0).toUpperCase() + tab.slice(1);
 }
 function costGridIntelligence(i: number) {
   return game.costGridIntelligence(i);

@@ -33,6 +33,10 @@ export interface PersistenceContext {
   idleIncome: (dt: number) => number;
   offlineCapSeconds: number;
   offlineRate: number;
+  activeTime: { value: number };
+  idleTime: { value: number };
+  maxPoints: { value: Break };
+  maxShards: { value: number };
 }
 
 export function migrateSave(d: Record<string, unknown>): Record<string, unknown> {
@@ -44,6 +48,13 @@ export function migrateSave(d: Record<string, unknown>): Record<string, unknown>
   if (version < 2) {
     d.shardNodes = (d.shardNodes as string[] | undefined) ?? [];
     d.v = 2;
+  }
+  if (version < 3) {
+    d.activeTime = (d.activeTime as number) ?? 0;
+    d.idleTime = (d.idleTime as number) ?? 0;
+    d.maxPoints = (d.maxPoints as string) ?? "0";
+    d.maxShards = (d.maxShards as number) ?? 0;
+    d.v = 3;
   }
   return d;
 }
@@ -74,8 +85,12 @@ function snapshot(ctx: PersistenceContext) {
     challengeReward: ctx.challengeReward.value,
     challengeCompleted: ctx.challengeCompleted.value,
     publishCount: ctx.publishCount.value,
+    activeTime: ctx.activeTime.value,
+    idleTime: ctx.idleTime.value,
+    maxPoints: ctx.maxPoints.value.toString(),
+    maxShards: ctx.maxShards.value,
     lastSave: Date.now(),
-    v: 2,
+    v: 3,
   };
 }
 
@@ -120,6 +135,10 @@ function hydrate(ctx: PersistenceContext, d: Record<string, unknown>) {
   ctx.challengeReward.value = (d.challengeReward as number) ?? 5;
   ctx.publishCount.value = (d.publishCount as number) ?? 0;
   ctx.challengeCompleted.value = (d.challengeCompleted as boolean) ?? false;
+  ctx.activeTime.value = (d.activeTime as number) ?? 0;
+  ctx.idleTime.value = (d.idleTime as number) ?? 0;
+  ctx.maxPoints.value = new Break((d.maxPoints as string) ?? "0");
+  ctx.maxShards.value = (d.maxShards as number) ?? 0;
   ctx.syncPagesUpgrades();
 }
 
@@ -167,7 +186,11 @@ export function exportSave(ctx: PersistenceContext): string {
       challengeReward: ctx.challengeReward.value,
       challengeCompleted: ctx.challengeCompleted.value,
       publishCount: ctx.publishCount.value,
-      v: 2,
+      activeTime: ctx.activeTime.value,
+      idleTime: ctx.idleTime.value,
+      maxPoints: ctx.maxPoints.value.toString(),
+      maxShards: ctx.maxShards.value,
+      v: 3,
     }),
   );
 }
