@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif] hide-scrollbar">
+  <section class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif] hide-scrollbar" style="scrollbar-width: none">
     <header class="flex items-center justify-between mb-3">
       <h2 class="text-lg font-bold">
         <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{ cols }})
@@ -11,8 +11,8 @@
 
     <div class="flex flex-col md:flex-row gap-4">
       <div class="flex flex-col items-center gap-3 flex-1 min-w-0">
-        <div class="relative board-frame aspect-square w-full max-w-[360px] shrink-0" :style="{ boxShadow: boardShadow }">
-          <div class="grid w-full h-full rounded-lg p-2" :style="{
+        <div class="relative board-frame aspect-square w-full max-w-[360px] shrink-0 p-6 overflow-hidden" :style="{ boxShadow: boardShadow }">
+          <div class="grid w-full h-full rounded-xl p-2" :style="{
             gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
             gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
           }">
