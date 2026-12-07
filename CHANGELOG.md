@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.1.1 - 2026-12-07
+
 ### Fixed
 - Board no longer starts empty (regenerates when no tiles present)
 - Words not accepted on Pages (dictionary worker URL resolution fixed)
@@ -19,7 +21,7 @@
 - Document immediate squash-merge fallback for clean pull requests with no required checks
 - Link contributor merge policy to the workspace template and generated sync block
 
-## v0.1.0 (unreleased)
+## v0.1.0 - 2026-12-01
 
 ### Added
 - Tauri desktop packaging scaffold (src-tauri/, Cargo.toml, tauri.conf.json)

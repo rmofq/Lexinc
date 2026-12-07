@@ -1,6 +1,6 @@
 [package]
 name = "lexinc"
-version = "0.1.0"
+version = "0.1.1"
 description = "Lexinc"
 authors = ["Lexinc"]
 edition = "2021"
