@@ -31,7 +31,9 @@ jobs:
       - name: Build
         env:
           VITE_BASE: /Lexinc/
-        run: npm run build:pages
+        run: |
+          npm run build:pages
+          ls -la dist
       - name: Configure Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact
