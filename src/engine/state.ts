@@ -7,7 +7,7 @@ import { dailySeedFor } from "./rng";
 import { BALANCE } from "./balance";
 import { playSound } from "./sound";
 import { hasAnyWord } from "./boardGeneration";
-import { copyLetters as copyLettersImpl, scoreWordBreakdown, type WordScoreBreakdown } from "./scoring";
+import { copyLetters as copyLettersImpl, type WordScoreBreakdown } from "./scoring";
 import { createBoardActions, GRID_STEPS } from "./boardActions";
 import { createUpgradeActions } from "./upgradeActions";
 import { createPagesUpgrades, pagesCanonical } from "./pagesUpgrades";
