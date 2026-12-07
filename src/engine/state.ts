@@ -7,7 +7,7 @@ import { dailySeedFor } from "./rng";
 import { BALANCE } from "./balance";
 import { playSound } from "./sound";
 import { hasAnyWord } from "./boardGeneration";
-import { copyLetters as copyLettersImpl } from "./scoring";
+import { copyLetters as copyLettersImpl, scoreWordBreakdown, type WordScoreBreakdown } from "./scoring";
 import { createBoardActions, GRID_STEPS } from "./boardActions";
 import { createUpgradeActions } from "./upgradeActions";
 import { createPagesUpgrades, pagesCanonical } from "./pagesUpgrades";
@@ -44,6 +44,14 @@ export { seededRng, hashSeed } from "./rng";
 export { seededRandom, createRng, randomSeeded, getDailySeed } from "./rng";
 export const MAX_IDLE_GRIDS = BALANCE.caps.idleGrids;
 export { SHARD_BRANCHES, SHARD_NODES };
+
+export interface WordHistoryEntry {
+  word: string;
+  points: number;
+  breakdown: WordScoreBreakdown;
+}
+
+export const wordHistory = ref<WordHistoryEntry[]>([]);
 
 let autosaveEnabled = true;
 export function setAutosave(enabled: boolean) {
@@ -196,6 +204,7 @@ export const useGame = defineStore("game", () => {
     pagesMultiplier,
     shardWordMultiplier: shardTree.wordMultiplier,
     recordCombo: comboActions.record,
+    recordWord,
     resetCombo: comboActions.reset,
     save,
     checkAchievements,
@@ -268,10 +277,10 @@ export const useGame = defineStore("game", () => {
       activeTime,
       idleTime,
       maxPoints,
-      maxShards,
-      gridSize: computed(() => rows.value * cols.value),
-      idleGrids,
-    });
+    maxShards,
+    gridSize: computed(() => rows.value * cols.value),
+    idleGrids,
+  });
   }
 
   async function unlockRaw() {
@@ -298,6 +307,10 @@ export const useGame = defineStore("game", () => {
       BALANCE.idle.ratePerGrid,
       shardTree.idleMultiplier(),
     );
+  }
+  function recordWord(word: string, pointsGained: number, breakdown: WordScoreBreakdown): void {
+    wordHistory.value.unshift({ word, points: pointsGained, breakdown });
+    if (wordHistory.value.length > 50) wordHistory.value.pop();
   }
   const { idleTick, tick, loop } = createIdleActions({
     points,

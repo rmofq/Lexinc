@@ -1,7 +1,7 @@
 import Break from "break_infinity.js";
 import * as dict from "./dictionary";
 import { generateBoard, hasAnyWord, randomLetterImport, wildcardRoll } from "./boardGeneration";
-import { scoreWord } from "./scoring";
+import * as scoring from "./scoring";
 import { BALANCE } from "./balance";
 import type { SoundType } from "./sound";
 import { checkChallengeRestriction } from "./challenges";
@@ -51,6 +51,7 @@ interface BoardActionsContext {
   pagesMultiplier: () => number;
   shardWordMultiplier: () => number;
   recordCombo: (word: string, isUnique: boolean) => number;
+  recordWord: (word: string, pointsGained: number, breakdown: scoring.WordScoreBreakdown) => void;
   resetCombo: () => void;
   save: () => void;
   checkAchievements: () => void;
@@ -144,15 +145,18 @@ export function createBoardActions(ctx: BoardActionsContext) {
     }
     const normalizedWord = word.toLowerCase();
     const comboMultiplier = ctx.recordCombo(word, !ctx.codex.value.has(normalizedWord));
-    const gained = scoreWord(
+    const breakdown = scoring.scoreWordBreakdown(
       word,
       ctx.rawUnlocked.value,
       ctx.level("tileValue"),
       ctx.level("lengthMult"),
+      ctx.pagesMultiplier(),
+      ctx.shardWordMultiplier(),
+      comboMultiplier,
     );
-    ctx.points.value = ctx.points.value.add(
-      gained * ctx.pagesMultiplier() * ctx.shardWordMultiplier() * comboMultiplier,
-    );
+    const gained = breakdown.total;
+    ctx.points.value = ctx.points.value.add(gained);
+    ctx.recordWord(word, gained, breakdown);
     for (const index of ctx.selected.value) {
       ctx.tiles.value[index] = wildcardRoll(randomLetterImport(), wildcardLevelNow());
     }

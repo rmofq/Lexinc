@@ -35,12 +35,53 @@ export function scoreWord(
   tileValueLevel: number,
   lengthLevel: number,
 ): number {
+  return scoreWordBreakdown(word, rawUnlocked, tileValueLevel, lengthLevel).total;
+}
+
+export interface WordScoreBreakdown {
+  word: string;
+  letterSum: number;
+  tileValueBonus: number;
+  baseSum: number;
+  lengthMult: number;
+  categoryMult: number;
+  baseScore: number;
+  pagesMult: number;
+  shardWordMult: number;
+  comboMult: number;
+  total: number;
+}
+
+export function scoreWordBreakdown(
+  word: string,
+  rawUnlocked: boolean,
+  tileValueLevel: number,
+  lengthLevel: number,
+  pagesMult = 1,
+  shardWordMult = 1,
+  comboMult = 1,
+): WordScoreBreakdown {
   const letters = word.toUpperCase().split("");
-  const sum =
-    letters.reduce((a, l) => a + (TILE_VALUE[l] ?? 1), 0) + tileValueLevel * letters.length;
+  const letterSum = letters.reduce((a, l) => a + (TILE_VALUE[l] ?? 1), 0);
+  const tileValueBonus = tileValueLevel * letters.length;
+  const baseSum = letterSum + tileValueBonus;
   const lengthMult = Math.pow(word.length, 1.3 + lengthLevel * 0.1);
   const categoryMult = rawUnlocked && dict.isRawOnly(word) ? 1.5 : 1;
-  return sum * lengthMult * categoryMult;
+  const baseScore = baseSum * lengthMult * categoryMult;
+  const total = baseScore * pagesMult * shardWordMult * comboMult;
+  return {
+    word,
+    letterSum,
+    tileValueBonus,
+    baseSum,
+    lengthMult,
+    categoryMult,
+    baseScore,
+    pagesMult,
+    shardWordMult,
+    comboMult,
+    total,
+  };
 }
 
 export function copyLetters(rows: number, cols: number, tiles: string[]): string {
