@@ -24,7 +24,9 @@
 - Rebalance grid growth, tile value, idle intelligence, and reroll costs
 - Board frame moved outside tile grid with rounded-3xl corners so edge letters are no longer covered
 - Dark grey theme-matched scrollbars on the active board section
-- Grid growth rebalanced to base 100, growth 100 (100x per level) so early growth stays reachable but higher grids are endgame
+- Grid growth rebalanced to base 5000, growth 2.5 so 5x5 reaches by day 3-4 at 4-6 hrs/day while higher grids remain endgame
+- Grid max capped at level 9 (5x5) until Layer 5 unlocks further grid growth
+- Idle income ratePerGrid raised 0.15 → 4.0 so idle ≈ 60-64% of points, active ≈ 36-40%
 - Balance sim now loads words up to 12 letters and scales submission length with grid level
 - Balance sim word length now capped at floor(grid tiles / 3), max 45 (dictionary max)
 

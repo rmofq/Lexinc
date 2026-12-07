@@ -162,7 +162,10 @@ export const useGame = defineStore("game", () => {
 
   function maxLevel(id: string): number {
     const canon = isPagesUpgrade(id) ? pagesCanonical(id) : id;
-    if (canon === "grid") return GRID_STEPS.length - 1;
+    if (canon === "grid") {
+      if (layer.value >= 5) return GRID_STEPS.length - 1;
+      return 9;
+    }
     return (BALANCE.caps as Record<string, number>)[canon] ?? Infinity;
   }
   function level(id: string): number {
