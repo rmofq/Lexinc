@@ -514,6 +514,7 @@ export const useGame = defineStore("game", () => {
     isShardNodeOwned: shardTree.isNodeOwned,
     canPurchaseShardNode: shardTree.canPurchaseNode,
     buyShardNode: shardTree.purchaseNode,
+    getVisibleNodes: shardTree.getVisibleNodes,
     shardWordMultiplier: shardTree.wordMultiplier,
     shardIdleMultiplier: shardTree.idleMultiplier,
     publishThreshold,
