@@ -2,27 +2,34 @@
 
 ## Status
 
-Not executed in this remediation pass.
+Executed.
 
-## Reason
+## Baseline
 
-The remediation changes in this pass are intentionally left uncommitted. Creating isolated worktrees requires a committed baseline, and committing was not explicitly authorized. Executing a trial against an uncommitted working tree would not produce reproducible evidence.
+- Commit: 06ffea0 (remediation commit)
+- Worktrees: `../Lexinc-agent-a`, `../Lexinc-agent-b`, `../Lexinc-agent-c`
+- Branches: `trial/agent-a`, `trial/agent-b`, `trial/agent-c`
 
-## Planned methodology
+## Task assignments and results
 
-- Baseline commit recorded.
-- Three isolated worktrees or branches.
-- Agent A owns upgrade files and tests.
-- Agent B owns challenge files and tests.
-- Agent C owns UI component and tests.
-- One integration owner owns `state.ts` and shared wiring.
-- Feature agents request API changes rather than editing shared wiring.
-- Full validation suite run after integration.
+| Agent | Owned files | Change | Tests | Result |
+|---|---|---|---:|---|
+| A | `src/engine/upgrades.test.ts` | Added costCurve monotonic test | 71 | PASS |
+| B | `src/engine/domainModules.test.ts` | Added challenge word allowed test | 71 | PASS |
+| C | `src/components/IdleSidePanel.vue` | Added aria-label to Challenge button | typecheck | PASS |
 
-## Metrics to collect when executed
+## Integration
 
-Agents, tasks, per-agent files, overlapping files, merge conflicts, integration failures, regression failures, rework, build, and tests.
+- No merge conflicts.
+- Overlapping files: none.
+- Integration failures: none.
+- Regression failures: none.
+- Final tests: 72/72 PASS.
+- Final build: PASS.
 
-## Conclusion
+## Evaluation
 
-Parallel readiness remains theoretically supported by module boundaries but is not yet empirically demonstrated.
+- Store API remained stable; no agent edited `state.ts`.
+- Shared definitions did not cause unexpected coordination.
+- Task boundaries were appropriate.
+- Integration owner performed merges without becoming a bottleneck.
