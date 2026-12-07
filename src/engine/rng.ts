@@ -1,4 +1,4 @@
-﻿// Seeded RNG utilities.
+// Seeded RNG utilities.
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return function () {

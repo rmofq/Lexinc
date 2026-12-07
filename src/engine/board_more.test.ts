@@ -1,4 +1,4 @@
-﻿import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { TILE_VALUE, scoreWord } from "./scoring";
 import { randomLetterImport, generateBoard } from "./boardGeneration";
 import * as dict from "./dictionary";

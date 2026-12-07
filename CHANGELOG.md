@@ -2,8 +2,14 @@
 
 ## Unreleased
 
+## v0.1.2 - 2026-12-07
+
 ### Added
 - Automated Windows Tauri installer and standalone executable builds for GitHub releases
+- Reproducible Git contention analysis script and corrected report
+- Board logic reconciliation and removal of legacy board module
+- Persistence hydration deduplication
+- Controlled multi-agent development trial with 3 agents
 
 ## v0.1.1 - 2026-12-07
 
@@ -66,3 +72,4 @@
 - Achievements UI lacks toasts/modals (bare list only)
 - Web Worker dictionary parsing still on main thread fallback
 - Tauri .exe build requires Rust + MSVC Build Tools (not installed on build machine)
+

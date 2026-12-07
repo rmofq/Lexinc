@@ -1,4 +1,4 @@
-﻿import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { normalizeEntry } from "./normalize";
 import { scoreWord, TILE_VALUE } from "./scoring";
 import { randomLetterImport, generateBoard } from "./boardGeneration";

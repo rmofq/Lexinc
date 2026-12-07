@@ -1,4 +1,4 @@
-﻿import Break from "break_infinity.js";
+import Break from "break_infinity.js";
 export const LENGTH10_IDS = [
   "length-10",
   "word-10",

@@ -1,6 +1,6 @@
 {
   "name": "lexinc",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -42,3 +42,4 @@
     "vue-tsc": "^2.0.0"
   }
 }
+
