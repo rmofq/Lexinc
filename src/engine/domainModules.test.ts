@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkChallengeRestriction } from "./challenges";
+import { checkChallengeRestriction, isChallengeWordAllowed } from "./challenges";
 import { idleIncome } from "./idle";
 import { canPrestige, pagesForPoints, publishThreshold } from "./prestige";
 
@@ -10,6 +10,13 @@ describe("challenge restrictions", () => {
     expect(checkChallengeRestriction("max-3", "four")).toBe(false);
     expect(checkChallengeRestriction("max-3", "cat")).toBe(true);
     expect(checkChallengeRestriction("unrestricted", "longword")).toBe(true);
+  });
+});
+
+describe("challenge word allowance", () => {
+  it("delegates to challenge restriction check", () => {
+    expect(isChallengeWordAllowed("cat", "no-e")).toBe(true);
+    expect(isChallengeWordAllowed("worde", "no-e")).toBe(false);
   });
 });
 
