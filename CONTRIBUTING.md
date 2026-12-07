@@ -11,6 +11,13 @@ The shared workflow is defined by `C:\Projects\GITHUB_FLOW_TEMPLATE.md`. Its mar
 - Assess `CHANGELOG.md` for every PR. Add meaningful entries under `## Unreleased` and its existing `Added`, `Changed`, or `Fixed` subsections. Change `package.json` version only for an approved release.
 - Use Git Credential Manager or GitHub CLI authentication. Never store or expose tokens in files, command history, or remote URLs.
 
+## Push and Release
+
+- `push` follows the normal feature-branch and pull-request workflow above. After required checks, review, and approvals, merge according to the PR merge policy. It does not build or publish Windows desktop artifacts.
+- Merging to `main` triggers the GitHub Pages deployment. This updates the online game only.
+- `release` follows the normal push, pull-request, check, and merge workflow first. After merge, publish a GitHub Release with a tag matching the approved package versions; the published-release workflow builds and attaches the Windows installers and standalone executable.
+- Manually dispatch `release-tauri.yml` only to rebuild assets for an existing GitHub Release tag.
+
 ## Pull Request Merge Policy
 
 <!-- BEGIN SHARED PR MERGE POLICY -->
@@ -39,4 +46,4 @@ npm run build
 
 `.github/workflows/deploy.yml` deploys to GitHub Pages on pushes to `main`. It runs `npm ci` and `npm run build:pages`, then publishes the `dist/` artifact. A PR merge to `main` triggers deployment; no separate local publish command is defined. Validate the build before enabling auto-merge because the deploy workflow does not run on pull requests.
 
-`.github/workflows/release-tauri.yml` builds Windows NSIS/MSI installers and an unbundled game executable for published GitHub releases. It can be manually dispatched to rebuild an existing release tag. The unbundled executable is best-effort rather than an officially supported Tauri portable mode, and may require the WebView2 Runtime.
+`.github/workflows/release-tauri.yml` builds Windows NSIS/MSI installers and an unbundled game executable for published GitHub releases; it does not run on pull requests. It can be manually dispatched to rebuild an existing release tag. The unbundled executable is best-effort rather than an officially supported Tauri portable mode, and may require the WebView2 Runtime.

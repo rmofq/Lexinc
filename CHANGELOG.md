@@ -10,6 +10,7 @@
 - Reduced board footprint, enlarged interface text, refreshed panel typography, and added tile-selection sound
 - Show selected tiles in a larger rack beside the active board instead of a separate word label
 - Round displayed costs and balances, using engineering notation from one billion
+- Run Windows installer and executable builds for published releases, not pull requests
 
 ### Fixed
 - Board no longer starts empty (dictionary worker errors now propagate, allowing fallback loading)
