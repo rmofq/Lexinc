@@ -3,6 +3,16 @@ name: Windows Desktop Release
 on:
   pull_request:
     branches: [main]
+    paths:
+      - .github/workflows/release-tauri.yml
+      - package.json
+      - package-lock.json
+      - index.html
+      - vite.config.ts
+      - tsconfig*.json
+      - public/**
+      - src/**
+      - src-tauri/**
   release:
     types: [published]
   workflow_dispatch:
@@ -75,9 +85,6 @@ jobs:
           uploadUpdaterJson: false
           args: --target x86_64-pc-windows-msvc
 
-      - name: Build standalone game executable
-        run: npx tauri build --no-bundle --target x86_64-pc-windows-msvc
-
       - name: Collect Windows release assets
         shell: pwsh
         run: |
@@ -104,6 +111,7 @@ jobs:
           name: lexinc-windows-${{ env.RELEASE_LABEL }}
           path: release-assets/*
           if-no-files-found: error
+          retention-days: 1
 
   publish-release-assets:
     name: Attach Windows assets to release
