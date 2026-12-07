@@ -77,7 +77,7 @@ function onKeydown(e: KeyboardEvent) {
     if (game.canShuffle) game.shuffle();
     return;
   }
-  if (e.key === "r" || e.key === "R") {
+  if (e.key === "/") {
     e.preventDefault();
     if (game.canShuffle) game.shuffle();
     return;
