@@ -51,5 +51,11 @@ describe("costCurve", () => {
     expect(c1).toBeGreaterThan(c0);
     expect(c2).toBeGreaterThan(c1);
   });
+  it("increasing across levels", () => {
+    const values = [0, 1, 2, 3, 4].map((l) => costCurve(10, 2.5, l));
+    for (let i = 1; i < values.length; i++) {
+      expect(values[i]).toBeGreaterThan(values[i - 1]);
+    }
+  });
 });
 
