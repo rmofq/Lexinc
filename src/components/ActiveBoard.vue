@@ -11,8 +11,8 @@
 
     <div class="flex flex-col md:flex-row gap-4">
       <div class="flex flex-col items-center gap-3 flex-1 min-w-0">
-        <div class="relative board-frame aspect-square w-full max-w-[360px] shrink-0 p-2" :style="{ boxShadow: boardShadow, '--sb-track': theme.tint, '--sb-thumb': theme.accent }">
-          <div class="grid w-full h-full" :style="{
+        <div class="relative board-frame aspect-square w-full max-w-[360px] shrink-0" :style="{ boxShadow: boardShadow }">
+          <div class="grid w-full h-full rounded-lg p-2" :style="{
             gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
             gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
           }">
@@ -104,14 +104,14 @@
   height: 8px;
 }
 .board-frame::-webkit-scrollbar-track {
-  background: var(--sb-track, rgba(15, 23, 42, 0.6));
+  background: rgba(15, 23, 42, 0.5);
 }
 .board-frame::-webkit-scrollbar-thumb {
-  background: var(--sb-thumb, #6366f1);
+  background: #475569;
   border-radius: 4px;
 }
 .board-frame::-webkit-scrollbar-thumb:hover {
-  opacity: 0.8;
+  background: #64748b;
 }
 </style>
 
