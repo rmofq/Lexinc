@@ -16,6 +16,7 @@
 
 ### Changed
 - Split game and UI responsibilities into feature-focused modules and panels to clarify parallel ownership boundaries
+- Document immediate squash-merge fallback for clean pull requests with no required checks
 
 ## v0.1.0 (unreleased)
 
