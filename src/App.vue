@@ -82,6 +82,11 @@ function onKeydown(e: KeyboardEvent) {
     if (game.canShuffle) game.shuffle();
     return;
   }
+  if (e.key === "?") {
+    e.preventDefault();
+    game.selectLetter("?");
+    return;
+  }
   if (/^[a-z]$/i.test(e.key)) {
     e.preventDefault();
     game.selectLetter(e.key);
