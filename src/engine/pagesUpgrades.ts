@@ -123,7 +123,7 @@ export function createPagesUpgrades(ctx: PagesUpgradeContext) {
   }
 
   function pagesMultiplier(): number {
-    return 1 + pagesLevel("multiplier") * 0.5;
+    return 1 + pagesLevel("multiplier") * 0.3;
   }
 
   function pagesPerPublishBonus(): number {

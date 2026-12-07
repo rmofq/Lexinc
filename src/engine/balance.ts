@@ -1,12 +1,14 @@
 // Single source of truth for L0/L1 tuning. Verified with scripts/balance-sim.ts.
 export const BALANCE = {
-  publish: { base: 2000, growth: 1.4 },
-  idle: { ratePerGrid: 0.5 },
+  publish: { base: 5500, growth: 1.4 },
+  idle: { ratePerGrid: 0.15 },
   offlineCapSeconds: 4 * 3600,
   offlineRate: 0.5,
   pagesDivisor: 800,
   shuffle: { baseCooldown: 5, perLevel: 0.5, minCooldown: 1 },
   wildcard: { perLevel: 0.02, max: 0.12 },
+  idleSpeed: { perLevel: 0.15 },
+  idleAutomation: { perLevel: 0.3 },
   unlocks: {
     points: {
       grid: 0,
@@ -26,7 +28,7 @@ export const BALANCE = {
     idleSpeed: { base: 500, growth: 2.5 },
     reroll: { base: 500, growth: 2.5 },
     wildcard: { base: 1000, growth: 4 },
-    idleGrids: { base: 50, growth: 2 },
+    idleGrids: { base: 50, growth: 3 },
     intelligence: { base: 800, growth: 2 },
     multiplier: { base: 3, growth: 1.6 },
     idleAutomation: { base: 4, growth: 1.6 },

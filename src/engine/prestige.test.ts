@@ -23,7 +23,7 @@ describe("prestige", () => {
   });
   it("Pages formula and reset", () => {
     const g = useGame();
-    g.points = new Break(5000);
+    g.points = new Break(5500);
     g.pages = new Break(2);
     g.pagesUpgrades = { pageGain: 1 };
     g.shardNodes = new Set(["primer", "marginalia", "readingLamp", "pagePress"]);
@@ -31,7 +31,7 @@ describe("prestige", () => {
     g.cols = 5;
     g.upgrades = { grid: 3, tileValue: 2, lengthMult: 1, reroll: 0, wildcard: 0, idleGrids: 3, idleSpeed: 2 };
     g.idleGrids = 3;
-    const gained = Math.max(1, Math.floor(Math.sqrt(5000 / BALANCE.pagesDivisor)));
+    const gained = Math.max(1, Math.floor(Math.sqrt(5500 / BALANCE.pagesDivisor)));
     g.prestige();
     expect(g.pages.eq(new Break(2 + gained + 1))).toBe(true);
     expect(g.points.eq(new Break(50))).toBe(true);

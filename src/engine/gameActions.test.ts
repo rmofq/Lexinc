@@ -100,7 +100,7 @@ describe("extracted game actions", () => {
   it("uses Shard nodes to open the Pages-based Layer 1 loop", () => {
     const game = useGame();
     game.shards = 20;
-    game.points = new Break(2000);
+    game.points = new Break(5500);
 
     expect(game.l1Unlocked).toBe(false);
     expect(game.canPrestige()).toBe(false);
@@ -120,18 +120,18 @@ describe("extracted game actions", () => {
     expect(game.submit()).toBe(true);
     expect(game.points.gt(0)).toBe(true);
 
-    game.points = new Break(2000);
+    game.points = new Break(5500);
     expect(game.canPrestige()).toBe(true);
 
     game.prestige();
-    expect(game.pages.eq(1)).toBe(true);
+    expect(game.pages.eq(2)).toBe(true);
     expect(game.buyPagesUpgrade("pageGain")).toBe(true);
     expect(game.pagesLevel("pageGain")).toBe(1);
 
-    game.points = new Break(2800);
+    game.points = new Break(7700);
     game.prestige();
     expect(game.publishCount).toBe(2);
-    expect(game.pages.eq(2)).toBe(true);
+    expect(game.pages.eq(5)).toBe(true);
     expect(game.shardNodes.has("pagePress")).toBe(true);
   });
 
