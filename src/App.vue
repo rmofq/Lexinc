@@ -17,7 +17,7 @@
       v-if="!cleanBoard"
       class="absolute inset-0 bg-black/50"
     />
-    <div class="relative z-10 h-full grid grid-cols-2 gap-4 p-4">
+    <div class="relative z-10 h-full grid grid-cols-2 gap-2 p-2">
       <IdleSidePanel />
       <ActiveBoard
         v-model:clean-board="cleanBoard"

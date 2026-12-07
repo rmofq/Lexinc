@@ -92,6 +92,7 @@ export function createBoardActions(ctx: BoardActionsContext) {
     const selectedIndex = ctx.selected.value.indexOf(index);
     if (selectedIndex >= 0) ctx.selected.value.splice(selectedIndex, 1);
     else ctx.selected.value.push(index);
+    ctx.playSound("ping");
   }
 
   function clear() {

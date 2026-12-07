@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-xl border border-slate-700 p-3 flex flex-col">
+  <section class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif]">
     <h2 class="text-lg font-bold mb-2">
       <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{
         cols
@@ -7,7 +7,7 @@
     </h2>
     <div
       class="relative board-frame rounded"
-      :style="{ width: '480px', height: '480px', boxShadow: boardShadow }"
+      :style="{ width: '360px', height: '360px', boxShadow: boardShadow }"
     >
       <div
         class="grid w-full h-full"
@@ -20,7 +20,7 @@
           v-for="(t, i) in tiles"
           :key="i"
           class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
-          :style="{ fontSize: Math.max(10, Math.min(480 / cols, 480 / rows) * 0.5) + 'px' }"
+          :style="{ fontSize: Math.max(12, Math.min(360 / cols, 360 / rows) * 0.55) + 'px' }"
           :class="
             selected.includes(i)
               ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]'
@@ -90,28 +90,28 @@
         Unlock Raw
       </button>
     </div>
-    <p class="mt-2 text-sm">
+    <p class="mt-2 text-base">
       Word: <span class="font-mono">{{ word }}</span>
     </p>
-    <p class="text-sm">
+    <p class="text-base">
       Points: {{ formatPoints(points) }} | Pages: {{ pages }} | Shards: {{ shards }}
     </p>
-    <p class="text-xs text-slate-500">
+    <p class="text-sm text-slate-500">
       Words: {{ totalWords }} | Longest: {{ longestWord }} | Codex: {{ codex.size }}
     </p>
     <p
       v-if="challengeMode"
-      class="text-xs text-amber-400"
+      class="text-sm text-amber-400"
     >
       Challenge: {{ challengeMode }}
     </p>
     <p
       v-if="dailyMode"
-      class="text-xs text-cyan-400"
+      class="text-sm text-cyan-400"
     >
       Daily: {{ dailySeed }} {{ dailyClaimed ? "(claimed)" : "" }}
     </p>
-    <label class="mt-2 text-xs flex items-center gap-2">
+    <label class="mt-2 text-sm flex items-center gap-2">
       <input
         v-model="cleanBoard"
         type="checkbox"

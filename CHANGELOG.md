@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+- Tabs for upgrades, Pages upgrades, idle grids, and achievements
+
+### Changed
+- Reduced board footprint, enlarged interface text, refreshed panel typography, and added tile-selection sound
+
 ### Fixed
 - Board no longer starts empty (dictionary worker errors now propagate, allowing fallback loading)
 - Words are recognized after initialization (dictionary loading URL resolution fixed)
