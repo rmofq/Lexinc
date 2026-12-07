@@ -16,6 +16,12 @@ function makeContext(): AchievementsContext {
     achievements: { value: new Set<string>() },
     syncPagesUpgrades: vi.fn(),
     save: vi.fn(),
+    activeTime: { value: 0 },
+    idleTime: { value: 0 },
+    maxPoints: { value: new Break(0) },
+    maxShards: { value: 0 },
+    gridSize: { value: 4 },
+    idleGrids: { value: 1 },
   };
 }
 
@@ -29,9 +35,21 @@ describe("tiered achievements", () => {
       "length-8",
       "length-9",
       "length-10",
+      "length-11",
       "length-12",
+      "length-13",
+      "length-14",
       "length-15",
+      "length-16",
+      "length-17",
+      "length-18",
+      "length-19",
       "length-20",
+      "length-22",
+      "length-25",
+      "length-30",
+      "length-40",
+      "length-45",
     ]);
     expect(tiers.every((achievement) => achievement.reward.amount > 0)).toBe(true);
   });
@@ -59,7 +77,7 @@ describe("tiered achievements", () => {
 
     checkAchievements(ctx);
 
-    expect(ctx.shards.value).toBe(5);
+    expect(ctx.shards.value).toBe(40);
     expect(ctx.points.value.eq(50)).toBe(true);
     expect(ctx.achievements.value.has("challenge-complete")).toBe(true);
     expect(ctx.achievements.value.has("first-shard")).toBe(true);

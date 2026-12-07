@@ -24,11 +24,24 @@ interface IdleActionsContext {
   lastTick: { value: number };
   nowMs: { value: number };
   idleIncome: (dt: number) => number;
+  activeTime: { value: number };
+  idleTime: { value: number };
+  lastActiveTick: { value: number };
+  isActive: { value: boolean };
+  maxPoints: { value: Break };
+  maxShards: { value: number };
+  shards: { value: number };
 }
 
 export function createIdleActions(ctx: IdleActionsContext) {
   function idleTick(dt: number) {
     ctx.points.value = ctx.points.value.add(ctx.idleIncome(dt));
+    if (ctx.points.value.gt(ctx.maxPoints.value)) {
+      ctx.maxPoints.value = ctx.points.value;
+    }
+    if (ctx.shards.value > ctx.maxShards.value) {
+      ctx.maxShards.value = ctx.shards.value;
+    }
   }
 
   function tick() {
@@ -36,6 +49,14 @@ export function createIdleActions(ctx: IdleActionsContext) {
     const dt = (now - ctx.lastTick.value) / 1000;
     ctx.lastTick.value = now;
     ctx.nowMs.value = now;
+
+    if (ctx.isActive.value) {
+      ctx.activeTime.value += dt;
+    } else {
+      ctx.idleTime.value += dt;
+    }
+    ctx.lastActiveTick.value = now;
+
     idleTick(dt);
   }
 

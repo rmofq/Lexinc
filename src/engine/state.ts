@@ -88,6 +88,13 @@ export const useGame = defineStore("game", () => {
   const challengeCompleted = ref(false);
   const publishCount = ref(0);
 
+  const activeTime = ref(0);
+  const idleTime = ref(0);
+  const maxPoints = ref(new Break(0));
+  const maxShards = ref(0);
+  const lastActiveTick = ref(performance.now());
+  const isActive = ref(true);
+
   const shuffleReadyAt = ref(0);
   const nowMs = ref(performance.now());
   const comboStreak = ref(0);
@@ -258,6 +265,12 @@ export const useGame = defineStore("game", () => {
       achievements,
       syncPagesUpgrades,
       save,
+      activeTime,
+      idleTime,
+      maxPoints,
+      maxShards,
+      gridSize: computed(() => rows.value * cols.value),
+      idleGrids,
     });
   }
 
@@ -286,7 +299,19 @@ export const useGame = defineStore("game", () => {
       shardTree.idleMultiplier(),
     );
   }
-  const { idleTick, tick, loop } = createIdleActions({ points, lastTick, nowMs, idleIncome });
+  const { idleTick, tick, loop } = createIdleActions({
+    points,
+    lastTick,
+    nowMs,
+    idleIncome,
+    activeTime,
+    idleTime,
+    lastActiveTick,
+    isActive,
+    maxPoints,
+    maxShards,
+    shards,
+  });
 
   function canPrestige(): boolean {
     return l1Unlocked.value && canPrestigeImpl(points.value, publishThreshold());
@@ -360,6 +385,10 @@ export const useGame = defineStore("game", () => {
       idleIncome,
       offlineCapSeconds: BALANCE.offlineCapSeconds,
       offlineRate: BALANCE.offlineRate,
+      activeTime,
+      idleTime,
+      maxPoints,
+      maxShards,
     };
   }
 
@@ -484,6 +513,10 @@ export const useGame = defineStore("game", () => {
     dailyMode,
     challengeReward,
     challengeCompleted,
+    activeTime,
+    idleTime,
+    maxPoints,
+    maxShards,
     autoSolverUnlocked,
     init,
     level,

@@ -35,7 +35,7 @@ describe("prestige", () => {
     g.prestige();
     expect(g.pages.eq(new Break(2 + gained + 1))).toBe(true);
     expect(g.points.eq(new Break(50))).toBe(true);
-    expect(g.shards).toBe(3);
+    expect(g.shards).toBe(18);
     expect(g.rows).toBe(2);
     expect(g.cols).toBe(2);
     expect(g.upgrades.grid).toBe(0);
