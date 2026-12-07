@@ -26,6 +26,7 @@
 - Dark grey theme-matched scrollbars on the active board section
 - Grid growth rebalanced to base 100, growth 100 (100x per level) so early growth stays reachable but higher grids are endgame
 - Balance sim now loads words up to 12 letters and scales submission length with grid level
+- Balance sim word length now capped at floor(grid tiles / 3), max 45 (dictionary max)
 
 ### Fixed
 - Board no longer starts empty (dictionary worker errors now propagate, allowing fallback loading)
