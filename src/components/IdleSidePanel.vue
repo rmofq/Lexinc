@@ -15,6 +15,7 @@
     <div class="mt-2 flex gap-2 flex-wrap">
       <button
         class="px-3 py-1 rounded bg-purple-600"
+        aria-label="Challenge"
         @click="startChallenge"
       >
         Challenge
