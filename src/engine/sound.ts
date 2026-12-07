@@ -1,13 +1,25 @@
 export type SoundType = "valid" | "invalid" | "shuffle" | "publish" | "purchase" | "ping";
 
 let ctx: AudioContext | null = null;
-let muted = localStorage.getItem("lexinc-muted") === "1";
+let muted: boolean | null = null;
+function readMuted(): boolean {
+  if (muted === null) {
+    try {
+      muted = typeof localStorage !== "undefined" && localStorage.getItem("lexinc-muted") === "1";
+    } catch {
+      muted = false;
+    }
+  }
+  return muted as boolean;
+}
 
 function getContext(): AudioContext | null {
-  if (muted) return null;
+  if (readMuted()) return null;
   if (ctx) return ctx;
   try {
-    const AC = window.AudioContext || (window as any).webkitAudioContext;
+    const AC =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
     return ctx;
@@ -18,19 +30,31 @@ function getContext(): AudioContext | null {
 
 export function setMuted(value: boolean) {
   muted = value;
-  localStorage.setItem("lexinc-muted", value ? "1" : "0");
+  try {
+    if (typeof localStorage !== "undefined")
+      localStorage.setItem("lexinc-muted", value ? "1" : "0");
+  } catch {
+    /* ignore */
+  }
 }
 
 export function isMuted(): boolean {
-  return muted;
+  return muted === null ? readMuted() : (muted as boolean);
 }
 
 export function toggleMute(): boolean {
-  setMuted(!muted);
-  return muted;
+  setMuted(!readMuted());
+  return isMuted();
 }
 
-function tone(ctx: AudioContext, freq: number, start: number, dur: number, vol: number, type: OscillatorType = "sine") {
+function tone(
+  ctx: AudioContext,
+  freq: number,
+  start: number,
+  dur: number,
+  vol: number,
+  type: OscillatorType = "sine",
+) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;
