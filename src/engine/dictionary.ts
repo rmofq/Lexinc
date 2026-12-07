@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-// Dictionary loading and validation.
 let cleanSet: Set<string> | null = null;
 let extraSet: Set<string> | null = null;
 let rawUnlocked = false;
@@ -29,32 +28,36 @@ export function isRawOnly(w: string): boolean {
 
 async function loadFromWorker(url: string): Promise<string[]> {
   const worker = new Worker(new URL("./dictWorker.ts", import.meta.url), { type: "module" });
+  const resolved = typeof window !== "undefined" ? new URL(url, window.location.href).href : url;
   return new Promise((resolve, reject) => {
-    worker.onmessage = (e: MessageEvent<{ words: string[] }>) => {
-      resolve(e.data.words);
+    worker.onmessage = (e: MessageEvent<{ words?: string[]; error?: string }>) => {
       worker.terminate();
+      if (e.data?.error) reject(new Error(e.data.error));
+      else resolve(e.data?.words ?? []);
     };
     worker.onerror = (err) => {
       worker.terminate();
       reject(err);
     };
-    worker.postMessage({ url });
+    worker.postMessage({ url: resolved });
   });
 }
 
 export async function loadClean(url = `${import.meta.env.BASE_URL}data/clean.txt`): Promise<void> {
+  const resolved = typeof window !== "undefined" ? new URL(url, window.location.href).href : url;
   try {
-    const words = await loadFromWorker(url);
+    const words = await loadFromWorker(resolved);
     cleanSet = new Set(words);
     return;
   } catch (e) {
     console.error("loadClean failed:", e);
-    const res = await fetch(url);
+    const res = await fetch(resolved);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
   }
 }
+
 export function loadCleanFromText(text: string): void {
   cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
 }
@@ -64,12 +67,13 @@ export function loadExtraFromText(text: string): void {
 }
 
 export async function loadExtra(url = `${import.meta.env.BASE_URL}data/extra.txt`): Promise<void> {
+  const resolved = typeof window !== "undefined" ? new URL(url, window.location.href).href : url;
   try {
-    const words = await loadFromWorker(url);
+    const words = await loadFromWorker(resolved);
     extraSet = new Set(words);
     return;
   } catch {
-    const res = await fetch(url);
+    const res = await fetch(resolved);
     const text = await res.text();
     extraSet = new Set(text.split(/\r?\n/).filter(Boolean));
   }
@@ -97,4 +101,3 @@ export function sampleWord(minLen = 2, maxLen = 3): string | null {
   if (candidates.length === 0) return "an";
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
-
