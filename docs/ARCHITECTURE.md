@@ -60,7 +60,7 @@ Lexinc/
 - `state.ts`: Pinia composition root. Owns reactive refs, computed values, initialization, domain action wiring, persistence context construction, and public store API compatibility.
 - `boardActions.ts`: board selection, regeneration, grid growth, shuffle, and submission actions.
 - `boardGeneration.ts`: `generateBoard`, `hasAnyWord`, `wildcardRoll`, `randomLetterImport`.
-- `scoring.ts`: `TILE_VALUE`, `scoreWord`, `copyLetters`.
+- `scoring.ts`: `TILE_VALUE`, `scoreWord`, `scoreWordBreakdown`, `WordScoreBreakdown`, `copyLetters`.
 - `upgradeActions.ts`: upgrade purchases, idle-grid intelligence costs and upgrades.
 - `pagesUpgrades.ts`: page-upgrade aliases, cost/level/sync/purchase behavior.
 - `persistence.ts`: save migration, serialization, import/export, offline progress.

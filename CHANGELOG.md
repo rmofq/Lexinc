@@ -6,6 +6,8 @@
 - Tabs for upgrades, Pages upgrades, idle grids, and achievements
 - Animated idle-grid previews with intelligence-scaled board and word activity
 - Keyboard letter selection and backspace deselection for the active board
+- `?` keyboard selection for wildcard tiles on the board
+- Word history sidebar with expandable scoring breakdown (letter sum, tile-value bonus, length multiplier, category multiplier, page/shard/combo multipliers)
 - Grouped, tiered achievements with one-time resource rewards
 - Persistent 30-node Shard tree with L0 bonuses and a Page Press gate to Layer 1
 - Printing Press Pages upgrade for additional Pages on each Publish
@@ -20,10 +22,14 @@
 - Run Windows installer and executable builds for published releases, not pull requests
 - Keep a starter board visible while a fresh save initializes and reveal upgrades progressively
 - Rebalance grid growth, tile value, idle intelligence, and reroll costs
+- Board frame moved outside tile grid with rounded-3xl corners so edge letters are no longer covered
+- Dark grey theme-matched scrollbars on the active board section
 
 ### Fixed
 - Board no longer starts empty (dictionary worker errors now propagate, allowing fallback loading)
 - Words are recognized after initialization (dictionary loading URL resolution fixed)
+- GitHub Pages deploy no longer missing artifact (VITE_BASE set via Linux-safe step env instead of Windows `set` syntax)
+- `isWordWithWildcards` now allows multiple `?` tiles in one submission
 
 ## v0.1.2 - 2026-12-07
 

@@ -17,7 +17,7 @@ Logical ownership boundaries. Assign owners dynamically; do not hardcode permane
 | `src/engine/state.ts` | Pinia composition root, reactive state, initialization, wiring, public API aliases | All domain modules and shared services | `App.vue`, components, tests | Integration owner only | High |
 | `src/engine/boardActions.ts` | Board selection, regeneration, grid growth, shuffle, submission | `dictionary`, `boardGeneration`, `scoring`, `balance`, `challenges`, `sound` | `state.ts` | Domain logic owner | Medium |
 | `src/engine/boardGeneration.ts` | Board generation, solvability, wildcard rolls, random letters | `dictionary`, `rng`, `balance` | `boardActions.ts`, `state.ts`, tests | Domain logic owner | Medium |
-| `src/engine/scoring.ts` | Tile values, word scoring, letter copying | `dictionary` | `boardActions.ts`, `state.ts`, tests | Domain logic owner | Medium |
+| `src/engine/scoring.ts` | Tile values, word scoring, word scoring breakdown, letter copying | `dictionary` | `boardActions.ts`, `state.ts`, tests | Domain logic owner | Medium |
 | `src/engine/upgradeActions.ts` | Upgrade purchases and idle-grid intelligence | `balance`, `sound` | `state.ts` | Domain logic owner | Medium |
 | `src/engine/pagesUpgrades.ts` | Page-upgrade aliases, costs, levels, sync, purchases | `upgrades`, `balance`, `dictionary`, `sound` | `state.ts` | Domain logic owner | Medium |
 | `src/engine/persistence.ts` | Save migration, serialization, import/export, offline progress | `break_infinity.js` | `state.ts` | Domain logic owner | High |
