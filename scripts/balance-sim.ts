@@ -34,9 +34,13 @@ let seed = 12345;
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 const pick = <T>(a: T[]): T => a[Math.floor(rnd() * a.length)];
 
+let activePoints = 0;
+let idlePoints = 0;
+
 function submitWord() {
+  const before = Number(g.points.toString());
+  const maxLen = Math.min(Math.floor((g.rows * g.cols) / 3), 45);
   const baseLen = 3 + Math.floor(rnd() * 3) + Math.floor(g.level("grid") / 2);
-  const maxLen = g.rows * g.cols;
   let len = Math.min(baseLen, maxLen);
   while (len >= 2 && (!byLen.has(len) || byLen.get(len)!.length === 0)) len--;
   const w = pick(byLen.get(len) ?? byLen.get(2) ?? []);
@@ -45,6 +49,15 @@ function submitWord() {
   idx.forEach((t, k) => { g.tiles[t] = w[k].toUpperCase(); });
   idx.forEach((t) => g.select(t));
   g.submit();
+  const after = Number(g.points.toString());
+  activePoints += after - before;
+}
+
+function idleTickWithTracking(sec: number) {
+  const before = Number(g.points.toString());
+  g.idleTick(sec);
+  const after = Number(g.points.toString());
+  idlePoints += Math.max(0, after - before);
 }
 
 function spendPoints() {
@@ -115,23 +128,23 @@ const lines: string[] = [
 ];
 for (let day = 1; day <= DAYS; day++) {
   if (day > 1) {
-    g.idleTick(BALANCE.offlineCapSeconds * BALANCE.offlineRate);
+    idleTickWithTracking(BALANCE.offlineCapSeconds * BALANCE.offlineRate);
     g.startChallenge("unrestricted");
     g.completeChallenge();
     spendShards();
   }
   g.startDaily();
-  g.idleTick(WORD_GAP_SEC);
+  idleTickWithTracking(WORD_GAP_SEC);
   submitWord();
   activeSec += WORD_GAP_SEC;
   spendShards();
   settle();
   for (let s = 0; s < ACTIVE_SEC / STEP_SEC; s++) {
     for (let k = 0; k < WORDS_PER_STEP; k++) {
-      g.idleTick(WORD_GAP_SEC);
+      idleTickWithTracking(WORD_GAP_SEC);
       submitWord();
     }
-    g.idleTick(STEP_SEC - WORDS_PER_STEP * WORD_GAP_SEC);
+    idleTickWithTracking(STEP_SEC - WORDS_PER_STEP * WORD_GAP_SEC);
     activeSec += STEP_SEC;
     settle();
     if (firstPublishMin === null && g.publishCount > 0) firstPublishMin = activeSec / 60;
@@ -162,4 +175,8 @@ lines.push(`pages: ${PAGE_UPGRADES.map((id) => `${id}=${g.pagesLevel(id)}`).join
 lines.push(`scenario: ${DAYS} days, ${ACTIVE_HOURS} active hours/day, one challenge/day, one daily word/day`);
 lines.push(`Shard nodes: ${SHARD_NODES.filter((node) => g.isShardNodeOwned(node.id)).length}/${SHARD_NODES.length}`);
 lines.push(`scenario: ${DAYS} days, ${ACTIVE_HOURS} active hours/day, one challenge/day, one daily word/day`);
+const total = activePoints + idlePoints;
+const activePct = total > 0 ? (activePoints / total * 100).toFixed(0) : "0";
+const idlePct = total > 0 ? (idlePoints / total * 100).toFixed(0) : "0";
+lines.push(`points: active=${activePoints.toExponential(2)} (${activePct}%)  idle=${idlePoints.toExponential(2)} (${idlePct}%)`);
 console.log(lines.join("\n"));

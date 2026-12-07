@@ -1,7 +1,7 @@
 // Single source of truth for L0/L1 tuning. Verified with scripts/balance-sim.ts.
 export const BALANCE = {
   publish: { base: 5500, growth: 1.4 },
-  idle: { ratePerGrid: 0.15 },
+    idle: { ratePerGrid: 4.0 },
   offlineCapSeconds: 4 * 3600,
   offlineRate: 0.5,
   pagesDivisor: 800,
@@ -22,7 +22,7 @@ export const BALANCE = {
     pages: { multiplier: 1, idleAutomation: 3, unabridged: 5, pageGain: 1 },
   },
   costs: {
-    grid: { base: 100, growth: 100 },
+    grid: { base: 5000, growth: 2.5 },
     tileValue: { base: 200, growth: 3 },
     lengthMult: { base: 500, growth: 5 },
     idleSpeed: { base: 500, growth: 2.5 },

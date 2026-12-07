@@ -75,9 +75,9 @@ describe("upgrade costs", () => {
   });
   it("uses the tuned cost curves for the four progression upgrades", () => {
     const g = useGame();
-    expect(g.cost("grid")).toBe(100);
+    expect(g.cost("grid")).toBe(5000);
     g.upgrades.grid = 3;
-    expect(g.cost("grid")).toBe(100000000);
+    expect(g.cost("grid")).toBe(78125);
 
     expect(g.cost("tileValue")).toBe(200);
     g.upgrades.tileValue = 1;
