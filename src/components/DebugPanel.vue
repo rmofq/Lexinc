@@ -33,6 +33,12 @@
       </button>
       <button
         class="px-2 py-0.5 bg-slate-700 rounded"
+        @click="unlockL1"
+      >
+        Unlock L1 (Page Press)
+      </button>
+      <button
+        class="px-2 py-0.5 bg-slate-700 rounded"
         @click="resetSave"
       >
         Reset save
@@ -70,6 +76,11 @@ function unlockAll() {
       if (game.level(k) === currentLevel) break;
     }
   }
+}
+function unlockL1() {
+  game.shardNodes = new Set(["primer", "pagePress"]);
+  game.save();
+  alert("L1 unlocked - Page Press purchased");
 }
 function resetSave() {
   setAutosave(false);

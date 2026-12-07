@@ -13,7 +13,7 @@
         :style="{ boxShadow: boardShadow }"
       >
         <div
-          class="grid w-full h-full"
+          class="grid w-full h-full rounded"
           :style="{
             gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
             gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,

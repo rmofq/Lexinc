@@ -55,13 +55,14 @@
     </div>
     <div
       v-if="idleGridLevels.length"
-      class="idle-grid-strip mt-2 grid grid-cols-2 gap-2 pb-2"
+      class="idle-grid-strip mt-2 grid grid-cols-3 gap-2 pb-2"
       aria-label="Idle grid activity"
     >
       <article
         v-for="(lvl, i) in idleGridLevels"
         :key="i"
         class="idle-grid-card rounded-lg border border-cyan-700/60 bg-slate-950/70 p-2"
+        :style="{ gridRow: Math.floor(i / 3) + 1, gridColumn: (i % 3) + 1 }"
       >
         <h3 class="mb-1 text-xs font-semibold text-cyan-200">
           Grid {{ i + 1 }} <span class="text-slate-400">Int {{ lvl }}</span>
