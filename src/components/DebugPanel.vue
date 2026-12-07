@@ -49,6 +49,16 @@
       >
         Check word
       </button>
+      <div class="mt-3 pt-2 border-t border-slate-600">
+        <div class="font-bold mb-1 text-xs uppercase text-slate-400">Layout</div>
+        <button
+          class="px-2 py-0.5 bg-slate-700 rounded text-xs"
+          @click="captureLayout"
+        >
+          Capture layout
+        </button>
+        <pre class="mt-1 text-[10px] leading-tight text-slate-300 bg-slate-950 p-1 rounded overflow-auto max-h-[120px]">{{ layoutText }}</pre>
+      </div>
     </div>
   </div>
 </template>
@@ -60,6 +70,19 @@ import * as dict from "../engine/dictionary";
 
 const show = ref(new URLSearchParams(location.search).has("debug"));
 const game = useGame();
+const layoutText = ref("");
+
+function captureLayout() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+    const rect = (sel: string) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+  };
+  layoutText.value = `window ${w}x${h}\nboard-frame ${JSON.stringify(rect(".board-frame"))}\ngrid ${JSON.stringify(rect(".board-frame .grid"))}\n`;
+}
 
 function skip(sec: number) {
   for (let i = 0; i < sec; i++) game.tick();
