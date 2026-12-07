@@ -37,8 +37,8 @@
           <img v-if="!cleanBoard" src="/art/frames/frame_board.svg" class="absolute inset-0 w-full h-full pointer-events-none" alt="" />
         </div>
 
-        <div class="w-full max-w-[360px] flex flex-wrap justify-center gap-1.5 min-h-[48px]" aria-label="Selected tiles" aria-live="polite">
-          <span v-for="(tileIndex, position) in selected" :key="`${tileIndex}-${position}`" class="flex h-12 min-w-10 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-2 text-2xl font-bold text-indigo-100 shadow-lg">
+        <div class="w-full max-w-[360px] flex flex-wrap justify-center gap-1.5 min-h-[52px]" aria-label="Selected tiles" aria-live="polite">
+          <span v-for="(tileIndex, position) in selected" :key="`${tileIndex}-${position}`" class="flex h-14 min-w-12 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-3 text-2xl font-bold text-indigo-100 shadow-lg touch-target">
             {{ tiles[tileIndex] }}
           </span>
           <span v-if="!selected.length" class="text-slate-500 text-sm self-center">No tiles selected</span>
@@ -48,19 +48,19 @@
       <aside class="md:w-72 w-full flex flex-col gap-3 shrink-0">
         <div class="flex flex-col gap-2">
           <div class="flex gap-2 flex-wrap">
-            <button class="flex-1 min-w-0 px-3 py-1.5 rounded bg-indigo-700 disabled:opacity-40 text-sm" :disabled="!canShuffle" @click="shuffle">Shuffle</button>
-            <button class="flex-1 min-w-0 px-3 py-1.5 rounded bg-slate-600 text-sm" @click="clear">Clear</button>
-            <button class="flex-1 min-w-0 px-3 py-1.5 rounded bg-emerald-600 text-sm" @click="submit">Submit</button>
+            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-indigo-700 disabled:opacity-40 text-sm touch-target" :disabled="!canShuffle" @click="shuffle">Shuffle</button>
+            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-slate-600 text-sm touch-target" @click="clear">Clear</button>
+            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-emerald-600 text-sm touch-target" @click="submit">Submit</button>
           </div>
-          <details class="group">
+            <details class="group">
             <summary class="flex gap-2">
-              <button class="flex-1 min-w-0 px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm" @click="copyLetters">Copy letters</button>
+              <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-slate-700 hover:bg-slate-600 text-sm touch-target" @click="copyLetters">Copy letters</button>
               <span class="text-xs text-slate-400 self-center">▼</span>
             </summary>
-            <div class="mt-1 flex flex-col gap-1.5 pl-2 border-l border-slate-700">
-              <button class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm" @click="exportSave">Export save</button>
-              <button class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm" @click="importSave">Import save</button>
-              <button class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm" @click="unlockRaw">Unlock Raw</button>
+            <div class="mt-1 flex flex-col gap-1 pl-2 border-l border-slate-700">
+              <button class="w-full min-h-[44px] px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm touch-target" @click="exportSave">Export save</button>
+              <button class="w-full min-h-[44px] px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm touch-target" @click="importSave">Import save</button>
+              <button class="w-full min-h-[44px] px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm touch-target" @click="unlockRaw">Unlock Raw</button>
             </div>
           </details>
         </div>
@@ -95,7 +95,7 @@
               <div
                 v-for="(entry, i) in wordHistory"
                 :key="i"
-                class="flex items-center justify-between gap-2 text-xs px-1 py-0.5 rounded hover:bg-slate-800/50 cursor-pointer"
+                class="flex items-center justify-between gap-2 text-xs px-2 py-2 rounded hover:bg-slate-800/50 cursor-pointer touch-target"
                 @click="toggleBreakdown(i)"
               >
                 <span class="text-slate-200 truncate">{{ entry.word }}</span>
@@ -117,11 +117,23 @@
 </template>
 
 <style scoped>
+.touch-target {
+  touch-action: manipulation;
+  min-height: 44px;
+  min-width: 44px;
+}
+button.touch-target:active {
+  opacity: 0.8;
+}
 .hide-scrollbar {
   scrollbar-width: none;
 }
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+.board-frame {
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 .board-frame::-webkit-scrollbar {
   width: 8px;
@@ -136,6 +148,18 @@
 }
 .board-frame::-webkit-scrollbar-thumb:hover {
   background: #64748b;
+}
+@media (pointer: coarse) {
+  .board-frame button {
+    min-height: 64px;
+    min-width: 64px;
+  }
+  .board-frame .grid {
+    gap: 2px;
+  }
+  aside {
+    min-width: 280px;
+  }
 }
 </style>
 
@@ -186,8 +210,8 @@ const showBreakdown = ref<number | null>(null);
 function toggleBreakdown(i: number) { showBreakdown.value = showBreakdown.value === i ? null : i; }
 function breakdownText(b: WordScoreBreakdown): string {
   return [
-    `base ${b.baseSum.toFixed(0)} × len ^${b.lengthMult.toFixed(2)} × cat ${b.categoryMult}`,
-    `pages ×${b.pagesMult} shard ×${b.shardWordMult} combo ×${b.comboMult}`,
+    `base ${b.baseSum.toFixed(0)} × len ^${b.lengthMult.toFixed(2)} × cat ${b.categoryMult.toFixed(2)}`,
+    `pages ×${b.pagesMult.toFixed(2)} shard ×${b.shardWordMult.toFixed(2)} combo ×${b.comboMult.toFixed(2)}`,
     `total ${b.total.toFixed(0)}`,
   ].join("  •  ");
 }
