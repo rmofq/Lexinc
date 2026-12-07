@@ -1,18 +1,6 @@
 name: Windows Desktop Release
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - .github/workflows/release-tauri.yml
-      - package.json
-      - package-lock.json
-      - index.html
-      - vite.config.ts
-      - tsconfig*.json
-      - public/**
-      - src/**
-      - src-tauri/**
   release:
     types: [published]
   workflow_dispatch:
@@ -26,23 +14,24 @@ permissions:
   contents: read
 
 concurrency:
-  group: tauri-release-${{ github.event.release.tag_name || inputs.tag || github.event.pull_request.number }}
+  group: tauri-release-${{ github.event.release.tag_name || inputs.tag }}
   cancel-in-progress: false
 
 env:
   RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || '' }}
-  RELEASE_LABEL: ${{ github.event.release.tag_name || inputs.tag || format('pr-{0}', github.event.pull_request.number) }}
+  RELEASE_LABEL: ${{ github.event.release.tag_name || inputs.tag }}
 
 jobs:
   build-windows:
     name: Build Windows installers and standalone executable
+    if: github.event_name != 'pull_request'
     runs-on: windows-latest
     steps:
       - name: Checkout release source
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.release.tag_name || inputs.tag || github.event.pull_request.head.sha || github.sha }}
+          repository: ${{ github.repository }}
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -61,7 +50,6 @@ jobs:
           workspaces: src-tauri -> target
 
       - name: Verify release tag matches package versions
-        if: github.event_name != 'pull_request'
         shell: pwsh
         run: |
           $packageVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
@@ -115,7 +103,6 @@ jobs:
 
   publish-release-assets:
     name: Attach Windows assets to release
-    if: github.event_name != 'pull_request'
     needs: build-windows
     runs-on: ubuntu-latest
     permissions:
