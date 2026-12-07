@@ -1,6 +1,6 @@
 # Lexinc - Changelog
 
-## Unreleased
+## v0.1.4 - 2026-12-07
 
 ### Added
 - Tabs for upgrades, Pages upgrades, idle grids, and achievements
@@ -30,6 +30,8 @@
 - Words are recognized after initialization (dictionary loading URL resolution fixed)
 - GitHub Pages deploy no longer missing artifact (VITE_BASE set via Linux-safe step env instead of Windows `set` syntax)
 - `isWordWithWildcards` now allows multiple `?` tiles in one submission
+
+## Unreleased
 
 ## v0.1.2 - 2026-12-07
 

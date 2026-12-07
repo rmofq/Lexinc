@@ -1,6 +1,6 @@
 # Lexinc
 
-Incremental word game (v0.1.1). Stack: TypeScript + Vue 3 + Vite + Pinia + Tailwind + break_infinity.js.
+Incremental word game (v0.1.4). Stack: TypeScript + Vue 3 + Vite + Pinia + Tailwind + break_infinity.js.
 
 ## Play online
 
