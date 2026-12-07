@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import Break from "break_infinity.js";
 import * as dict from "./dictionary";
@@ -37,13 +37,57 @@ describe("extracted game actions", () => {
     expect(game.points.gt(0)).toBe(true);
   });
 
+  it("selects the next available matching tile and backspaces in selection order", () => {
+    const game = useGame();
+    game.tiles = ["A", "A", "T"];
+
+    expect(game.selectLetter("a")).toBe(true);
+    expect(game.selectLetter("A")).toBe(true);
+    expect(game.selectLetter("a")).toBe(false);
+    expect(game.selectLetter("z")).toBe(false);
+    expect(game.selected).toEqual([0, 1]);
+
+    expect(game.deselectLast()).toBe(true);
+    expect(game.selected).toEqual([0]);
+    expect(game.deselectLast()).toBe(true);
+    expect(game.deselectLast()).toBe(false);
+    expect(game.selected).toEqual([]);
+  });
+
+  it("creates a starter grid before waiting for dictionary loading", async () => {
+    class WorkerStub {
+      onmessage: ((event: MessageEvent<{ words: string[] }>) => void) | null = null;
+      onerror: ((event: ErrorEvent) => void) | null = null;
+      terminate() {}
+      postMessage() {
+        this.onmessage?.({ data: { words: ["an", "cat", "word"] } } as MessageEvent<{
+          words: string[];
+        }>);
+      }
+    }
+
+    vi.stubGlobal("Worker", WorkerStub);
+    vi.stubGlobal("requestAnimationFrame", () => 1);
+    const game = useGame();
+    const initializing = game.init();
+
+    expect(game.rows).toBe(2);
+    expect(game.cols).toBe(2);
+    expect(game.tiles).toHaveLength(4);
+
+    await initializing;
+    expect(game.tiles).toHaveLength(4);
+    expect(localStorage.getItem("lexinc-save")).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it("completes a challenge reward and starts daily mode", () => {
     const game = useGame();
     game.startChallenge("no-e");
     const rewardsBefore = game.shards;
 
     game.completeChallenge();
-    expect(game.shards).toBe(rewardsBefore + 5);
+    expect(game.shards).toBe(rewardsBefore + 10);
     expect(game.challengeMode).toBe(null);
     expect(game.challengeCompleted).toBe(true);
 

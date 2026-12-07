@@ -76,9 +76,7 @@
               :key="cell"
               class="idle-mini-tile"
               :class="(cell + i) % 2 ? 'idle-mini-tile-dark' : 'idle-mini-tile-light'"
-            >
-              {{ miniLetter(cell, i, lvl) }}
-            </span>
+            />
           </div>
           <span
             v-for="bubble in bubbleCount(lvl)"
@@ -86,7 +84,7 @@
             class="idle-word-bubble"
             :style="{ animationDelay: `${(i * 0.37 + bubble * 0.68) % 2.5}s` }"
           >
-            {{ generatedWord(i, lvl, bubble) }}
+            {{ idleWords[i] ?? "AN" }}
           </span>
           <span
             class="idle-drop-target"
@@ -123,20 +121,28 @@
       >
         <span>Grid {{ i + 1 }}: intelligence Lv {{ lvl }}</span>
         <button
+          v-if="points.gte(costGridIntelligence(i))"
           class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
-          :disabled="lvl >= 5 || !canUpgradeIntelligence(i)"
+          :disabled="lvl >= 5"
           @click="upgradeGridIntelligence(i)"
         >
           Upgrade intelligence - cost {{ formatNumber(costGridIntelligence(i)) }}
         </button>
       </div>
       <button
+        v-if="game.isUpgradeUnlocked('idleGrids')"
         class="mt-2 px-3 py-1 rounded bg-slate-600 disabled:opacity-40 text-sm"
         :disabled="idleGrids >= MAX_IDLE_GRIDS || points.lt(game.cost('idleGrids'))"
         @click="buyIdleGrid"
       >
         Buy new grid - cost {{ formatNumber(game.cost("idleGrids")) }}
       </button>
+      <p
+        v-else
+        class="mt-2 text-xs text-slate-500"
+      >
+        A new grid unlocks at {{ formatNumber(unlockPoints("idleGrids")) }} points.
+      </p>
     </div>
     <div
       v-if="activeTab === 'upgrades'"
@@ -147,7 +153,7 @@
       </h3>
       <div class="flex flex-col gap-1">
         <button
-          v-for="u in upgradeList"
+          v-for="u in visibleUpgradeList"
           :key="u.id"
           class="text-left px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
           :disabled="!canBuy(u.id)"
@@ -156,6 +162,12 @@
           {{ u.name }} (Lv {{ level(u.id) }}) - cost {{ formatNumber(cost(u.id)) }}
         </button>
       </div>
+      <p
+        v-if="nextUpgrade"
+        class="mt-2 text-xs text-slate-500"
+      >
+        Next: {{ nextUpgrade.name }} at {{ formatNumber(unlockPoints(nextUpgrade.id)) }} points.
+      </p>
     </div>
     <button
       v-if="canPrestige"
@@ -173,7 +185,7 @@
       </h3>
       <div class="flex flex-col gap-1">
         <button
-          v-for="u in pagesUpgradeList"
+          v-for="u in visiblePagesUpgradeList"
           :key="u.id"
           class="text-left px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
           :disabled="!canBuyPages(u.id)"
@@ -182,6 +194,12 @@
           {{ u.name }} (Lv {{ pageLevel(u.id) }}) - cost {{ formatNumber(pageCost(u.id)) }} pages
         </button>
       </div>
+      <p
+        v-if="nextPagesUpgrade"
+        class="mt-2 text-xs text-slate-500"
+      >
+        Next: {{ nextPagesUpgrade.name }} at {{ formatNumber(unlockPages(nextPagesUpgrade.id)) }} Pages.
+      </p>
     </div>
     <div
       v-if="activeTab === 'achievements'"
@@ -190,22 +208,43 @@
       <h3 class="text-base font-bold mb-1 font-['Georgia',serif]">
         Achievements
       </h3>
-      <ul class="text-sm flex flex-col gap-1">
-        <li
-          v-for="a in achievementsList"
-          :key="a.id"
-        >
-          <span :class="achievements.has(a.id) ? 'text-emerald-400' : 'text-slate-500'">{{ achievements.has(a.id) ? "[x]" : "[ ]" }} {{ a.name }}</span>
-        </li>
-      </ul>
+      <section
+        v-for="group in achievementGroups"
+        :key="group.name"
+        class="mb-3"
+      >
+        <h4 class="mb-1 font-semibold text-indigo-200">
+          {{ group.name }}
+        </h4>
+        <ol class="flex flex-col gap-2">
+          <li
+            v-for="a in group.achievements"
+            :key="a.id"
+            class="rounded bg-slate-900/70 px-2 py-1"
+          >
+            <p :class="achievements.has(a.id) ? 'text-emerald-400' : 'text-slate-300'">
+              Tier {{ a.tier }}: {{ a.name }}
+            </p>
+            <p class="text-xs text-slate-500">
+              {{ a.description }}
+            </p>
+            <p class="text-xs text-amber-300">
+              Reward: {{ formatNumber(a.reward.amount) }} {{ rewardLabel(a.reward.resource) }}
+            </p>
+          </li>
+        </ol>
+      </section>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { storeToRefs } from "pinia";
 import { useGame, ACHIEVEMENTS, MAX_IDLE_GRIDS } from "../engine/state";
+import { BALANCE } from "../engine/balance";
+import * as dict from "../engine/dictionary";
+import type { AchievementDefinition } from "../engine/achievements";
 import { formatNumber } from "../formatNumber";
 
 const game = useGame();
@@ -217,9 +256,9 @@ const activeTab = ref("upgrades");
 const upgradeList = [
   { id: "grid", name: "Grid Growth" },
   { id: "tileValue", name: "Tile Value" },
+  { id: "idleGrids", name: "Idle Grid" },
   { id: "lengthMult", name: "Length Multiplier" },
   { id: "idleSpeed", name: "Idle Speed" },
-  { id: "idleGrids", name: "Idle Grid" },
   { id: "reroll", name: "Reroll Cooldown" },
   { id: "wildcard", name: "Wildcard Chance" },
 ];
@@ -228,35 +267,84 @@ const pagesUpgradeList = [
   { id: "idleAutomation", name: "Idle Automation" },
   { id: "unabridged", name: "Unabridged Dictionary" },
 ];
-const achievementsList = ACHIEVEMENTS;
+const visibleUpgradeList = computed(() => upgradeList.filter((u) => game.isUpgradeUnlocked(u.id)));
+const nextUpgrade = computed(() => upgradeList.find((u) => !game.isUpgradeUnlocked(u.id)) ?? null);
+const visiblePagesUpgradeList = computed(() =>
+  pagesUpgradeList.filter((u) => game.isPagesUpgradeUnlocked(u.id)),
+);
+const nextPagesUpgrade = computed(
+  () => pagesUpgradeList.find((u) => !game.isPagesUpgradeUnlocked(u.id)) ?? null,
+);
+const achievementGroups = computed(() => {
+  const groups = new Map<string, AchievementDefinition[]>();
+  for (const achievement of ACHIEVEMENTS) {
+    const group = groups.get(achievement.group) ?? [];
+    group.push(achievement);
+    groups.set(achievement.group, group);
+  }
+  return [...groups].map(([name, achievements]) => ({ name, achievements }));
+});
 
 const idleSpeed = computed(() => 1 + game.level("idleSpeed") * 0.25);
-const generatedWords = ["CAT", "WORD", "WORDS", "LEXICON", "PUZZLES", "THOUGHTS"];
-const miniAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const idleWords = ref<string[]>([]);
+const fallbackWords = ["AN", "CAT", "WORD", "GRID", "WORDS", "LEXICON", "THOUGHT", "PUZZLES"];
+let idleWordTimer: number | undefined;
+
+function sampleIdleWord(level: number) {
+  const minLength = Math.min(2 + level, 9);
+  const maxLength = Math.min(4 + level, 12);
+  const submittedWords = [...game.codex].filter(
+    (word) => word.length >= minLength && word.length <= maxLength,
+  );
+  const fallbacks = fallbackWords.filter(
+    (word) => word.length >= minLength && word.length <= maxLength,
+  );
+  const fallbackWord = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+  const word = submittedWords.length
+    ? submittedWords[Math.floor(Math.random() * submittedWords.length)]
+    : dict.cleanSize() > 0
+      ? dict.sampleWord(minLength, maxLength)
+      : null;
+  return (word ?? fallbackWord ?? "an").toUpperCase();
+}
+
+function refreshIdleWords() {
+  const wordsByLevel = new Map<number, string>();
+  idleWords.value = idleGridLevels.value.map((level) => {
+    if (!wordsByLevel.has(level)) wordsByLevel.set(level, sampleIdleWord(level));
+    return wordsByLevel.get(level)!;
+  });
+}
+
+onMounted(() => {
+  refreshIdleWords();
+  idleWordTimer = window.setInterval(refreshIdleWords, 3000);
+});
+
+onUnmounted(() => {
+  if (idleWordTimer !== undefined) window.clearInterval(idleWordTimer);
+});
+
 function miniGridSize(level: number) {
   return Math.min(4, 2 + level);
 }
 function miniGridCells(level: number) {
   return Array.from({ length: miniGridSize(level) ** 2 }, (_, index) => index);
 }
-function miniLetter(cell: number, grid: number, level: number) {
-  return miniAlphabet[(cell * 7 + grid * 5 + level * 3) % miniAlphabet.length];
-}
 function bubbleCount(level: number) {
   return Math.min(3, 1 + Math.floor(level / 2));
 }
-function generatedWord(grid: number, level: number, bubble: number) {
-  const wordIndex = Math.min(generatedWords.length - 1, level + bubble);
-  const word = generatedWords[wordIndex];
-  return bubble === 0 || level > 1
-    ? word
-    : generatedWords[(wordIndex + grid) % generatedWords.length];
+function unlockPoints(id: string) {
+  return (BALANCE.unlocks.points as Record<string, number>)[id] ?? 0;
+}
+function unlockPages(id: string) {
+  return (BALANCE.unlocks.pages as Record<string, number>)[id] ?? 0;
+}
+function rewardLabel(resource: string) {
+  return resource === "points" ? "points" : resource;
 }
 function costGridIntelligence(i: number) {
   return game.costGridIntelligence(i);
-}
-function canUpgradeIntelligence(i: number) {
-  return game.points.gte(costGridIntelligence(i));
 }
 function upgradeGridIntelligence(i: number) {
   game.upgradeGridIntelligence(i);

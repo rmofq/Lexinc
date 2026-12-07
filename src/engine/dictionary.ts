@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 let cleanSet: Set<string> | null = null;
 let extraSet: Set<string> | null = null;
+const sampleCache = new Map<string, string[]>();
 let rawUnlocked = false;
 
 export function isWord(w: string): boolean {
@@ -48,6 +49,7 @@ export async function loadClean(url = `${import.meta.env.BASE_URL}data/clean.txt
   try {
     const words = await loadFromWorker(resolved);
     cleanSet = new Set(words);
+    sampleCache.clear();
     return;
   } catch (e) {
     console.error("loadClean failed:", e);
@@ -55,11 +57,13 @@ export async function loadClean(url = `${import.meta.env.BASE_URL}data/clean.txt
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
+    sampleCache.clear();
   }
 }
 
 export function loadCleanFromText(text: string): void {
   cleanSet = new Set(text.split(/\r?\n/).filter(Boolean));
+  sampleCache.clear();
 }
 
 export function loadExtraFromText(text: string): void {
@@ -97,7 +101,12 @@ export function extraSize() {
 
 export function sampleWord(minLen = 2, maxLen = 3): string | null {
   if (!cleanSet || cleanSet.size === 0) return "an";
-  const candidates = [...cleanSet].filter((w) => w.length >= minLen && w.length <= maxLen);
+  const key = `${minLen}:${maxLen}`;
+  let candidates = sampleCache.get(key);
+  if (!candidates) {
+    candidates = [...cleanSet].filter((w) => w.length >= minLen && w.length <= maxLen);
+    sampleCache.set(key, candidates);
+  }
   if (candidates.length === 0) return "an";
   return candidates[Math.floor(Math.random() * candidates.length)];
 }

@@ -32,7 +32,8 @@ describe("prestige", () => {
     const gained = Math.max(1, Math.floor(Math.sqrt(5000 / BALANCE.pagesDivisor)));
     g.prestige();
     expect(g.pages.eq(new Break(2 + gained))).toBe(true);
-    expect(g.points.eq(new Break(0))).toBe(true);
+    expect(g.points.eq(new Break(50))).toBe(true);
+    expect(g.shards).toBe(2);
     expect(g.rows).toBe(2);
     expect(g.cols).toBe(2);
     expect(g.upgrades.grid).toBe(0);

@@ -95,6 +95,23 @@ export function createBoardActions(ctx: BoardActionsContext) {
     ctx.playSound("ping");
   }
 
+  function selectLetter(letter: string): boolean {
+    const target = letter.toUpperCase();
+    const index = ctx.tiles.value.findIndex(
+      (tile, i) => tile.toUpperCase() === target && !ctx.selected.value.includes(i),
+    );
+    if (index < 0) return false;
+    select(index);
+    return true;
+  }
+
+  function deselectLast(): boolean {
+    const index = ctx.selected.value[ctx.selected.value.length - 1];
+    if (index === undefined) return false;
+    select(index);
+    return true;
+  }
+
   function clear() {
     ctx.selected.value = [];
   }
@@ -159,5 +176,5 @@ export function createBoardActions(ctx: BoardActionsContext) {
     }
   }
 
-  return { regenerate, select, clear, shuffle, submit, growGrid };
+  return { regenerate, select, selectLetter, deselectLast, clear, shuffle, submit, growGrid };
 }

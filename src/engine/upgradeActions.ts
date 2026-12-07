@@ -18,11 +18,19 @@ interface UpgradeActionsContext {
 }
 
 export function createUpgradeActions(ctx: UpgradeActionsContext) {
+  function isUnlocked(id: string): boolean {
+    const unlockPoints = (BALANCE.unlocks.points as Record<string, number>)[id] ?? 0;
+    const level = ctx.level(id);
+    const hasPurchased = id === "idleGrids" ? level > 1 : level > 0;
+    return hasPurchased || ctx.points.value.gte(unlockPoints);
+  }
+
   function buy(id: string) {
     if (ctx.isPagesUpgrade(id)) {
       ctx.buyPagesUpgrade(id);
       return;
     }
+    if (!isUnlocked(id)) return;
     if (ctx.level(id) >= ctx.maxLevel(id)) return;
     if (id === "idleGrids" && ctx.idleGrids.value >= ctx.maxIdleGrids) return;
     const cost = ctx.cost(id);
@@ -39,6 +47,7 @@ export function createUpgradeActions(ctx: UpgradeActionsContext) {
   }
 
   function buyIdleGrid(): boolean {
+    if (!isUnlocked("idleGrids")) return false;
     if (ctx.idleGrids.value >= ctx.maxIdleGrids) return false;
     const cost = ctx.cost("idleGrids");
     if (ctx.points.value.lt(cost)) return false;
@@ -72,5 +81,5 @@ export function createUpgradeActions(ctx: UpgradeActionsContext) {
     ctx.save();
   }
 
-  return { buy, buyIdleGrid, costGridIntelligence, upgradeGridIntelligence };
+  return { buy, isUnlocked, buyIdleGrid, costGridIntelligence, upgradeGridIntelligence };
 }

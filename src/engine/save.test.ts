@@ -37,6 +37,19 @@ describe("save round trip", () => {
     g.codex = new Set(["hello", "world"]);
     g.layer = 1;
     g.rawUnlocked = true;
+    g.shards = 2;
+    g.achievements = new Set([
+      "length-5",
+      "first-word",
+      "first-prestige",
+      "raw-unlocked",
+      "first-shard",
+      "achievement-reward:length-5",
+      "achievement-reward:first-word",
+      "achievement-reward:first-prestige",
+      "achievement-reward:raw-unlocked",
+      "achievement-reward:first-shard",
+    ]);
     g.save();
 
     g.points = new Break(0);
@@ -51,6 +64,8 @@ describe("save round trip", () => {
     g.codex = new Set();
     g.layer = 0;
     g.rawUnlocked = false;
+    g.shards = 0;
+    g.achievements = new Set();
 
     const ok = g.load();
     expect(ok).toBe(true);
@@ -66,6 +81,8 @@ describe("save round trip", () => {
     expect([...g.codex].sort()).toEqual(["hello", "world"]);
     expect(g.layer).toBe(1);
     expect(g.rawUnlocked).toBe(true);
+    expect(g.shards).toBe(2);
+    expect(g.achievements.has("first-word")).toBe(true);
     vi.restoreAllMocks();
   });
 });
