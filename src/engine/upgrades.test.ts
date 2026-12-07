@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { setActivePinia, createPinia } from "pinia";
 import { useGame } from "./state";
-import { costCurve } from "./upgrades";
+import { costCurve, UPGRADE_DEFS } from "./upgrades";
+import { BALANCE } from "./balance";
 import Break from "break_infinity.js";
 
 function makeStorage() {
@@ -46,6 +47,10 @@ describe("upgrade costs", () => {
     g.points = new Break(100);
     expect(g.isUpgradeUnlocked("tileValue")).toBe(true);
     g.buy("tileValue");
+    expect(g.level("tileValue")).toBe(0);
+
+    g.points = new Break(200);
+    g.buy("tileValue");
     expect(g.level("tileValue")).toBe(1);
     expect(g.isUpgradeUnlocked("tileValue")).toBe(true);
 
@@ -67,6 +72,32 @@ describe("upgrade costs", () => {
     expect(g.buyPagesUpgrade("multiplier")).toBe(true);
     expect(g.isPagesUpgradeUnlocked("multiplier")).toBe(true);
     expect(g.isPagesUpgradeUnlocked("idleAutomation")).toBe(false);
+  });
+  it("uses the tuned cost curves for the four progression upgrades", () => {
+    const g = useGame();
+    expect(g.cost("grid")).toBe(50);
+    g.upgrades.grid = 3;
+    expect(g.cost("grid")).toBe(186);
+
+    expect(g.cost("tileValue")).toBe(200);
+    g.upgrades.tileValue = 1;
+    expect(g.cost("tileValue")).toBe(600);
+
+    expect(g.cost("reroll")).toBe(500);
+    g.upgrades.reroll = 2;
+    expect(g.cost("reroll")).toBe(3125);
+
+    expect(g.costGridIntelligence(0)).toBe(800);
+    g.idleGridLevels[0] = 2;
+    expect(g.costGridIntelligence(0)).toBe(3200);
+    g.idleGrids = 2;
+    g.idleGridLevels = [2, 0];
+    expect(g.costGridIntelligence(1)).toBe(1600);
+  });
+  it("keeps exported upgrade definitions aligned with balance costs", () => {
+    for (const id of ["grid", "tileValue", "lengthMult", "reroll", "wildcard", "idleGrids", "idleSpeed"] as const) {
+      expect(UPGRADE_DEFS.find((upgrade) => upgrade.id === id)).toMatchObject(BALANCE.costs[id]);
+    }
   });
   it("grid max 12x12", () => {
     const g = useGame();

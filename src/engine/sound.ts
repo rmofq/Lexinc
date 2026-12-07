@@ -1,4 +1,4 @@
-export type SoundType = "valid" | "invalid" | "shuffle" | "publish" | "purchase" | "ping";
+export type SoundType = "valid" | "invalid" | "shuffle" | "publish" | "purchase" | "ping" | "page" | "unlock";
 
 let ctx: AudioContext | null = null;
 let muted: boolean | null = null;
@@ -103,6 +103,16 @@ export function playSound(type: SoundType) {
       break;
     case "purchase":
       tone(c, 1200, now, 0.05, 0.15);
+      break;
+    case "page":
+      tone(c, 659.25, now, 0.12, 0.09, "triangle");
+      tone(c, 987.77, now + 0.08, 0.18, 0.08, "sine");
+      break;
+    case "unlock":
+      tone(c, 392, now, 0.24, 0.13, "triangle");
+      tone(c, 523.25, now + 0.12, 0.3, 0.14, "triangle");
+      tone(c, 659.25, now + 0.24, 0.42, 0.15, "sine");
+      tone(c, 783.99, now + 0.36, 0.56, 0.17, "sine");
       break;
     case "ping":
       tone(c, 880, now, 0.08, 0.06);

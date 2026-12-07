@@ -11,6 +11,7 @@ interface UpgradeActionsContext {
   level: (id: string) => number;
   cost: (id: string) => number;
   maxLevel: (id: string) => number;
+  pointCostMultiplier: () => number;
   isPagesUpgrade: (id: string) => boolean;
   buyPagesUpgrade: (id: string) => boolean;
   growGrid: () => void;
@@ -62,10 +63,14 @@ export function createUpgradeActions(ctx: UpgradeActionsContext) {
   function costGridIntelligence(index: number): number {
     if (index < 0 || index >= ctx.idleGridLevels.value.length) return 0;
     const level = ctx.idleGridLevels.value[index] ?? 0;
-    return (
-      BALANCE.costs.intelligence.base *
-      Math.pow(BALANCE.costs.intelligence.growth, level) *
-      (index + 1)
+    return Math.max(
+      1,
+      Math.floor(
+        BALANCE.costs.intelligence.base *
+          Math.pow(BALANCE.costs.intelligence.growth, level) *
+          (index + 1) *
+          ctx.pointCostMultiplier(),
+      ),
     );
   }
 

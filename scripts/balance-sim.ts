@@ -1,15 +1,17 @@
 import { readFileSync } from "node:fs";
 import { createPinia, setActivePinia } from "pinia";
-import { useGame, setAutosave } from "../src/engine/state";
+import { SHARD_NODES, setAutosave, useGame } from "../src/engine/state";
 import * as dict from "../src/engine/dictionary";
 import { BALANCE } from "../src/engine/balance";
 
-const DAYS = Number(process.env.DAYS ?? 7);
-const ACTIVE_SEC = 3600;
+const DAYS = Number(process.env.DAYS ?? process.argv[2] ?? 5);
+const ACTIVE_HOURS = Number(process.env.ACTIVE_HOURS ?? process.argv[3] ?? 4);
+const ACTIVE_SEC = 3600 * ACTIVE_HOURS;
 const STEP_SEC = 30;
-const WORDS_PER_STEP = 3;
+const WORDS_PER_STEP = 4;
+const WORD_GAP_SEC = STEP_SEC / WORDS_PER_STEP;
 const POINT_UPGRADES = ["grid", "tileValue", "lengthMult", "idleSpeed", "reroll", "wildcard"];
-const PAGE_UPGRADES = ["multiplier", "idleAutomation", "unabridged"];
+const PAGE_UPGRADES = ["pageGain", "multiplier", "idleAutomation", "unabridged"];
 
 const text = readFileSync("public/data/clean.txt", "utf8");
 dict.loadCleanFromText(text);
@@ -25,6 +27,8 @@ setAutosave(false);
 setActivePinia(createPinia());
 const g = useGame();
 g.regenerate();
+g.startChallenge("unrestricted");
+g.completeChallenge();
 
 let seed = 12345;
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
@@ -70,11 +74,22 @@ function spendPages() {
   }
 }
 
+function spendShards() {
+  for (let guard = 0; guard < SHARD_NODES.length; guard++) {
+    const node = SHARD_NODES.find((candidate) => g.canPurchaseShardNode(candidate.id));
+    if (!node) return;
+    g.buyShardNode(node.id);
+  }
+}
+
+spendShards();
+
 function settle() {
   for (let k = 0; k < 10; k++) {
     if (g.canPrestige()) { g.prestige(); }
     spendPoints();
     spendPages();
+    spendShards();
     if (!g.canPrestige()) return;
   }
 }
@@ -85,21 +100,35 @@ function contentComplete(): boolean {
     && g.idleGrids >= caps.idleGrids
     && g.idleGridLevels.slice(0, g.idleGrids).every((l) => l >= caps.intelligence)
     && ["tileValue", "lengthMult", "idleSpeed", "reroll", "wildcard"].every((id) => g.level(id) >= g.maxLevel(id))
-    && PAGE_UPGRADES.every((id) => g.pagesLevel(id) >= g.maxLevel(id));
+    && PAGE_UPGRADES.every((id) => g.pagesLevel(id) >= g.maxLevel(id))
+    && SHARD_NODES.every((node) => g.isShardNodeOwned(node.id));
 }
 
 let activeSec = 0;
 let firstPublishMin: number | null = null;
 let completeDay: number | null = null;
 const lines: string[] = [
-  "day  publishes  threshold    pages  idle/s  grid   idleG  intelAvg  words  complete",
+  "day  publishes  threshold    pages  shards  idle/s  grid   idleG  intelAvg  words  nodes   complete",
 ];
 for (let day = 1; day <= DAYS; day++) {
-  if (day > 1) g.idleTick(BALANCE.offlineCapSeconds);
+  if (day > 1) {
+    g.idleTick(BALANCE.offlineCapSeconds * BALANCE.offlineRate);
+    g.startChallenge("unrestricted");
+    g.completeChallenge();
+    spendShards();
+  }
+  g.startDaily();
+  g.idleTick(WORD_GAP_SEC);
+  submitWord();
+  activeSec += WORD_GAP_SEC;
+  spendShards();
   settle();
   for (let s = 0; s < ACTIVE_SEC / STEP_SEC; s++) {
-    g.idleTick(STEP_SEC);
-    for (let k = 0; k < WORDS_PER_STEP; k++) submitWord();
+    for (let k = 0; k < WORDS_PER_STEP; k++) {
+      g.idleTick(WORD_GAP_SEC);
+      submitWord();
+    }
+    g.idleTick(STEP_SEC - WORDS_PER_STEP * WORD_GAP_SEC);
     activeSec += STEP_SEC;
     settle();
     if (firstPublishMin === null && g.publishCount > 0) firstPublishMin = activeSec / 60;
@@ -112,11 +141,13 @@ for (let day = 1; day <= DAYS; day++) {
     String(g.publishCount).padEnd(11),
     g.publishThreshold().toExponential(1).padEnd(12),
     g.pages.toString().padEnd(6),
+    String(g.shards).padEnd(7),
     g.idleRatePerSec.toFixed(1).padEnd(7),
     `${g.rows}x${g.cols}`.padEnd(6),
     String(g.idleGrids).padEnd(6),
     intelAvg.toFixed(1).padEnd(9),
     String(g.totalWords).padEnd(6),
+    `${SHARD_NODES.filter((node) => g.isShardNodeOwned(node.id)).length}/${SHARD_NODES.length}`.padEnd(7),
     complete ? "yes" : "no",
   ].join(" "));
 }
@@ -125,4 +156,7 @@ lines.push(`first publish: ${firstPublishMin === null ? "never" : firstPublishMi
 lines.push(`content complete: ${completeDay === null ? "not within sim" : "day " + completeDay}`);
 lines.push(`levels: ${["grid", "tileValue", "lengthMult", "idleSpeed", "reroll", "wildcard"].map((id) => `${id}=${g.level(id)}`).join(" ")}`);
 lines.push(`pages: ${PAGE_UPGRADES.map((id) => `${id}=${g.pagesLevel(id)}`).join(" ")}`);
+lines.push(`scenario: ${DAYS} days, ${ACTIVE_HOURS} active hours/day, one challenge/day, one daily word/day`);
+lines.push(`Shard nodes: ${SHARD_NODES.filter((node) => g.isShardNodeOwned(node.id)).length}/${SHARD_NODES.length}`);
+lines.push(`scenario: ${DAYS} days, ${ACTIVE_HOURS} active hours/day, one challenge/day, one daily word/day`);
 console.log(lines.join("\n"));

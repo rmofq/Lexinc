@@ -34,6 +34,7 @@ export const PAGES_UPGRADE_ALIASES: Record<string, string[]> = {
     "unabridged-dict",
     "unabridgedDictionaryUpgrade",
   ],
+  pageGain: ["pageGain", "pagesPerPublish", "pageYield", "printingPress", "editionRun"],
 };
 
 export function normalizePagesKey(id: string): string {
@@ -125,6 +126,10 @@ export function createPagesUpgrades(ctx: PagesUpgradeContext) {
     return 1 + pagesLevel("multiplier") * 0.5;
   }
 
+  function pagesPerPublishBonus(): number {
+    return pagesLevel("pageGain");
+  }
+
   function buyPagesUpgrade(id: string): boolean {
     const canon = pagesCanonical(id);
     if (!isPagesUpgradeUnlocked(canon)) return false;
@@ -144,7 +149,7 @@ export function createPagesUpgrades(ctx: PagesUpgradeContext) {
     }
     ctx.checkAchievements();
     ctx.save();
-    playSound("purchase");
+    playSound("page");
     return true;
   }
 
@@ -154,6 +159,7 @@ export function createPagesUpgrades(ctx: PagesUpgradeContext) {
     isPagesUpgradeUnlocked,
     syncPagesUpgrades,
     pagesMultiplier,
+    pagesPerPublishBonus,
     buyPagesUpgrade,
     pagesAliasKeys,
     isPagesUpgrade(id: string): boolean {

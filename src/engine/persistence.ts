@@ -17,6 +17,7 @@ export interface PersistenceContext {
   codex: { value: Set<string> };
   layer: { value: number };
   shards: { value: number };
+  shardNodes: { value: Set<string> };
   challengeMode: { value: string | null };
   dailySeed: { value: number };
   dailySeedFor: () => number;
@@ -35,9 +36,14 @@ export interface PersistenceContext {
 }
 
 export function migrateSave(d: Record<string, unknown>): Record<string, unknown> {
-  const v = (d.v as number) ?? 0;
-  if (v < 1) {
+  let version = (d.v as number) ?? 0;
+  if (version < 1) {
     d.v = 1;
+    version = 1;
+  }
+  if (version < 2) {
+    d.shardNodes = (d.shardNodes as string[] | undefined) ?? [];
+    d.v = 2;
   }
   return d;
 }
@@ -59,6 +65,7 @@ function snapshot(ctx: PersistenceContext) {
     codex: [...ctx.codex.value],
     layer: ctx.layer.value,
     shards: ctx.shards.value,
+    shardNodes: [...ctx.shardNodes.value],
     challengeMode: ctx.challengeMode.value,
     dailySeed: ctx.dailySeed.value,
     achievements: [...ctx.achievements.value],
@@ -68,7 +75,7 @@ function snapshot(ctx: PersistenceContext) {
     challengeCompleted: ctx.challengeCompleted.value,
     publishCount: ctx.publishCount.value,
     lastSave: Date.now(),
-    v: 1,
+    v: 2,
   };
 }
 
@@ -104,6 +111,7 @@ function hydrate(ctx: PersistenceContext, d: Record<string, unknown>) {
   ctx.codex.value = new Set((d.codex as string[]) ?? []);
   ctx.layer.value = (d.layer as number) ?? 0;
   ctx.shards.value = (d.shards as number) ?? 0;
+  ctx.shardNodes.value = new Set((d.shardNodes as string[]) ?? []);
   ctx.challengeMode.value = (d.challengeMode as string | null) ?? null;
   ctx.dailySeed.value = (d.dailySeed as number) ?? ctx.dailySeedFor();
   ctx.achievements.value = new Set((d.achievements as string[]) ?? []);
@@ -150,6 +158,7 @@ export function exportSave(ctx: PersistenceContext): string {
       codex: [...ctx.codex.value],
       layer: ctx.layer.value,
       shards: ctx.shards.value,
+      shardNodes: [...ctx.shardNodes.value],
       challengeMode: ctx.challengeMode.value,
       dailySeed: ctx.dailySeed.value,
       achievements: [...ctx.achievements.value],
@@ -158,7 +167,7 @@ export function exportSave(ctx: PersistenceContext): string {
       challengeReward: ctx.challengeReward.value,
       challengeCompleted: ctx.challengeCompleted.value,
       publishCount: ctx.publishCount.value,
-      v: 1,
+      v: 2,
     }),
   );
 }

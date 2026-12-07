@@ -192,11 +192,11 @@ Working names; the right-side Active Board persists through all of them.
 | 4     | Tile Forge | Per-letter upgrades (A to Z each has a level), enchanted and special tiles              | Library bonuses          | Forge                    |
 | 5     | Multiverse | New dictionaries or alphabets, challenge runs                                           | Almost everything        | Meta currency            |
 
-Pacing target **(guess)**: first prestige in 20 to 30 minutes of play; each later layer roughly 5 to 20 times longer than the previous one.
+Pacing target (current L0/L1 sim): first Publish around 3 minutes after Shard-gate setup, with all L0/L1 upgrades achievable by day 5 at 4-6 active hours/day. Layers 2+ are intentionally left for later pacing passes.
 
-### 7.1 Layer 1: Publish (detail next)
+### 7.1 Layer 1: Publish
 
-To be written before building M6. It needs: the Pages formula (from total points, soft-capped), the upgrade tree, what idle automation unlocks, and where the dictionary upgrade sits.
+Layer 1 is the Publish/Pages loop. The persistent 30-node Shard tree is the L0 gateway: Primer, Wordcraft 1, and Reading Room 1 lead to the Page Press. Publishing resets L0 points, grid growth, score upgrades, and idle grids; it grants Pages from points and one Shard. Pages persist and buy upgrades that accelerate future L0 runs and Page earnings. The first Page upgrade is Printing Press, which adds one Page to each Publish per level. Layers 2 and above are not part of this implementation.
 
 ### 7.2 Layer 2: Adventure (outline)
 
@@ -285,59 +285,57 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 | 2026-12-01 | Art and image generation handled by a separate agent via `ART_ASSETS.md`; code renders all text and board geometry |
 | 2026-12-01 | Game title: Lexinc                                                                                                 |
 
-## 14. Implementation status (as-built, 2026-12-01)
+## 14. Implementation status (as-built, 2026-12-07)
 
-> Sections 0-13 record the original design intent. This section is the as-built record for the
-> current working tree (HEAD `1bd5ae6`, 2026-12-01) and is authoritative wherever it differs.
-> Verified against `src/engine/state.ts`, `src/engine/board.ts`, `src/engine/rng.ts`,
-> `src/engine/upgrades.ts`, `src/App.vue`, `src/components/DebugPanel.vue`, and the Vitest suite.
-> Test status at the time of writing: **62/62 tests pass** (typecheck and build also pass).
-> Breakdown: 25 board tests (21 normalization vectors, 3 scoring, 1 letter) + 5 board helpers
-> + 2 copy-format + 21 normalize vectors + 1 prestige + 3 save/offline + 2 solvability
-> + 3 upgrade-cost cases = 62.
+> Sections 0-13 record the initial design intent and may evolve with the user's current direction.
+> This section summarizes current implementation behavior as of 2026-12-07.
+> The engine composition root is `src/engine/state.ts`; domain logic is split across `src/engine/`.
+> Node 20 validation for the current L1 progression changes: typecheck, lint, build, and 100 tests pass.
 
 ### 14.1 Milestone status
 
 | ID | Milestone | Status | As-built notes |
 | --- | --- | --- | --- |
 | M0 | Project setup | done | Node >=18, Vite 5.4, Vue 3.5, TS 5.9, Tailwind 3.4, Vitest 1.6, ESLint/Prettier, git |
-| M1 | Engine skeleton | done | `break_infinity.js` points, `requestAnimationFrame` delta ticker, Pinia store, v1 save/load, base64 export/import, 8h offline cap |
+| M1 | Engine skeleton | done | `break_infinity.js` points, `requestAnimationFrame` delta ticker, Pinia store, v2 save/load, base64 export/import, 4h offline cap |
 | M2 | Dictionary pipeline | done | `normalize.mjs`, clean 425,950 / extra 61,378, `verify:dict` PASS, 21 normalization vectors |
-| M3 | Active Board | done | Weighted Scrabble bag, exact solvability with planting fallback, select/deselect, Submit, scoring, Copy letters, fixed 480x480 board, gapless CSS grid, wired tile/frame/background art |
-| M4 | Upgrades and shop | partial | 5 visible and wired: grid, tileValue, lengthMult, idleGrids, idleSpeed. `reroll` and `wildcard` are defined but hidden and unwired |
-| M5 | Idle side | done (numeric) | 1-8 simulated mini-grids, per-grid intelligence 0-5, idle speed, Pages idle automation. No rendered mini-grid boards; output is a formula |
-| M6 | First prestige (Publish) | done | Threshold 500 points, Pages = floor(log10(points+1)), reset/keep rules, 3 Pages upgrades including Unabridged Dictionary |
-| M7 | Polish | done | Offline progress (8h cap), stats (codex / totalWords / longestWord), event-driven autosave, base64 export/import, `?debug` panel, 9 achievements tracked |
-| M8 | Meta layer (build label) | partial | Shards, challenge mode, daily seeded board, achievements, auto-solver stubs, seeded RNG module, per-grid intelligence, art wiring, Enter-to-submit, reduced cost curves. This is **not** design section 7 Layer 2; Layers 2-5 are not built |
+| M3 | Active Board | done | Weighted letter bag, solvability fallback, keyboard/click selection, scoring, 8-second word combos, copied letters, and board art |
+| M4 | Upgrades and shop | done | Point upgrades reveal progressively; grid, tile value, length, idle, reroll, and wildcard effects are wired |
+| M5 | Idle side | done | 1-8 simulated mini-grids, intelligence-scaled board/word previews, idle speed, Shard bonuses, Pages automation |
+| M6 | First prestige (Publish) | done | Shard-tree Page Press gate, 2,000-point base threshold with 1.4x growth, persistent Pages loop, reset/keep rules, four Pages upgrades |
+| M7 | Polish | done | Offline progress (4h cap at 50%), stats, event-driven autosave, v2 base64 import/export, `?debug` panel, tiered achievements |
+| M8 | Meta layer (build label) | partial | Persistent Shard node tree boosts L0 and gates Layer 1; challenge mode, daily seeded board, achievements, and auto-solver stubs. This is **not** design section 7 Layer 2; Layers 2-5 are not built |
 
 ### 14.2 Verified gameplay numbers
 
-- **Publish:** threshold starts at **2,000 points** and grows by **1.4x per publish**. Pages gained = `max(1, floor(sqrt(points / 800)))`.
-- **Scoring:** `(sum of tile values + tileValueLevel * length) * length^(1.3 + 0.1 * lengthLevel) * categoryMult * pagesMultiplier`, where `categoryMult` is 1.5 only for raw-only words when the raw dictionary is unlocked, and `pagesMultiplier = 1 + 0.5 * multiplierLevel`.
+- **Publish:** requires the Shard tree's Page Press node; threshold starts at **2,000 points** and grows by **1.4x per publish**. Pages gained = `max(1, floor(basePages * pageYieldMultiplier)) + pageGainLevel`, where `basePages = max(1, floor(sqrt(points / 800)))`.
+- **Scoring:** `(sum of tile values + tileValueLevel * length) * length^(1.3 + 0.1 * lengthLevel) * categoryMult * pagesMultiplier * shardWordMultiplier * comboMultiplier`. `comboMultiplier` has an 8-second chain cutoff and caps at x1.7.
+- **Combo details:** each linked submission adds 5% up to a 50% streak bonus; a new unique word adds 10%; repeating the exact word or matching the previous length adds 5%; increasing length adds 10%. Only the highest applicable length/repeat bonus is used.
 - **Tile values:** A1 B3 C3 D2 E1 F4 G2 H4 I1 J8 K5 L1 M3 N1 O1 P3 Q10 R1 S1 T1 U1 V4 W4 X8 Y4 Z10.
 - **Points upgrade cost:** `floor(base * growth^level)`.
-- **Balance simulation:** the 7-day reference run reaches first Publish at 15.5 active minutes, 12 total publishes, and unlocks Unabridged by day 7. This is intentionally faster than the original pacing estimate.
+- **Balance simulation:** with one challenge/day, one daily word/day, and four words per 30-second active interval (7.5-second combo cadence), the current 5-day runs complete L0 and L1 by day 5 at both 4 and 6 active hours/day. First Publish is estimated at 3.1 active minutes. This synthetic run is a tuning target, not measured player pacing.
 
 | Upgrade | Base | Growth | Effect | In shop |
 | --- | ---: | ---: | --- | --- |
-| grid | 10 | 1.5 | Advance the active board one step | yes |
-| tileValue | 100 | 3.0 | +1 base tile value per letter per level | yes |
+| grid | 50 | 1.55 | Advance the active board one step | yes |
+| tileValue | 200 | 3.0 | +1 base tile value per letter per level | yes |
 | lengthMult | 500 | 5.0 | +0.1 to the length exponent per level | yes |
 | idleGrids | 50 | 2.0 | +1 idle mini-grid, capped at 8 | yes |
 | idleSpeed | 500 | 2.5 | Idle speed multiplier `1 + 0.25 * level` | yes |
-| reroll | 500 | 3.5 | Reduces the manual shuffle cooldown | yes |
+| reroll | 500 | 2.5 | Reduces the manual shuffle cooldown | yes |
 | wildcard | 1,000 | 4.0 | Adds wildcard tiles, up to a 12% roll chance | yes |
 
 - **Idle income (per grid):** `0.5 * (1 + 0.2 * intelligenceLevel) * speed * dt`, where `speed = 1 + 0.25 * idleSpeedLevel`. The per-grid sum is then multiplied by `(1 + 0.5 * idleAutomationLevel)` and by `(1 + 0.5 * multiplierLevel)`.
   - Base is therefore **0.5 points/s per grid** at intelligence 0 and speed 1x, not 1/s. See 14.8.
-  - Intelligence is per grid, range 0-5. Cost to raise grid index `i` from level `L` is `800 * 2.3^L * (i + 1)` points.
+  - Intelligence is per grid, range 0-5. Cost to raise grid index `i` from level `L` is `800 * 2^L * (i + 1)` points before Shard discounts.
   - `MAX_IDLE_GRIDS = 8`. This is the idle-grid cap; the active board cap is separate (12x12).
 - **Active grid growth:** 2x2 up to 12x12 in 30 steps, rows never decrease. Starts `2x2, 2x3, 2x4, 3x3, 3x4, 3x5, 4x4, ...` and ends at `12x12`.
 - **Offline:** on `load()`, idle income is calculated for at most 4 hours at 50% rate. `importSave()` applies no offline time.
-- **Save schema:** `v: 1` in `localStorage["lexinc-save"]` and in base64 exports.
+- **Save schema:** `v: 2` in `localStorage["lexinc-save"]` and base64 exports. Purchased Shard node IDs are stored in `shardNodes`; v1 saves migrate with an empty node set and retain Layer 1 access when they already have Pages/publishes.
 
 | Pages upgrade | Base | Growth | Effect |
 | --- | ---: | ---: | --- |
+| pageGain | 1 | 2.0 | +1 Page gained per Publish per level |
 | multiplier | 3 | 1.6 | `pagesMultiplier = 1 + 0.5 * level` (applies to word scores and idle) |
 | idleAutomation | 4 | 1.6 | Idle income x `(1 + 0.5 * level)` |
 | unabridged | 10 | 1 | One-time: unlocks the raw dictionary; cost becomes Infinity at level 1 |
@@ -345,10 +343,14 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 ### 14.3 Implemented and wired
 
 - **Active Board:** click to select/deselect in any order (no adjacency), click order builds the word, Submit button or **Enter** submits. Invalid words do nothing and keep the selection. Clear empties the selection. Used tiles are replaced from the bag; the board regenerates if no 2-letter word remains.
+- **Word combos:** each valid word scores with a combo multiplier. A combo continues when the next word is submitted within 8 seconds; unique words, repeated words, same-length runs, and increasing lengths contribute different bonuses. The multiplier caps at x1.7 and resets on Publish/mode changes.
 - **Copy letters:** `RxC:lowercaseletters`, row-major; `.` is omitted and `?` is preserved as a wildcard placeholder (no wildcard tiles are generated today).
 - **Solvability:** `generateBoard` tries up to 100 random boards, checking all ordered tile pairs against the active dictionary; if none succeed, it plants a sampled 2-4 letter word at the front. Challenge "no-e" boards make up to 50 attempts and then map any remaining E to A.
-- **Prestige (Publish):** resets points, board size, score upgrades, idle grids and per-grid intelligence to 2x2 / 0 / 1 / [0]; keeps Pages, Pages upgrades, raw unlock, codex/stats, shards, achievements. Sets `layer = 1`.
-- **Shards:** daily first submission grants +1; completing a challenge grants +5. `spendShards` exists but has no UI or sink.
+- **Prestige (Publish):** resets points, board size, score upgrades, idle grids and per-grid intelligence to 2x2 / 0 / 1 / [0]; keeps Pages, Pages upgrades, raw unlock, codex/stats, Shards, purchased Shard nodes, and achievements. Sets `layer = 1`.
+- **L1 gate and Shard tree:** 30 persistent nodes cost 65 Shards total. The Primer/Wordcraft/Reading Room/Page Press gateway costs 7 Shards. Four seven-tier branches then multiply word output, idle income, Page yield, and reduce L0 point-upgrade costs. The full tree reaches about x4.3 word points, x3.9 idle income, x3.9 Page yield, and 49% lower L0 point-upgrade costs.
+- **Pages:** the L1 prestige currency; Printing Press adds +1 Page per Publish per level, while Page Multiplier and Idle Automation accelerate L0 output and future Pages.
+- **Shards:** daily first submission grants +1; challenges grant +5; each Publish grants +1; achievements add one-time bonuses. Shards are spent on persistent node upgrades.
+- **Combos:** valid-word streaks continue for 8 seconds. New unique words, exact repeats, same-length sequences, and increasing lengths add distinct bonuses; the multiplier caps at x1.7 and resets on Publish or mode changes.
 - **Challenges:** `startChallenge` defaults to "no-e". Restrictions are parsed heuristically from the mode id (no-e, max-3). `completeChallenge` grants the reward and clears the mode.
 - **Daily:** `startDaily` sets a `dailySeedFor(today)` seed (`yyyy*10000 + mm*100 + dd`) and generates a seeded board with `mulberry32`; the first valid submission claims +1 shard.
 - **Achievements:** 9 ids are tracked (word length 10/15/20, first prestige, raw unlock, first word, first shard, daily complete, challenge complete) and persisted in the save.
@@ -356,12 +358,13 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 - **RNG:** `src/engine/rng.ts` provides `mulberry32`, `dailySeedFor`, `hashSeed` and aliases. It seeds the **daily board only**; general board generation and tile refills use `Math.random`.
 - **Debug:** `?debug` shows time skip (+1 min / +1 hour), +1000 points, unlock all upgrades, reset save, and a word checker.
 - **Art:** `bg_main.png` (1920x1080) with a `bg-black/50` overlay, `frame_board.svg` as an absolute board overlay, tile edge SVGs for normal/selected/hover/disabled, and `favicon.svg` linked from `index.html`.
+- **L1 visuals/audio:** Pages use an amber archival panel and inline book art; Page upgrades use a distinct page chime and the Page Press gateway uses an ascending unlock chord.
 
 ### 14.4 Not implemented, partial, or stubbed
 
 - **Layers 2-5 do not exist.** `layer` is initialized to 0 and set to exactly 1 on prestige; it is never incremented. Layers 2 (Adventure), 3 (Library), 4 (Tile Forge) and 5 (Multiverse) from section 7 are design only.
 - **Auto-solver / auto-submit are no-op stubs.** The buttons are shown only when `layer >= 5`, but `layer` never reaches 5 in normal play, so the gate is unreachable without an imported/debug save.
-- **Reroll and wildcard** upgrades are hidden from the shop and their effects are not wired. As a result no wildcard (`?`) tiles are produced.
+- **Reroll and wildcard** are progressively unlocked point upgrades with wired cooldown and tile-refill effects.
 - **Achievements UI is incomplete/missing as designed.** A bare list is rendered in the idle panel with unlocked rows tinted emerald, but there are no toasts/modals/notifications, and the list glyphs are placeholder `?` in both states, so unlocked state is only conveyed by color.
 - **Web Worker dictionary loading is not done.** Clean (and, on unlock, extra) dictionaries are fetched and parsed on the main thread.
 - **Clean board toggle** is a UI-only checkbox; it does not disable effects or change rendering.
@@ -371,7 +374,7 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 - **Raw dictionary after reload:** `load()` sets `rawUnlocked` and calls `dict.unlockRaw()`, but does not fetch `extra.txt`; `unlockRaw()` early-returns when already unlocked. Raw-only words can therefore stay invalid after a reload until `extra.txt` is loaded by a fresh unlock/import path.
 - **Tile types (silver/gold/bronze/wild)** exist only as SVG assets. Tiles are plain letter strings; there is no tile-type data model, no special-tile scoring, and those four edge SVGs are unused.
 - **"Buy new grid" (`buyIdleGrid`)** adds an idle grid without deducting points, while the shop "Idle Grids" upgrade charges points. Both stop at 8.
-- **`upgrades.ts` `UPGRADE_DEFS` is stale.** It still lists the old bases/growths (10/2.5, 25/3, 50/4, ...). Pricing uses `state.ts` `cost()`, so the shop is correct; the definitions are unused for pricing.
+- **Upgrade definitions:** `BALANCE.costs` is the live source of truth, and exported `UPGRADE_DEFS` reads its point-upgrade curves from that table.
 - **`board.ts` is a parallel helper module, not the live logic.** Its `scoreWord` applies the 1.5 raw bonus whenever `rawUnlocked` (not only to raw-only words), and its `hasValidWord` only checks for a vowel. The live store uses its own `scoreWord`/`hasAnyWord`.
 
 ### 14.5 Art assets
@@ -406,7 +409,7 @@ There is no `docs/ART_ASSETS.md` in this tree; the README's "(if present)" is ac
 | 2026-12-01 | Active grid growth 2x2 -> 12x12 in 30 steps, rows never decrease |
 | 2026-12-01 | Enter submits the current selection |
 | 2026-12-01 | Daily board seeded by `yyyy*10000 + mm*100 + dd` via `mulberry32` |
-| 2026-12-01 | Save schema v1; `migrateSave` only normalizes `v < 1` to 1 |
+| 2026-12-07 | Save schema v2 adds persisted Shard node IDs and migrates v1 saves |
 | 2026-12-01 | Art wired: background + overlay, board frame, four tile edges, favicon |
 | 2026-12-01 | Clean board remains a UI-only checkbox |
 | 2026-12-01 | No manual shuffle; solvability is enforced by generation + post-submit regeneration |
@@ -424,5 +427,5 @@ There is no `docs/ART_ASSETS.md` in this tree; the README's "(if present)" is ac
 | Shuffle button | Old D2: 5s cooldown shuffle | No shuffle control; automatic regeneration only | Documented as absent |
 | Grid cap wording | "max 8" vs "cap 12x12" | Idle grids max 8; active board max 12x12 | Documented separately |
 | M8 | Section 11: "Layer 2 onward" | Build M8 delivered meta features, not Layer 2 | Documented; Layers 2-5 unbuilt |
-| `upgrades.ts` | Older bases/growths | `UPGRADE_DEFS` stale; `state.ts` `cost()` is authoritative | Documented actual; stale defs flagged |
+| `upgrades.ts` | Older bases/growths | `UPGRADE_DEFS` now sources point-upgrade curves from `BALANCE.costs` | Documented live source of truth |
 | `board.ts` scoring | - | Raw bonus applied to all words when `rawUnlocked`; live store applies it only to raw-only words | Flagged as helper-only divergence |

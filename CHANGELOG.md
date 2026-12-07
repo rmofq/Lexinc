@@ -7,6 +7,11 @@
 - Animated idle-grid previews with intelligence-scaled board and word activity
 - Keyboard letter selection and backspace deselection for the active board
 - Grouped, tiered achievements with one-time resource rewards
+- Persistent 30-node Shard tree with L0 bonuses and a Page Press gate to Layer 1
+- Printing Press Pages upgrade for additional Pages on each Publish
+- Add timed word combos for unique words, length runs, and repeat streaks
+- Archival Layer 1 visuals and dedicated Page Press/Pages upgrade sounds
+- Eight-second word combos for unique words, repeats, same-length runs, and increasing lengths
 
 ### Changed
 - Reduced board footprint, enlarged interface text, refreshed panel typography, and added tile-selection sound
@@ -14,6 +19,7 @@
 - Round displayed costs and balances, using engineering notation from one billion
 - Run Windows installer and executable builds for published releases, not pull requests
 - Keep a starter board visible while a fresh save initializes and reveal upgrades progressively
+- Rebalance grid growth, tile value, idle intelligence, and reroll costs
 
 ### Fixed
 - Board no longer starts empty (dictionary worker errors now propagate, allowing fallback loading)

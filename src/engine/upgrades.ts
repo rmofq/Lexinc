@@ -1,4 +1,6 @@
 // Upgrades and cost curves.
+import { BALANCE } from "./balance";
+
 export interface Upgrade {
   id: string;
   name: string;
@@ -15,17 +17,16 @@ export function costCurve(base: number, growth: number, level: number): number {
 }
 
 export const UPGRADE_DEFS = [
-  { id: "grid", name: "Grid Growth", desc: "Grow the active board", base: 10, growth: 2.5 },
-  { id: "tileValue", name: "Tile Value", desc: "+1 base tile value", base: 25, growth: 3 },
+  { id: "grid", name: "Grid Growth", desc: "Grow the active board", ...BALANCE.costs.grid },
+  { id: "tileValue", name: "Tile Value", desc: "+1 base tile value", ...BALANCE.costs.tileValue },
   {
     id: "lengthMult",
     name: "Length Multiplier",
     desc: "+0.1 length exponent",
-    base: 50,
-    growth: 4,
+    ...BALANCE.costs.lengthMult,
   },
-  { id: "reroll", name: "Free Re-roll", desc: "Re-roll board (cooldown)", base: 100, growth: 5 },
-  { id: "wildcard", name: "Wildcard Chance", desc: "+1% wildcard tiles", base: 200, growth: 6 },
-  { id: "idleGrids", name: "Idle Grids", desc: "+1 mini-grid", base: 50, growth: 2 },
-  { id: "idleSpeed", name: "Idle Speed", desc: "Idle grids tick faster", base: 75, growth: 2.5 },
+  { id: "reroll", name: "Free Re-roll", desc: "Re-roll board (cooldown)", ...BALANCE.costs.reroll },
+  { id: "wildcard", name: "Wildcard Chance", desc: "+1% wildcard tiles", ...BALANCE.costs.wildcard },
+  { id: "idleGrids", name: "Idle Grids", desc: "+1 mini-grid", ...BALANCE.costs.idleGrids },
+  { id: "idleSpeed", name: "Idle Speed", desc: "Idle grids tick faster", ...BALANCE.costs.idleSpeed },
 ];
