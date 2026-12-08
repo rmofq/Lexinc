@@ -4,12 +4,30 @@
       <h2 class="font-bold text-[clamp(1rem,4vw,1.5rem)]">
         <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{ cols }})
       </h2>
-      <label class="text-[clamp(0.75rem,3vw,1rem)] flex items-center gap-2">
-        <input v-model="cleanBoard" type="checkbox"> Clean board
-      </label>
-      <button class="text-[clamp(0.75rem,3vw,1rem)] px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 touch-target" @click="toggleFullscreen" title="Fullscreen">
-        ⛶
-      </button>
+      <div class="flex items-center gap-2">
+        <label class="text-[clamp(0.75rem,3vw,1rem)] flex items-center gap-2">
+          <input v-model="cleanBoard" type="checkbox"> Clean board
+        </label>
+        <div class="flex items-center gap-1">
+          <button
+            v-for="l in layerButtons"
+            :key="l.id"
+            class="px-2 py-1 rounded text-[clamp(0.7rem,2.5vw,0.8rem)] font-semibold touch-target transition"
+            :class="[
+              l.id === layer ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30' : '',
+              l.locked ? 'bg-slate-600/50 text-slate-400 cursor-not-allowed' : 'bg-slate-700 hover:bg-slate-600 text-slate-100'
+            ]"
+            :disabled="l.locked"
+            :title="l.locked ? 'Locked — complete previous layers' : `Switch to Layer ${l.id}`"
+            @click="switchLayer(l.id)"
+          >
+            {{ l.locked ? '?' : `L${l.id}` }}
+          </button>
+        </div>
+        <button class="text-[clamp(0.75rem,3vw,1rem)] px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 touch-target" @click="toggleFullscreen" title="Fullscreen">
+          ⛶
+        </button>
+      </div>
     </header>
     <div v-if="comboStatus.bonusPercent > 0" class="combo-notification mb-2 px-3 py-1 rounded-lg bg-cyan-900/40 border border-cyan-400/30 text-cyan-300 text-sm font-mono text-center shadow-lg animate-fade-in">
       Combo +{{ comboStatus.bonusPercent }}% · {{ comboStatus.streak }}-chain
@@ -88,8 +106,7 @@
               <div class="font-mono text-right text-cyan-300">{{ idleRatePerSec.toFixed(1) }}</div>
             </div>
             <div class="border-t border-slate-700 pt-2 space-y-1 text-[clamp(0.75rem,2.5vw,0.875rem)]">
-            <p v-if="!l1Unlocked" class="text-violet-300">Unlock Page Press in Shard Tree for Layer 1</p>
-            <p v-else class="text-amber-200/80">L1 / Next Publish: {{ formatNumber(publishThreshold) }} pts → +{{ formatNumber(nextPages) }} Pages</p>
+            <p v-if="l1Unlocked" class="text-amber-200/80">L1 / Next Publish: {{ formatNumber(publishThreshold) }} pts → +{{ formatNumber(nextPages) }} Pages</p>
             <p v-if="comboStatus.bonusPercent > 0" class="text-cyan-200 font-semibold">Combo +{{ comboStatus.bonusPercent }}% / {{ comboStatus.streak }}-chain / {{ Math.ceil(comboStatus.remainingMs / 1000) }}s</p>
             <p class="text-slate-400">Words: {{ totalWords }} | Longest: {{ longestWord || "—" }} | Codex: {{ codex.size }}</p>
             <p class="text-slate-400">Grid: {{ rows }}x{{ cols }} ({{ rows * cols }} tiles)</p>
@@ -254,8 +271,35 @@ const cleanBoard = computed({
   get: () => props.cleanBoard,
   set: (value: boolean) => emit("update:cleanBoard", value),
 });
-
 const theme = computed(() => layerThemeFor(layer.value));
+
+const layerButtons = computed(() => {
+  const maxLayer = 5;
+  const buttons = [];
+  for (let l = 0; l <= maxLayer; l++) {
+    if (l === 0) {
+      buttons.push({ id: 0, locked: false });
+    } else if (l === 1) {
+      buttons.push({ id: 1, locked: !l1Unlocked.value });
+    } else {
+      // Only show next locked layer as "?"
+      const prevUnlocked = l === 2 ? l1Unlocked.value : false; // L2+ not implemented yet
+      buttons.push({ id: l, locked: !prevUnlocked });
+    }
+  }
+  return buttons;
+});
+
+function switchLayer(targetLayer: number) {
+  if (targetLayer === 0) {
+    game.layer = 0;
+  } else if (targetLayer === 1 && l1Unlocked.value) {
+    game.layer = 1;
+  }
+  // L2+ not implemented yet
+  playSound("purchase");
+}
+
 const showBreakdown = ref<number | null>(null);
 const isFullscreen = ref(false);
 function toggleBreakdown(i: number) { showBreakdown.value = showBreakdown.value === i ? null : i; }
