@@ -127,14 +127,17 @@
         class="flex items-center gap-2 text-sm mt-1"
       >
         <span>Grid {{ i + 1 }}: intelligence Lv {{ lvl }}</span>
-        <button
-          v-if="points.gte(costGridIntelligence(i))"
-          class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
-          :disabled="lvl >= 5"
-          @click="upgradeGridIntelligence(i)"
-        >
-          Upgrade intelligence - cost {{ formatNumber(costGridIntelligence(i)) }}
-        </button>
+        <transition name="fade" mode="out-in">
+          <button
+            v-if="points.gte(costGridIntelligence(i))"
+            key="intel-btn-{{ i }}"
+            class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
+            :disabled="lvl >= 5"
+            @click="upgradeGridIntelligence(i)"
+          >
+            Upgrade intelligence - cost {{ formatNumber(costGridIntelligence(i)) }}
+          </button>
+        </transition>
       </div>
       <button
         v-if="game.isUpgradeUnlocked('idleGrids')"
@@ -581,5 +584,11 @@ function autoSubmit() {
   .idle-word-bubble {
     animation-duration: 7s;
   }
+}
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
 }
 </style>
