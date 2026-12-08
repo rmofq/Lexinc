@@ -187,10 +187,10 @@ Working names; the right-side Active Board persists through all of them.
 | ----- | ---------- | --------------------------------------------------------------------------------------- | ------------------------ | ------------------------ |
 | 0     | Start      | Points from words, grid growth, idle grids                                              | n/a                      | n/a                      |
 | 1     | Publish    | Pages currency, permanent multipliers, idle automation, Unabridged Dictionary milestone | Points, grid, idle grids | Pages and their upgrades |
-| 2     | Adventure  | Attack button, enemies with HP, bosses, loot                                            | Layer 1 progress         | Pages                    |
-| 3     | Library    | Word Codex: every unique word recorded permanently, collection bonuses, records         | Combat progress          | Codex                    |
-| 4     | Tile Forge | Per-letter upgrades (A to Z each has a level), enchanted and special tiles              | Library bonuses          | Forge                    |
-| 5     | Multiverse | New dictionaries or alphabets, challenge runs                                           | Almost everything        | Meta currency            |
+| 2     | Adventure  | Fight fictional characters from planet books; weapons gained and upgraded here          | Layer 1 progress         | Pages                    |
+| 3     | Library    | History of fights (lore/collection); gameplay designed later                            | Combat progress          | Codex                    |
+| 4     | Tile Forge | Upgrade weapons gained in L2; stronger enemies in L2; expands L2 and L3                 | Library bonuses          | Forge                    |
+| 5     | Multiverse | Conquer planets; each planet has its own L1–L4 layer with different vocab               | Almost everything        | Meta currency            |
 
 Pacing target (current L0/L1 sim): first Publish around 3 minutes after Shard-gate setup, with all L0/L1 upgrades achievable by day 5 at 4-6 active hours/day. Layers 2+ are intentionally left for later pacing passes.
 
@@ -200,38 +200,23 @@ Layer 1 is the Publish/Pages loop. The persistent 30-node Shard tree is the L0 g
 
 ### 7.2 Layer 2: Adventure (outline)
 
-- Words deal damage instead of (or as well as) points. Damage = word score x a combat multiplier. **(draft)**
-- Enemies have HP that scales by stage; bosses end zones; defeats drop loot.
-- Idea: enemy weakness letters give bonus damage, which rewards word variety.
-- Idle grids act as allies that attack on their own.
-- Details are deliberately not specified yet.
+Fight fictional characters from books associated with planets in Layer 5. Each planet is a book written by another author; the characters in that book are the ones you fight. Weapons are gained during fights and can be upgraded in Layer 4, then used to fight stronger enemies in L2. Details of combat mechanics are deliberately not specified yet.
 
 ### 7.3 Layers 3 to 5 (outline only)
 
-- **Library:** the dictionary has ~100k+ words (clean + raw), so collection never runs out. Collection milestones give bonuses.
-- **Tile Forge:** 26 letter upgrades, special tiles (bronze/silver/gold), enchantments.
-- **Multiverse:** new dictionaries or alphabets, challenge runs with permanent rewards.
+- **Library:** collection based on fight history — every fight you do is recorded as lore. The books collection follows your L2 fights. Gameplay designed later.
+- **Tile Forge:** upgrade the weapons gained in L2. Upgraded weapons let you fight stronger enemies in L2. Expands L2 and L3.
+- **Multiverse:** conquer planets. Each planet has its own L1–L4 layer with the same concept but different vocabulary/vibe based on the planet's book. This is a huge content upgrade.
 
 ### 7.4 Layer 5: Multiverse — Planet System (design notes)
 
-Each planet is a distinct ruleset/conquerable node. The player travels to a planet, completes its challenge, and gains a permanent reward. Planet inhabitants may appear as lore hints or allies in the later Battle layer.
+Each planet is a book by another author. Conquering a planet unlocks its L1–L4 layer (Start → Publish → Adventure → Tile Forge), with the same core concept but different vocabulary per planet. Planet inhabitants are the fictional characters you fight in L2.
 
-| Planet | Core Mechanic | Example |
-|--------|---------------|---------|
-| **Consonantia** | Bonus points for all-consonant words (no A/E/I/O/U). Y counts as consonant. | "CRYPT", "GLYPH", "RHYTHM" score 2x. |
-| **Cipher Shift** | Only words that are Caesar ±1 from a dictionary entry are valid. Shift is +1 (next letter) or -1 (prev letter), wrapping A↔Z. | Dictionary has "RAY" → valid words: "SBZ" (+1) or "QZX" (-1). Each run picks a shift direction. |
-| **Pluralis** | Only plural nouns valid (ending in S, ES, IES, etc.). Dictionary filtered for plural forms. | "CATS", "BOXES", "FLIES" valid; "CAT" invalid. |
-| **Adjectiva** | Only adjectives valid. Requires POS-tagged dictionary or heuristic (ends in -ED, -ING, -ABLE, -OUS, -IVE, -AL, -FUL, -LESS, -ISH, -Y). | "BRIGHT", "SWIFT", "HAPPY", "ANCIENT". |
-| **Nominus** | Only nouns valid. Heuristic: capitalized in raw dict, or ends in -TION, -NESS, -MENT, -ITY, -ER, -OR, -IST. | "KNOWLEDGE", "TRAVELER", "FREEDOM". |
-| **Chroma** | Only color words valid. Fixed curated list (~150 names: RED, CRIMSON, AZURE, VERDANT, OCHRE, etc.). | "CERULEAN", "AMBER", "VIOLET", "SABLE". |
-| **Vowelara** | Only words with ≥50% vowels. Complement to Consonantia. | "AUDIO", "QUEUE", "OUIJA", "EULOGY". |
-| **Palindromia** | Only palindromes valid. | "LEVEL", "RADAR", "CIVIC", "MADAM", "RACECAR". |
-| **Anagramia** | Only words that are anagrams of other dictionary words valid. | "LISTEN" ↔ "SILENT", "CARE" ↔ "RACE". |
-| **Primeval** | Only words from Old English / Germanic roots (no Latin/Greek loans). Heuristic: no -TION, -ABLE, -IVE, -OUS endings. | "HEART", "STONE", "WOLF", "BREAD". |
+**Conquest flow:** Arrive at planet → board generates with planet's constraint active → submit valid words to fill a progress bar → conquer → unlock permanent reward. Each conquered planet adds its own L1–L4 layer with planet-specific vocabulary.
 
-**Conquest flow:** Arrive at planet → board generates with planet's constraint active → submit valid words to fill a progress bar → conquer → unlock permanent reward (e.g., Consonantia grants +10% points for all-consonant words globally; Cipher Shift grants a "Shift Cipher" artifact for challenge runs).
+**Lore hooks:** Each planet has an inhabitant species (e.g., **Consonantia** → *Glyph Wardens*; **Cipher Shift** → *Shiftlings*; **Pluralis** → *The Many*; **Chroma** → *Prism Weavers*). These species appear as the fictional characters you fight in L2.
 
-**Lore hooks:** Each planet has an inhabitant species (e.g., **Consonantia** → *Glyph Wardens*; **Cipher Shift** → *Shiftlings*; **Pluralis** → *The Many*; **Chroma** → *Prism Weavers*). These may appear as allies, enemy types, or narrative logs in Layer 6+ Battle layer.
+There is no separate Layer 6+ Battle layer. Instead, each conquered planet in Layer 5 provides its own L1–L4 progression (Start, Publish, Adventure/Tile Forge) with planet-specific vocabulary.
 
 ## 8. Meta features
 
@@ -300,11 +285,12 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 | 2026-12-01 | Normalization: drop `'s` entries; strip apostrophes, periods, hyphens; fold diacritics; `^[a-z]{2,45}$`; dedupe    |
 | 2026-12-01 | Copy format `RxC:letters`, row-major, `?` wildcard, `.` excluded                                                   |
 | 2026-12-01 | Helper calibrates to board corners so grid growth does not break calibration                                       |
-| 2026-12-01 | Stack: TypeScript, Vue 3, Vite, Pinia, Tailwind; break_infinity.js; engine separated from UI                       |
+| 2026-12-01 | Stack: TypeScript, Vue 3, Vite, Pinia, Tailwind; break_infinity.js; engine separated from UI |
 | 2026-12-01 | Overview of all layers now; detailed numbers one layer ahead                                                       |
 | 2026-12-01 | Debug tools built in from the start                                                                                |
 | 2026-12-01 | Art and image generation handled by a separate agent via `ART_ASSETS.md`; code renders all text and board geometry |
 | 2026-12-01 | Game title: Lexinc                                                                                                 |
+| 2026-12-08 | Layers 2–5 redesigned: L2 = fight fictional characters from planet books (weapons gained/upgraded in L4); L3 = fight history lore; L4 = upgrade weapons for stronger enemies in L2; L5 = conquer planets, each with its own L1–L4 layer and planet-specific vocab; no separate Layer 6+ Battle layer — each planet provides its own L1–L4 |
 
 ## 14. Implementation status (as-built, 2026-12-07)
 
@@ -443,10 +429,8 @@ There is no `docs/ART_ASSETS.md` in this tree; the README's "(if present)" is ac
 | Prestige threshold | Older code/notes used 1,000 | `canPrestige()` and exported `canPrestige` use `gte(500)` | Documented 500 |
 | Tile types | normal/silver/gold/bronze/wild | Only SVGs; tiles are strings; silver/gold/bronze/wild unused | Documented as assets-only; no tile-type system |
 | Achievements UI | "missing" | Bare list in `App.vue` with color state; no toasts/modals; glyphs are placeholder `?` | Documented as incomplete/missing as designed |
-| Layers 2-5 | Section 7 describes them | Not implemented; `layer` set to 1 and never incremented | Documented as not built; `layer >= 5` gate unreachable |
-| Auto-solver | Late unlock | No-op stubs; gate `layer >= 5` unreachable | Documented as stubs, effectively unreachable |
-| Shuffle button | Old D2: 5s cooldown shuffle | No shuffle control; automatic regeneration only | Documented as absent |
-| Grid cap wording | "max 8" vs "cap 12x12" | Idle grids max 8; active board max 12x12 | Documented separately |
-| M8 | Section 11: "Layer 2 onward" | Build M8 delivered meta features, not Layer 2 | Documented; Layers 2-5 unbuilt |
+| Layers 2-5 | Section 7 describes them | Not implemented; `layer` set to 1 and never incremented. L2 = fight fictional characters from planet books (weapons gained/upgraded in L4); L3 = fight history lore; L4 = upgrade weapons from L2 for stronger enemies; L5 = conquer planets, each with its own L1–L4 layer and planet-specific vocab | Documented as design-only; `layer >= 5` gate unreachable |
+| Auto-solver | Late unlock | No-op stubs; gate `layer >= 5` unreachable | Documented as stubs, effectively unreachable; L2–L5 not built so auto-solver not needed yet |
+| M8 | Section 11: "Layer 2 onward" | Build M8 delivered meta features, not Layer 2 | Documented; Layers 2–5 redesigned per 2026-12-08 notes; L2–L5 unbuilt |
 | `upgrades.ts` | Older bases/growths | `UPGRADE_DEFS` now sources point-upgrade curves from `BALANCE.costs` | Documented live source of truth |
 | `board.ts` scoring | - | Raw bonus applied to all words when `rawUnlocked`; live store applies it only to raw-only words | Flagged as helper-only divergence |
