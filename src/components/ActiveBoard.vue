@@ -1,13 +1,13 @@
 <template>
-  <section class="rounded-xl border border-slate-700 p-3 flex flex-col overflow-auto font-['Trebuchet_MS',sans-serif] hide-scrollbar" style="scrollbar-width: none">
+  <section class="rounded-xl border border-slate-700 p-3 flex flex-col font-['Trebuchet_MS',sans-serif]">
     <header class="flex items-center justify-between mb-3">
-      <h2 class="text-lg font-bold">
+      <h2 class="font-bold text-[clamp(1rem,4vw,1.5rem)]">
         <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{ cols }})
       </h2>
-      <label class="text-sm flex items-center gap-2">
+      <label class="text-[clamp(0.75rem,3vw,1rem)] flex items-center gap-2">
         <input v-model="cleanBoard" type="checkbox"> Clean board
       </label>
-      <button class="text-sm px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 touch-target" @click="toggleFullscreen" title="Fullscreen">
+      <button class="text-[clamp(0.75rem,3vw,1rem)] px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 touch-target" @click="toggleFullscreen" title="Fullscreen">
         ⛶
       </button>
     </header>
@@ -17,7 +17,7 @@
 
     <div class="flex flex-col md:flex-row gap-4">
       <div class="flex flex-col items-center gap-3 flex-1 min-w-0">
-        <div class="relative board-frame aspect-square w-full max-w-[360px] shrink-0 p-6 overflow-hidden rounded-3xl" :style="{ boxShadow: boardShadow }">
+          <div class="relative board-frame aspect-square w-full max-w-[min(360px,45vw)] shrink-0 p-6 overflow-hidden rounded-3xl" :style="{ boxShadow: boardShadow }">
           <div class="grid w-full h-full rounded-3xl p-2" :style="{
             gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
             gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
@@ -26,8 +26,7 @@
             <button
               v-for="(t, i) in tiles"
               :key="i"
-              class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
-              :style="{ fontSize: Math.max(12, Math.min(360 / cols, 360 / rows) * 0.55) + 'px' }"
+              class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')] text-[clamp(12px,4vw,28px)]"
               :class="
                 selected.includes(i)
                   ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]'
@@ -44,51 +43,51 @@
           <img v-if="!cleanBoard" src="/art/frames/frame_board.svg" class="absolute inset-0 w-full h-full pointer-events-none" alt="" />
         </div>
 
-        <div class="w-full max-w-[360px] flex flex-wrap justify-center gap-1.5 min-h-[52px]" aria-label="Selected tiles" aria-live="polite">
+        <div class="w-full max-w-[min(360px,45vw)] flex flex-wrap justify-center gap-1.5 min-h-[52px]" aria-label="Selected tiles" aria-live="polite">
           <button
             v-for="(tileIndex, position) in selected"
             :key="`${tileIndex}-${position}`"
-            class="flex h-14 min-w-12 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-3 text-2xl font-bold text-indigo-100 shadow-lg touch-target"
+            class="flex h-14 min-w-12 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-3 text-[clamp(1.5rem,5vw,2.5rem)] font-bold text-indigo-100 shadow-lg touch-target"
             @click="select(tileIndex)"
           >
             {{ tiles[tileIndex] }}
           </button>
-          <span v-if="!selected.length" class="text-slate-500 text-sm self-center">No tiles selected</span>
+          <span v-if="!selected.length" class="text-slate-500 text-[clamp(0.75rem,2.5vw,0.875rem)] self-center">No tiles selected</span>
         </div>
       </div>
 
-      <aside class="md:w-72 w-full flex flex-col gap-3 shrink-0">
+      <aside class="md:w-[min(288px,30vw)] w-full flex flex-col gap-3 shrink-0">
         <div class="flex flex-col gap-2">
           <div class="flex gap-2 flex-wrap">
-            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-indigo-700 disabled:opacity-40 text-sm touch-target" :disabled="!canShuffle" @click="shuffle">Shuffle</button>
-            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-slate-600 text-sm touch-target" @click="clear">Clear</button>
-            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-emerald-600 text-sm touch-target" @click="submit">Submit</button>
+            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-indigo-700 disabled:opacity-40 text-[clamp(0.875rem,3.5vw,1rem)] touch-target" :disabled="!canShuffle" @click="shuffle">Shuffle</button>
+            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-slate-600 text-[clamp(0.875rem,3.5vw,1rem)] touch-target" @click="clear">Clear</button>
+            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-emerald-600 text-[clamp(0.875rem,3.5vw,1rem)] touch-target" @click="submit">Submit</button>
           </div>
             <details class="group">
             <summary class="flex gap-2">
-              <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-slate-700 hover:bg-slate-600 text-sm touch-target" @click="copyLetters">Copy letters</button>
+              <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-slate-700 hover:bg-slate-600 text-[clamp(0.875rem,3.5vw,1rem)] touch-target" @click="copyLetters">Copy letters</button>
               <span class="text-xs text-slate-400 self-center">▼</span>
             </summary>
             <div class="mt-1 flex flex-col gap-1 pl-2 border-l border-slate-700">
-              <button class="w-full min-h-[44px] px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm touch-target" @click="exportSave">Export save</button>
-              <button class="w-full min-h-[44px] px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm touch-target" @click="importSave">Import save</button>
-              <button class="w-full min-h-[44px] px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm touch-target" @click="unlockRaw">Unlock Raw</button>
+              <button class="w-full min-h-[44px] px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-[clamp(0.875rem,3vw,0.9rem)] touch-target" @click="exportSave">Export save</button>
+              <button class="w-full min-h-[44px] px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-[clamp(0.875rem,3vw,0.9rem)] touch-target" @click="importSave">Import save</button>
+              <button class="w-full min-h-[44px] px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-[clamp(0.875rem,3vw,0.9rem)] touch-target" @click="unlockRaw">Unlock Raw</button>
             </div>
           </details>
         </div>
 
-        <div class="bg-slate-900/50 rounded-lg p-3 space-y-2">
-          <div class="grid grid-cols-2 gap-2 text-sm">
-            <div class="text-slate-400">Points</div>
-            <div class="font-mono text-right text-slate-100">{{ formatNumber(points) }}</div>
-            <div class="text-slate-400">Pages</div>
-            <div class="font-mono text-right text-slate-100">{{ formatNumber(pages) }}</div>
-            <div class="text-slate-400">Shards</div>
-            <div class="font-mono text-right text-slate-100">{{ formatNumber(shards) }}</div>
-            <div class="text-slate-400">Idle income/s</div>
-            <div class="font-mono text-right text-cyan-300">{{ idleRatePerSec.toFixed(1) }}</div>
-          </div>
-          <div class="border-t border-slate-700 pt-2 space-y-1 text-xs">
+          <div class="bg-slate-900/50 rounded-lg p-3 space-y-2">
+            <div class="grid grid-cols-2 gap-2 text-[clamp(0.875rem,3vw,1rem)]">
+              <div class="text-slate-400">Points</div>
+              <div class="font-mono text-right text-slate-100">{{ formatNumber(points) }}</div>
+              <div class="text-slate-400">Pages</div>
+              <div class="font-mono text-right text-slate-100">{{ formatNumber(pages) }}</div>
+              <div class="text-slate-400">Shards</div>
+              <div class="font-mono text-right text-slate-100">{{ formatNumber(shards) }}</div>
+              <div class="text-slate-400">Idle income/s</div>
+              <div class="font-mono text-right text-cyan-300">{{ idleRatePerSec.toFixed(1) }}</div>
+            </div>
+            <div class="border-t border-slate-700 pt-2 space-y-1 text-[clamp(0.75rem,2.5vw,0.875rem)]">
             <p v-if="!l1Unlocked" class="text-violet-300">Unlock Page Press in Shard Tree for Layer 1</p>
             <p v-else class="text-amber-200/80">L1 / Next Publish: {{ formatNumber(publishThreshold) }} pts → +{{ formatNumber(nextPages) }} Pages</p>
             <p v-if="comboStatus.bonusPercent > 0" class="text-cyan-200 font-semibold">Combo +{{ comboStatus.bonusPercent }}% / {{ comboStatus.streak }}-chain / {{ Math.ceil(comboStatus.remainingMs / 1000) }}s</p>
@@ -99,15 +98,15 @@
             <p v-if="dailyMode" class="text-cyan-400">Daily: {{ dailySeed }} {{ dailyClaimed ? "(claimed)" : "" }}</p>
           </div>
             <div class="border-t border-slate-700 pt-2 space-y-1">
-            <div v-if="bestWord" class="flex items-center justify-between text-xs font-semibold text-amber-300 mb-1">
+            <div v-if="bestWord" class="flex items-center justify-between text-[clamp(0.75rem,2vw,0.875rem)] font-semibold text-amber-300 mb-1">
               <span>Best word</span>
               <span class="font-mono">{{ formatNumber(bestWord.points) }}</span>
             </div>
-            <div v-if="bestWord" class="flex items-center justify-between gap-2 text-xs px-2 py-2 rounded bg-amber-900/20 border border-amber-500/30">
+            <div v-if="bestWord" class="flex items-center justify-between gap-2 text-[clamp(0.75rem,2vw,0.875rem)] px-2 py-2 rounded bg-amber-900/20 border border-amber-500/30">
               <span class="text-amber-200 truncate">{{ bestWord.word }}</span>
               <span class="font-mono text-right min-w-[40px] text-amber-400">{{ formatNumber(bestWord.points) }}</span>
             </div>
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-300 mb-1 mt-2">
+            <div class="flex items-center justify-between text-[clamp(0.75rem,2vw,0.875rem)] font-semibold text-slate-300 mb-1 mt-2">
               <span>Word History</span>
               <span>{{ wordHistory.length }}</span>
             </div>
@@ -115,7 +114,7 @@
               <div
                 v-for="(entry, i) in wordHistory"
                 :key="i"
-                class="flex items-center justify-between gap-2 text-xs px-2 py-2 rounded hover:bg-slate-800/50 cursor-pointer touch-target"
+                class="flex items-center justify-between gap-2 text-[clamp(0.75rem,2vw,0.875rem)] px-2 py-2 rounded hover:bg-slate-800/50 cursor-pointer touch-target"
                 @click="toggleBreakdown(i)"
               >
                 <span class="text-slate-200 truncate">{{ entry.word }}</span>
@@ -125,11 +124,11 @@
                 >{{ formatNumber(entry.points) }}</span>
                 <span
                   v-if="showBreakdown === i"
-                  class="text-xs text-slate-400 ml-2 whitespace-pre-wrap"
+                  class="text-[clamp(0.7rem,2vw,0.8rem)] text-slate-400 ml-2 whitespace-pre-wrap"
                 >{{ breakdownText(entry.breakdown) }}</span>
               </div>
             </div>
-            <p v-if="showBreakdown !== null" class="text-[10px] text-slate-500 mt-1">
+            <p v-if="showBreakdown !== null" class="text-[clamp(0.7rem,2vw,0.8rem)] text-slate-500 mt-1">
               (^ = to the power of)
             </p>
           </div>

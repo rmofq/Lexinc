@@ -1,5 +1,17 @@
 <template>
-  <div class="relative min-h-screen w-full overflow-hidden">
+  <div class="relative min-h-screen w-full">
+    <div
+      v-if="portrait"
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900 text-white p-6"
+    >
+      <h2 class="text-2xl font-bold mb-4">Rotate to Landscape</h2>
+      <p class="text-slate-300 text-center mb-8">
+        Please rotate your device to landscape orientation for the best experience.
+      </p>
+      <div class="w-64 h-36 border border-cyan-500/50 rounded flex items-center justify-center text-cyan-400 text-sm">
+        ↻ Landscape mode
+      </div>
+    </div>
     <div
       v-if="toast"
       class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-red-600 text-white"
@@ -23,7 +35,7 @@
       v-if="!cleanBoard"
       class="absolute inset-0 bg-black/50"
     />
-    <div class="relative z-10 h-full grid grid-cols-1 md:grid-cols-2 gap-2 p-2">
+    <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-2 p-2 max-w-[min(100vw,1400px)] mx-auto">
       <IdleSidePanel />
       <ActiveBoard
         v-model:clean-board="cleanBoard"
@@ -63,6 +75,10 @@ const ambient = ref(isAmbientOn());
 function onToggleAmbient() {
   toggleAmbient();
   ambient.value = isAmbientOn();
+}
+const portrait = ref(window.innerWidth < window.innerHeight);
+function onResize() {
+  portrait.value = window.innerWidth < window.innerHeight;
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -108,10 +124,12 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(() => {
   game.init();
   window.addEventListener("keydown", onKeydown);
+  window.addEventListener("resize", onResize);
   if (!isMuted()) toggleAmbient();
 });
 
 onUnmounted(() => {
   window.removeEventListener("keydown", onKeydown);
+  window.removeEventListener("resize", onResize);
 });
 </script>

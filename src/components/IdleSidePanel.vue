@@ -1,6 +1,6 @@
 <template>
   <section
-    class="rounded-xl border border-slate-700 p-3 flex flex-col gap-2 overflow-auto max-h-screen font-['Trebuchet_MS',sans-serif]"
+    class="rounded-xl border border-slate-700 p-3 flex flex-col gap-2 font-['Trebuchet_MS',sans-serif]"
   >
     <h2 class="text-xl font-bold font-['Georgia',serif]">
       Idle Side
