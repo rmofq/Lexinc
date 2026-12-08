@@ -10,7 +10,8 @@
         v-if="!l1Unlocked"
         class="px-3 py-1.5 rounded bg-slate-600/50 text-sm text-slate-400 cursor-not-allowed touch-target"
         :disabled="true"
-        title="Purchase 'Page Press' in the Shard Tree (Primer → Marginalia → Reading Lamp → Page Press) to unlock Publish"
+        title="Purchase 'Page Press' in the Shard Tree (Primer -> Marginalia -> Reading Lamp -> Page Press) to unlock Publish"
+        @click="emit('action-blocked', 'Unlock Page Press in Shard Tree: buy Primer -> Marginalia -> Reading Lamp -> Page Press (7 Shards total)')"
       >
         Prestige (Publish)
       </button>
@@ -19,6 +20,7 @@
         class="px-3 py-1.5 rounded bg-purple-600/50 text-sm text-purple-200 cursor-not-allowed touch-target animate-pulse"
         :disabled="true"
         :title="`Need ${formatNumber(pointsNeededForPublish)} more points to Publish`"
+        @click="emit('action-blocked', `Need ${formatNumber(pointsNeededForPublish)} more points to Publish`)"
       >
         Prestige (Publish)
       </button>
@@ -43,7 +45,7 @@
       <button
         v-if="!challengeMode"
         class="px-3 py-1 rounded bg-purple-600 text-sm"
-        @click="challengeSelected = challengeSelected ? null : 'challenges'"
+        @click="l1Unlocked ? (challengeSelected = challengeSelected ? null : 'challenges') : emit('action-blocked', 'Complete first Publish to unlock Challenges')"
       >
         Challenge
       </button>
@@ -66,7 +68,7 @@
       <button
         v-if="!challengeMode"
         class="px-3 py-1 rounded bg-cyan-600 text-sm"
-        @click="startDaily"
+        @click="l1Unlocked ? startDaily() : emit('action-blocked', 'Complete first Publish to unlock Daily')"
       >
         Daily
       </button>
@@ -182,7 +184,7 @@
             key="intel-btn-{{ i }}"
             class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
             :disabled="lvl >= 5"
-            @click="upgradeGridIntelligence(i)"
+            @click="lvl >= 5 ? emit('action-blocked', 'Max intelligence level (5) reached') : upgradeGridIntelligence(i)"
           >
             Upgrade intelligence - cost {{ formatNumber(costGridIntelligence(i)) }}
           </button>
@@ -192,7 +194,7 @@
         v-if="game.isUpgradeUnlocked('idleGrids')"
         class="mt-2 px-3 py-1 rounded bg-slate-600 disabled:opacity-40 text-sm"
         :disabled="idleGrids >= MAX_IDLE_GRIDS || points.lt(game.cost('idleGrids'))"
-        @click="buyIdleGrid"
+        @click="idleGrids >= MAX_IDLE_GRIDS ? emit('action-blocked', `Max idle grids (${MAX_IDLE_GRIDS}) reached`) : points.lt(game.cost('idleGrids')) ? emit('action-blocked', `Need ${formatNumber(game.cost('idleGrids') - points.toNumber())} more points`) : buyIdleGrid()"
       >
         Buy new grid - cost {{ formatNumber(game.cost("idleGrids")) }}
       </button>
@@ -216,7 +218,7 @@
           :key="u.id"
           class="text-left px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
           :disabled="!canBuy(u.id)"
-          @click="buy(u.id)"
+          @click="!canBuy(u.id) ? emit('action-blocked', `Need ${formatNumber(cost(u.id) - points.toNumber())} more points for ${u.name}`) : buy(u.id)"
         >
           {{ u.name }} (Lv {{ level(u.id) }}) - cost {{ formatNumber(cost(u.id)) }}
         </button>
@@ -268,7 +270,7 @@
           :key="u.id"
           class="l1-upgrade-button text-left px-2 py-1 rounded disabled:opacity-40 text-sm"
           :disabled="!canBuyPages(u.id)"
-          @click="buyPages(u.id)"
+          @click="!canBuyPages(u.id) ? emit('action-blocked', `Need ${formatNumber(pageCost(u.id) - game.pages.toNumber())} more Pages for ${u.name}`) : buyPages(u.id)"
         >
           <span class="block">
             {{ u.name }} (Lv {{ pageLevel(u.id) }}) - cost {{ formatNumber(pageCost(u.id)) }} Pages
@@ -333,6 +335,10 @@ import type { AchievementDefinition } from "../engine/achievements";
 import { formatNumber } from "../formatNumber";
 import ShardTree from "./ShardTree.vue";
 
+const emit = defineEmits<{
+  "action-blocked": [reason: string];
+}>();
+
 const game = useGame();
 const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, challengeReward, l1Unlocked } =
   storeToRefs(game);
@@ -345,7 +351,7 @@ const publishThreshold = computed(() => game.publishThreshold());
 
 const pointsNeededForPublish = computed(() => {
   if (l1Unlocked.value && !canPrestige.value) {
-    return Math.max(0, publishThreshold.value - points.value.toNumber());
+    return Math.max(0, publishThreshold.value - game.points.toNumber());
   }
   return 0;
 });
