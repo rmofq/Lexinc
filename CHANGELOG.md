@@ -1,6 +1,44 @@
 # Lexinc - Changelog
 
-## v0.1.4 - 2026-12-07
+## v0.1.6 - 2026-12-08
+
+### Added
+- Ambient background drone sound with toggle (top-right header button)
+- Combo notification banner above board (+X% · N-chain) with fade-in animation and combo sound
+- Pinned "Best word" entry above word history sidebar
+- Challenge selection modal with 8 types (No E/A/I/O/U, Max 3/4/5 letters) and descriptions
+- Challenge/Daily gated behind 1st prestige; abandon challenge button
+- Error toast when clicking disabled Shuffle (cooldown / Daily mode)
+- Persistent AI context system (docs/AI_CONTEXT.md, docs/CODEBASE_MAP.md, docs/agent-context/*, docs/AGENT_BOOTSTRAP.md, docs/AGENT_HANDOFF.md, docs/NEXT_AGENT_HANDOFF.md)
+- Context generation script (scripts/generate-agent-context.ts) with docs/generated/ indexes (FILE_INDEX, IMPORT_GRAPH, MODULE_SUMMARY, ENTRY_POINTS)
+- Final next-agent handoff prompt (docs/NEXT_AGENT_HANDOFF.md)
+- Git contention analysis script and reproducible report (docs/GIT_CONTENTION_REPORT.md, docs/FILE_CONTENTION_REPORT.md)
+
+### Changed
+- Board frame moved outside tile grid with rounded-3xl corners so edge letters are no longer covered
+- Dark grey theme-matched scrollbars on the active board section
+- Grid gap added between letters (2–8px scaled by grid size)
+- Selected tile chips are clickable to deselect/return
+- Fullscreen toggle button (⛶) in board header
+- `^` clarified as "to the power of" in breakdown with legend
+- Idle grid intelligence upgrade buttons fade in when affordable
+- Grid growth rebalanced to base 125000, growth 3.5 so 5x5 reaches by day 3-4 at 4-6 hrs/day while higher grids remain endgame
+- Grid max capped at level 9 (5x5) until Layer 5 unlocks further grid growth
+- All point upgrade costs raised (tileValue 5000, lengthMult 12500, idleSpeed 12500, reroll 12500, wildcard 25000)
+- Idle income ratePerGrid set to 2.5 so idle ≈ 56-66% of points, active ≈ 34-44%
+- Balance sim rewritten with 25 parallel runs, timing, grid-level distribution, and detailed breakdown output
+- Balance sim word length now capped at floor(grid tiles / 3), max 45 (dictionary max)
+- L2-L5 game design: L2 = fight fictional characters from planet books; L3 = fight history lore; L4 = upgrade weapons for stronger enemies in L2; L5 = conquer planets, each with its own L1–L4 layer; no separate Layer 6+ Battle layer
+- L1 Publish redesigned: words compiled into books sold for Pages based on sellability (coherence); word-frequency weight system for common connecting words; Page upgrades = book pages (1→N), arrangement intelligence, marketing, design
+
+### Fixed
+- GitHub Pages deploy no longer missing artifact (VITE_BASE set via Linux-safe step env instead of Windows `set` syntax)
+- Pages deploy concurrency: removed cancel-in-progress from deploy-pages workflow to prevent orphan artifacts
+
+### Removed
+- Removed "read every Markdown file" requirement from AGENTS.md session continuity; replaced with progressive context loading (AI_CONTEXT.md → CODEBASE_MAP.md → domain docs)
+
+## v0.1.5 - 2026-12-07
 
 ### Added
 - Tabs for upgrades, Pages upgrades, idle grids, and achievements
@@ -22,39 +60,14 @@
 - Run Windows installer and executable builds for published releases, not pull requests
 - Keep a starter board visible while a fresh save initializes and reveal upgrades progressively
 - Rebalance grid growth, tile value, idle intelligence, and reroll costs
-- Board frame moved outside tile grid with rounded-3xl corners so edge letters are no longer covered
-- Dark grey theme-matched scrollbars on the active board section
-- Grid growth rebalanced to base 125000, growth 3.5 so 5x5 reaches by day 3-4 at 4-6 hrs/day while higher grids remain endgame
-- Grid max capped at level 9 (5x5) until Layer 5 unlocks further grid growth
-- All point upgrade costs raised (tileValue 5000, lengthMult 12500, idleSpeed 12500, reroll 12500, wildcard 25000)
-- Idle income ratePerGrid set to 2.5 so idle ≈ 56-66% of points, active ≈ 34-44%
-- Balance sim rewritten with 25 parallel runs, timing, grid-level distribution, and detailed breakdown output
-- Balance sim word length now capped at floor(grid tiles / 3), max 45 (dictionary max)
+- Board frame moved outside tile grid with rounded corners so edge letters are no longer covered
 
 ### Fixed
 - Board no longer starts empty (dictionary worker errors now propagate, allowing fallback loading)
 - Words are recognized after initialization (dictionary loading URL resolution fixed)
-- GitHub Pages deploy no longer missing artifact (VITE_BASE set via Linux-safe step env instead of Windows `set` syntax)
 - `isWordWithWildcards` now allows multiple `?` tiles in one submission
 
-## Unreleased
-
-### Added
-- Ambient background drone sound with toggle (top-right header button)
-- Combo notification banner above board (+X% · N-chain) with fade-in animation and combo sound
-- Pinned "Best word" entry above word history sidebar
-- Challenge selection modal with 8 types (No E/A/I/O/U, Max 3/4/5 letters) and descriptions
-- Challenge/Daily gated behind 1st prestige; abandon challenge button
-- Error toast when clicking disabled Shuffle (cooldown / Daily mode)
-
-### Changed
-- Grid gap added between letters (2–8px scaled by grid size)
-- Selected tile chips are clickable to deselect/return
-- Fullscreen toggle button (⛶) in board header
-- `^` clarified as "to the power of" in breakdown with legend
-- Idle grid intelligence upgrade buttons fade in when affordable
-
-## v0.1.2 - 2026-12-07
+## v0.1.4 - 2026-12-07
 
 ### Added
 - Automated Windows Tauri installer and standalone executable builds for GitHub releases
