@@ -120,6 +120,8 @@ export interface AchievementsContext {
   maxShards: { value: number };
   gridSize: { value: number };
   idleGrids: { value: number };
+  wordFrequency: { value: Map<string, number> };
+  booksPublished: { value: number };
 }
 
 export interface AchievementDefinition {

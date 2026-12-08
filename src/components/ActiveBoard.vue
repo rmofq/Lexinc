@@ -97,7 +97,19 @@
             <p v-if="challengeMode" class="text-amber-400">Challenge: {{ challengeMode }}</p>
             <p v-if="dailyMode" class="text-cyan-400">Daily: {{ dailySeed }} {{ dailyClaimed ? "(claimed)" : "" }}</p>
           </div>
-            <div class="border-t border-slate-700 pt-2 space-y-1">
+          <div class="border-t border-slate-700 pt-2 space-y-1" v-if="l1Unlocked">
+            <div class="text-amber-300 font-semibold text-[clamp(0.75rem,2vw,0.875rem)] mb-1">Current Book</div>
+            <div class="grid grid-cols-2 gap-2 text-[clamp(0.7rem,2.5vw,0.875rem)]">
+              <div class="text-slate-400">Words</div>
+              <div class="font-mono text-right text-slate-100">{{ currentBookWords.length }}</div>
+              <div class="text-slate-400">Sellability</div>
+              <div class="font-mono text-right text-cyan-300">{{ currentSellability.toFixed(2) }}</div>
+              <div class="text-slate-400">Est. Pages</div>
+              <div class="font-mono text-right text-amber-300">{{ formatNumber(estimatedPages) }}</div>
+            </div>
+            <p v-if="booksPublished > 0" class="text-slate-500 text-xs mt-1">Books published: {{ booksPublished }} | Total words: {{ totalWordsPublished }} | Total Pages from books: {{ formatNumber(totalPagesFromBooks) }}</p>
+          </div>
+          <div class="border-t border-slate-700 pt-2 space-y-1">
             <div v-if="bestWord" class="flex items-center justify-between text-[clamp(0.75rem,2vw,0.875rem)] font-semibold text-amber-300 mb-1">
               <span>Best word</span>
               <span class="font-mono">{{ formatNumber(bestWord.points) }}</span>
@@ -195,11 +207,10 @@ button.touch-target:active {
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted, watch } from "vue";
 import { storeToRefs } from "pinia";
-import { useGame } from "../engine/state";
+import { useGame, wordHistory } from "../engine/state";
 import { layerThemeFor } from "../engine/themes";
 import { formatNumber } from "../formatNumber";
 import type { WordScoreBreakdown } from "../engine/scoring";
-import { wordHistory } from "../engine/state";
 import { playSound } from "../engine/sound";
 
 const game = useGame();
@@ -224,6 +235,14 @@ const {
   comboStatus,
   upgrades,
   idleRatePerSec,
+  booksPublished,
+  totalWordsPublished,
+  totalPagesFromBooks,
+  bookPagesLevel,
+  arrangementIntelligenceLevel,
+  marketingLevel,
+  designLevel,
+  pageGainLevel,
 } = storeToRefs(game);
 const props = defineProps<{ cleanBoard: boolean }>();
 const emit = defineEmits<{
@@ -280,6 +299,40 @@ const boardShadow = computed(() =>
     ? "none"
     : `inset 0 0 24px ${theme.value.tint}, 0 0 18px ${theme.value.tint}`,
 );
+
+const currentBookWords = computed(() => wordHistory.value.map((entry) => entry.word));
+const currentBookFrequency = computed(() => {
+  const freq = new Map<string, number>();
+  for (const word of currentBookWords.value) {
+    const normalized = word.toLowerCase();
+    freq.set(normalized, (freq.get(normalized) ?? 0) + 1);
+  }
+  return freq;
+});
+const currentSellability = computed(() => {
+  if (currentBookWords.value.length === 0) return 0;
+  return game.calculateBookSellability(
+    currentBookWords.value,
+    currentBookFrequency.value,
+    bookPagesLevel.value,
+    arrangementIntelligenceLevel.value,
+    marketingLevel.value,
+    designLevel.value,
+    pageGainLevel.value,
+  ).sellability;
+});
+const estimatedPages = computed(() => {
+  if (currentBookWords.value.length === 0) return 0;
+  return game.calculateBookSellability(
+    currentBookWords.value,
+    currentBookFrequency.value,
+    bookPagesLevel.value,
+    arrangementIntelligenceLevel.value,
+    marketingLevel.value,
+    designLevel.value,
+    pageGainLevel.value,
+  ).pagesGained;
+});
 
 function select(i: number) { game.select(i); }
 function clear() { game.clear(); }

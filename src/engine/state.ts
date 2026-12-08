@@ -7,7 +7,7 @@ import { dailySeedFor } from "./rng";
 import { BALANCE } from "./balance";
 import { playSound } from "./sound";
 import { hasAnyWord } from "./boardGeneration";
-import { copyLetters as copyLettersImpl, type WordScoreBreakdown } from "./scoring";
+import { copyLetters as copyLettersImpl, type WordScoreBreakdown, calculateBookSellability } from "./scoring";
 import { createBoardActions, GRID_STEPS } from "./boardActions";
 import { createUpgradeActions } from "./upgradeActions";
 import { createPagesUpgrades, pagesCanonical } from "./pagesUpgrades";
@@ -31,7 +31,6 @@ import { createIdleActions, idleIncome as calculateIdleIncome } from "./idle";
 import { createShardTree, SHARD_BRANCHES, SHARD_NODES } from "./shardTree";
 import { createComboActions } from "./combos";
 import {
-  createPrestigeActions,
   canPrestige as canPrestigeImpl,
   pagesForPoints as pagesForPointsImpl,
   publishThreshold as publishThresholdImpl,
@@ -85,6 +84,15 @@ export const useGame = defineStore("game", () => {
   const totalWords = ref(0);
   const longestWord = ref("");
   const codex = ref<Set<string>>(new Set());
+  const wordFrequency = ref<Map<string, number>>(new Map());
+  const booksPublished = ref(0);
+  const totalWordsPublished = ref(0);
+  const totalPagesFromBooks = ref(0);
+  const bookPagesLevel = ref(1);
+  const arrangementIntelligenceLevel = ref(0);
+  const marketingLevel = ref(0);
+  const designLevel = ref(0);
+  const pageGainLevel = ref(1);
 
   const shards = ref(0);
   const shardNodes = ref<Set<string>>(new Set());
@@ -209,6 +217,7 @@ export const useGame = defineStore("game", () => {
     shardWordMultiplier: shardTree.wordMultiplier,
     recordCombo: comboActions.record,
     recordWord,
+    recordWordFrequency,
     resetCombo: comboActions.reset,
     save,
     checkAchievements,
@@ -284,6 +293,8 @@ export const useGame = defineStore("game", () => {
     maxShards,
     gridSize: computed(() => rows.value * cols.value),
     idleGrids,
+    wordFrequency,
+    booksPublished,
   });
   }
 
@@ -316,6 +327,60 @@ export const useGame = defineStore("game", () => {
     wordHistory.value.unshift({ word, points: pointsGained, breakdown });
     if (wordHistory.value.length > 50) wordHistory.value.pop();
   }
+  function recordWordFrequency(word: string): void {
+    const normalized = word.toLowerCase();
+    wordFrequency.value.set(normalized, (wordFrequency.value.get(normalized) ?? 0) + 1);
+  }
+  function buyBookPages(): boolean {
+    const cost = Math.floor(50 * Math.pow(2, bookPagesLevel.value - 1));
+    if (pages.value.lt(cost)) return false;
+    pages.value = pages.value.sub(cost);
+    bookPagesLevel.value++;
+    checkAchievements();
+    save();
+    playSound("page");
+    return true;
+  }
+  function buyArrangementIntelligence(): boolean {
+    const cost = Math.floor(100 * Math.pow(2, arrangementIntelligenceLevel.value));
+    if (pages.value.lt(cost)) return false;
+    pages.value = pages.value.sub(cost);
+    arrangementIntelligenceLevel.value++;
+    checkAchievements();
+    save();
+    playSound("page");
+    return true;
+  }
+  function buyMarketing(): boolean {
+    const cost = Math.floor(75 * Math.pow(2, marketingLevel.value));
+    if (pages.value.lt(cost)) return false;
+    pages.value = pages.value.sub(cost);
+    marketingLevel.value++;
+    checkAchievements();
+    save();
+    playSound("page");
+    return true;
+  }
+  function buyDesign(): boolean {
+    const cost = Math.floor(150 * Math.pow(2, designLevel.value));
+    if (pages.value.lt(cost)) return false;
+    pages.value = pages.value.sub(cost);
+    designLevel.value++;
+    checkAchievements();
+    save();
+    playSound("page");
+    return true;
+  }
+  function buyPageGain(): boolean {
+    const cost = Math.floor(200 * Math.pow(2, pageGainLevel.value - 1));
+    if (pages.value.lt(cost)) return false;
+    pages.value = pages.value.sub(cost);
+    pageGainLevel.value++;
+    checkAchievements();
+    save();
+    playSound("page");
+    return true;
+  }
   const { idleTick, tick, loop } = createIdleActions({
     points,
     lastTick,
@@ -341,26 +406,58 @@ export const useGame = defineStore("game", () => {
     const boostedPages = Math.max(1, Math.floor(basePages * shardTree.pageYieldMultiplier()));
     return boostedPages + pagesPerPublishBonus();
   }
-  const { prestige } = createPrestigeActions({
-    points,
-    pages,
-    shards,
-    publishCount,
-    rows,
-    cols,
-    upgrades,
-    idleGrids,
-    idleGridLevels,
-    tiles,
-    layer,
-    canPrestige,
-    pagesForPoints,
-    resetCombo: comboActions.reset,
-    regenerate,
-    checkAchievements,
-    save,
-    playSound,
-  });
+  function publishBook(): void {
+    const words = wordHistory.value.map((entry) => entry.word);
+    const { pagesGained } = calculateBookSellability(
+      words,
+      wordFrequency.value,
+      bookPagesLevel.value,
+      arrangementIntelligenceLevel.value,
+      marketingLevel.value,
+      designLevel.value,
+      pageGainLevel.value,
+    );
+    if (pagesGained <= 0) {
+      comboActions.reset();
+      save();
+      playSound("publish");
+      return;
+    }
+    pages.value = pages.value.add(pagesGained);
+    booksPublished.value++;
+    totalWordsPublished.value += wordFrequency.value.size;
+    totalPagesFromBooks.value += pagesGained;
+    wordFrequency.value.clear();
+    wordHistory.value = [];
+    comboActions.reset();
+    checkAchievements();
+    save();
+    playSound("publish");
+  }
+  function prestige() {
+    publishBook();
+    points.value = new Break(0);
+    rows.value = 2;
+    cols.value = 2;
+    upgrades.value = {
+      grid: 0,
+      tileValue: 0,
+      lengthMult: 0,
+      reroll: 0,
+      wildcard: 0,
+      idleGrids: 1,
+      idleSpeed: 0,
+    };
+    idleGrids.value = 1;
+    idleGridLevels.value = [0];
+    tiles.value = [];
+    regenerate();
+    layer.value = 1;
+    publishCount.value += 1;
+    shards.value += 1;
+    checkAchievements();
+    save();
+  }
 
   function copyLetters(): string {
     return copyLettersImpl(rows.value, cols.value, tiles.value);
@@ -406,6 +503,15 @@ export const useGame = defineStore("game", () => {
       idleTime,
       maxPoints,
       maxShards,
+      wordFrequency,
+      booksPublished,
+      totalWordsPublished,
+      totalPagesFromBooks,
+      bookPagesLevel,
+      arrangementIntelligenceLevel,
+      marketingLevel,
+      designLevel,
+      pageGainLevel,
     };
   }
 
@@ -611,5 +717,22 @@ export const useGame = defineStore("game", () => {
     syncPagesUpgrades,
     pagesAliasKeys,
     MAX_IDLE_GRIDS,
+    wordFrequency,
+    booksPublished,
+    totalWordsPublished,
+    totalPagesFromBooks,
+    bookPagesLevel,
+    arrangementIntelligenceLevel,
+    marketingLevel,
+    designLevel,
+    pageGainLevel,
+    calculateBookSellability,
+    publishBook,
+    recordWordFrequency,
+    buyBookPages,
+    buyArrangementIntelligence,
+    buyMarketing,
+    buyDesign,
+    buyPageGain,
   };
 });

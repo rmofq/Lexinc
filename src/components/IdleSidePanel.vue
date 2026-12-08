@@ -330,6 +330,10 @@ const pagesUpgradeList = [
   { id: "multiplier", name: "Page Multiplier", description: "+50% word and idle points per level." },
   { id: "idleAutomation", name: "Idle Automation", description: "+50% idle income per level." },
   { id: "unabridged", name: "Unabridged Dictionary", description: "Add rare raw-only words to the dictionary." },
+  { id: "bookPages", name: "Book Pages", description: "More pages per book = more Pages income per sell." },
+  { id: "arrangementIntelligence", name: "Arrangement Intelligence", description: "Higher intelligence = higher sellability multiplier." },
+  { id: "marketing", name: "Marketing", description: "Multiplier on Pages gained per sell." },
+  { id: "design", name: "Design", description: "Better presentation quality affects sellability and Pages per sell." },
 ];
 const visibleUpgradeList = computed(() => upgradeList.filter((u) => game.isUpgradeUnlocked(u.id)));
 const nextUpgrade = computed(() => upgradeList.find((u) => !game.isUpgradeUnlocked(u.id)) ?? null);

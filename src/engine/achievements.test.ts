@@ -22,6 +22,8 @@ function makeContext(): AchievementsContext {
     maxShards: { value: 0 },
     gridSize: { value: 4 },
     idleGrids: { value: 1 },
+    wordFrequency: { value: new Map() },
+    booksPublished: { value: 0 },
   };
 }
 

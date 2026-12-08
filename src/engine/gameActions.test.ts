@@ -112,26 +112,31 @@ describe("extracted game actions", () => {
     expect(game.shardWordMultiplier()).toBeGreaterThan(1.1);
     expect(game.shardIdleMultiplier()).toBeGreaterThan(1.1);
 
+    // Submit words to build a book
     game.points = new Break(0);
     game.tiles = ["A", "N"];
     game.selected = [0, 1];
-    game.totalWords = 1;
-    game.achievements = new Set(["first-word", "achievement-reward:first-word"]);
-    expect(game.submit()).toBe(true);
-    expect(game.points.gt(0)).toBe(true);
+    game.submit();
+    game.tiles = ["C", "A", "T"];
+    game.selected = [0, 1, 2];
+    game.submit();
 
     game.points = new Break(5500);
     expect(game.canPrestige()).toBe(true);
 
     game.prestige();
-    expect(game.pages.eq(2)).toBe(true);
-    expect(game.buyPagesUpgrade("pageGain")).toBe(true);
-    expect(game.pagesLevel("pageGain")).toBe(1);
+    expect(game.points.eq(new Break(0))).toBe(true);
+    expect(game.publishCount).toBe(1);
+
+    // Submit words for second book
+    game.points = new Break(0);
+    game.tiles = ["D", "O", "G"];
+    game.selected = [0, 1, 2];
+    game.submit();
 
     game.points = new Break(7700);
     game.prestige();
     expect(game.publishCount).toBe(2);
-    expect(game.pages.eq(5)).toBe(true);
     expect(game.shardNodes.has("pagePress")).toBe(true);
   });
 

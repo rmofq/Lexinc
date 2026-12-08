@@ -35,6 +35,38 @@ export const PAGES_UPGRADE_ALIASES: Record<string, string[]> = {
     "unabridgedDictionaryUpgrade",
   ],
   pageGain: ["pageGain", "pagesPerPublish", "pageYield", "printingPress", "editionRun"],
+  bookPages: [
+    "bookPages",
+    "pagesPerBook",
+    "bookSize",
+    "volume",
+    "book-pages",
+    "pages-per-book",
+    "bookPagesUpgrade",
+  ],
+  arrangementIntelligence: [
+    "arrangementIntelligence",
+    "arrangement",
+    "intelligence",
+    "bookIntelligence",
+    "arrangement-intelligence",
+    "arrangementIntelligenceUpgrade",
+  ],
+  marketing: [
+    "marketing",
+    "promotion",
+    "advertising",
+    "bookMarketing",
+    "marketingUpgrade",
+  ],
+  design: [
+    "design",
+    "presentation",
+    "layout",
+    "coverDesign",
+    "bookDesign",
+    "designUpgrade",
+  ],
 };
 
 export function normalizePagesKey(id: string): string {
