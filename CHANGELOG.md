@@ -1,6 +1,6 @@
 # Lexinc - Changelog
 
-## Unreleased
+## v0.2.0 - 2026-12-08
 
 ### Added
 - L1 Publish redesign: words compiled into books sold for Pages based on sellability (coherence); word-frequency weight system for common connecting words
