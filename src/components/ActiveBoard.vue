@@ -7,6 +7,9 @@
       <label class="text-sm flex items-center gap-2">
         <input v-model="cleanBoard" type="checkbox"> Clean board
       </label>
+      <button class="text-sm px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 touch-target" @click="toggleFullscreen" title="Fullscreen">
+        ⛶
+      </button>
     </header>
 
     <div class="flex flex-col md:flex-row gap-4">
@@ -15,6 +18,7 @@
           <div class="grid w-full h-full rounded-3xl p-2" :style="{
             gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
             gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
+            gap: Math.max(2, Math.min(8, 360 / Math.max(cols, rows) * 0.12)) + 'px',
           }">
             <button
               v-for="(t, i) in tiles"
@@ -38,9 +42,14 @@
         </div>
 
         <div class="w-full max-w-[360px] flex flex-wrap justify-center gap-1.5 min-h-[52px]" aria-label="Selected tiles" aria-live="polite">
-          <span v-for="(tileIndex, position) in selected" :key="`${tileIndex}-${position}`" class="flex h-14 min-w-12 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-3 text-2xl font-bold text-indigo-100 shadow-lg touch-target">
+          <button
+            v-for="(tileIndex, position) in selected"
+            :key="`${tileIndex}-${position}`"
+            class="flex h-14 min-w-12 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-3 text-2xl font-bold text-indigo-100 shadow-lg touch-target"
+            @click="select(tileIndex)"
+          >
             {{ tiles[tileIndex] }}
-          </span>
+          </button>
           <span v-if="!selected.length" class="text-slate-500 text-sm self-center">No tiles selected</span>
         </div>
       </div>
@@ -109,6 +118,9 @@
                 >{{ breakdownText(entry.breakdown) }}</span>
               </div>
             </div>
+            <p v-if="showBreakdown !== null" class="text-[10px] text-slate-500 mt-1">
+              (^ = to the power of)
+            </p>
           </div>
         </div>
       </aside>
@@ -164,7 +176,7 @@ button.touch-target:active {
 </style>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, onMounted, onUnmounted } from "vue";
 import { storeToRefs } from "pinia";
 import { useGame } from "../engine/state";
 import { layerThemeFor } from "../engine/themes";
@@ -207,10 +219,28 @@ const cleanBoard = computed({
 
 const theme = computed(() => layerThemeFor(layer.value));
 const showBreakdown = ref<number | null>(null);
+const isFullscreen = ref(false);
 function toggleBreakdown(i: number) { showBreakdown.value = showBreakdown.value === i ? null : i; }
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (!isFullscreen.value) {
+    el.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+onMounted(() => {
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+});
+onUnmounted(() => {
+  document.removeEventListener("fullscreenchange", onFullscreenChange);
+});
+function onFullscreenChange() {
+  isFullscreen.value = !!document.fullscreenElement;
+}
 function breakdownText(b: WordScoreBreakdown): string {
   return [
-    `base ${b.baseSum.toFixed(0)} × len ^${b.lengthMult.toFixed(2)} × cat ${b.categoryMult.toFixed(2)}`,
+    `base ${b.baseSum.toFixed(0)} × len^${b.lengthMult.toFixed(2)} × cat ${b.categoryMult.toFixed(2)}`,
     `pages ×${b.pagesMult.toFixed(2)} shard ×${b.shardWordMult.toFixed(2)} combo ×${b.comboMult.toFixed(2)}`,
     `total ${b.total.toFixed(0)}`,
   ].join("  •  ");
