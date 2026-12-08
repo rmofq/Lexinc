@@ -1,7 +1,7 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Regenerate with: npx tsx scripts/generate-agent-context.ts -->
 # Entry Points
 
-Generated: 2026-12-08T11:39:38.954Z
+Generated: 2026-12-08T11:56:01.275Z
 Source: scripts/generate-agent-context.ts
 
 Application startup files and major engine entry points.
