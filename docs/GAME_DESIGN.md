@@ -196,7 +196,40 @@ Pacing target (current L0/L1 sim): first Publish around 3 minutes after Shard-ga
 
 ### 7.1 Layer 1: Publish
 
-Layer 1 is the Publish/Pages loop. The persistent 30-node Shard tree is the L0 gateway: Primer, Wordcraft 1, and Reading Room 1 lead to the Page Press. Publishing resets L0 points, grid growth, score upgrades, and idle grids; it grants Pages from points and one Shard. Pages persist and buy upgrades that accelerate future L0 runs and Page earnings. The first Page upgrade is Printing Press, which adds one Page to each Publish per level. Layers 2 and above are not part of this implementation.
+Layer 1 is the Publish/Pages loop based on the Infinite Monkey Theorem: words generated on the Active Board are compiled into books, and those books are sold for Pages income based on sellability (coherence). The persistent 30-node Shard tree is the L0 gateway: Primer, Wordcraft 1, and Reading Room 1 lead to the Page Press. Publishing resets L0 points, grid growth, score upgrades, and idle grids; it grants Pages from book sales and one Shard. Pages persist and buy upgrades that accelerate future L0 runs and Page earnings. Layers 2 and above are not part of this implementation.
+
+**Books and sellability.** When the player publishes, all words generated during the L0 run are compiled into a book. The book's sellability is determined by how coherent/readable it is — books dominated by common everyday connecting words (the, is, be, a, of, etc.) sell better than books of rare or obscure words. The codex tracks unique words, but sellability must also weight common connecting words, so a word-frequency/weight system is needed: each word submission increments both a unique-word count (codex) and a frequency count; sellability = f(common-word ratio, total length, arrangement intelligence). The user is not told explicitly which words are "common" — they figure it out by observing which books sell better.
+
+**Page upgrades (from book publishing):**
+- **Book pages (1 → N):** number of pages per book; more pages = more Pages income per sell
+- **Arrangement intelligence:** how intelligently words are arranged in the book; higher intelligence = higher sellability multiplier
+- **Marketing:** multiplier on Pages gained per sell
+- **Design:** presentation quality; affects sellability and Pages per sell
+
+**Publishing resets:** L0 points, grid growth, score upgrades, idle grids; grants Pages from book sales and one Shard.
+
+### 7.1.1 L1 design suggestions (word-weight system and upgrades)
+
+**Word-frequency weight system (addresses codex-only-unique-words problem).** The codex records unique words only, so common connecting words (the, is, be, a, of, and, etc.) are under-weighted for sellability. Suggested approach:
+
+- Track two counters per word: `unique` (codex, first-seen) and `frequency` (every submission).
+- Assign each word a `commonness` weight: common short function words (the, is, be, a, of, and, in, to, etc.) get higher weight; rare/obscure words get lower weight. The weight can be derived from SCOWL clean word frequency or a simple heuristic: shorter, more common dictionary words = higher weight.
+- Book sellability = `sum(word_weight × frequency) / total_words × arrangement_intelligence × book_pages × marketing × design`. This rewards books that use common everyday language (more sellable) while still allowing rare words for flavor.
+- The user is not told which words are "common" explicitly — they discover it by observing which books sell for more Pages.
+
+**Page upgrade suggestions:**
+- **Book pages (1 → N):** starts at 1 page per book; each level adds pages (e.g., +1 page per level, or exponential steps). More pages = more Pages income per sell.
+- **Arrangement intelligence:** multiplier on sellability based on how well words are arranged (e.g., grouping common words together, sentence-like structure). Starts at 1.0x, scales with level.
+- **Marketing:** flat multiplier on Pages gained per sell (e.g., +10% per level).
+- **Design:** presentation quality; affects sellability and Pages per sell (e.g., better cover, layout). Can combine with arrangement intelligence or be separate.
+
+**Sellability formula sketch:**
+```
+book_sellability = (sum(commonness_weight[w] × freq[w]) / total_words) × arrangement_intelligence × book_pages × (1 + marketing_level × 0.10) × design_factor
+pages_gained = book_sellability × page_gain_level
+```
+
+These are suggestions only; implementers should tune weights and costs against the balance simulator (`scripts/balance-sim.ts`).
 
 ### 7.2 Layer 2: Adventure (outline)
 
@@ -291,6 +324,7 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 | 2026-12-01 | Art and image generation handled by a separate agent via `ART_ASSETS.md`; code renders all text and board geometry |
 | 2026-12-01 | Game title: Lexinc                                                                                                 |
 | 2026-12-08 | Layers 2–5 redesigned: L2 = fight fictional characters from planet books (weapons gained/upgraded in L4); L3 = fight history lore; L4 = upgrade weapons for stronger enemies in L2; L5 = conquer planets, each with its own L1–L4 layer and planet-specific vocab; no separate Layer 6+ Battle layer — each planet provides its own L1–L4 |
+| 2026-12-08 | Layer 1 redesigned: Publish now compiles generated words into books sold for Pages based on sellability (coherence); common connecting words weighted via word-frequency system; Pages upgrades = book pages (1→N), arrangement intelligence, marketing, design; codex tracks unique words but sellability uses frequency-weighted common words |
 
 ## 14. Implementation status (as-built, 2026-12-07)
 
