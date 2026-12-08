@@ -222,6 +222,7 @@ const props = defineProps<{ cleanBoard: boolean }>();
 const emit = defineEmits<{
   "update:cleanBoard": [value: boolean];
   "invalid-word": [];
+  "action-blocked": [reason: string];
 }>();
 const cleanBoard = computed({
   get: () => props.cleanBoard,
@@ -272,7 +273,13 @@ const boardShadow = computed(() =>
 function select(i: number) { game.select(i); }
 function clear() { game.clear(); }
 function submit() { if (!game.submit()) emit("invalid-word"); }
-function shuffle() { game.shuffle(); }
+function shuffle() {
+  if (!game.canShuffle) {
+    emit("action-blocked", "Shuffle on cooldown or not available in Daily mode");
+    return;
+  }
+  game.shuffle();
+}
 function copyLetters() { navigator.clipboard.writeText(game.copyLetters()).catch(() => {}); }
 function exportSave() { const b64 = game.exportSave(); navigator.clipboard.writeText(b64).catch(() => {}); alert("Save copied to clipboard"); }
 function importSave() { const b64 = prompt("Paste save:"); if (b64) { const ok = game.importSave(b64); alert(ok ? "Imported" : "Failed"); } }
