@@ -14,15 +14,32 @@
     <p class="text-sm text-slate-500">
       Shards: {{ formatNumber(shards) }}
     </p>
-    <div class="mt-2 flex gap-2 flex-wrap">
+    <div class="mt-2 flex gap-2 flex-wrap" v-if="layer >= 1">
       <button
+        v-if="!challengeMode"
         class="px-3 py-1 rounded bg-purple-600 text-sm"
-        aria-label="Challenge"
-        @click="startChallenge"
+        @click="challengeSelected = challengeSelected ? null : 'challenges'"
       >
         Challenge
       </button>
+      <div v-if="challengeSelected === 'challenges'" class="flex flex-col gap-1">
+        <button
+          v-for="c in CHALLENGES"
+          :key="c.id"
+          class="px-3 py-1 rounded bg-purple-600/80 text-xs hover:bg-purple-600"
+          @click="startChallenge(c.id); challengeSelected = null"
+        >
+          {{ c.name }} - {{ c.description }}
+        </button>
+        <button
+          class="px-3 py-1 rounded bg-slate-700 text-xs"
+          @click="challengeSelected = null"
+        >
+          Cancel
+        </button>
+      </div>
       <button
+        v-if="!challengeMode"
         class="px-3 py-1 rounded bg-cyan-600 text-sm"
         @click="startDaily"
       >
@@ -33,7 +50,14 @@
         class="px-3 py-1 rounded bg-amber-600 text-sm"
         @click="completeChallenge"
       >
-        Complete Challenge
+        Complete Challenge (+{{ challengeReward }} shards)
+      </button>
+      <button
+        v-if="challengeMode"
+        class="px-3 py-1 rounded bg-slate-700 text-sm"
+        @click="endChallenge"
+      >
+        Abandon
       </button>
     </div>
     <div
@@ -277,7 +301,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { storeToRefs } from "pinia";
-import { useGame, ACHIEVEMENTS, MAX_IDLE_GRIDS } from "../engine/state";
+import { useGame, ACHIEVEMENTS, MAX_IDLE_GRIDS, CHALLENGES } from "../engine/state";
 import { BALANCE } from "../engine/balance";
 import * as dict from "../engine/dictionary";
 import type { AchievementDefinition } from "../engine/achievements";
@@ -285,11 +309,12 @@ import { formatNumber } from "../formatNumber";
 import ShardTree from "./ShardTree.vue";
 
 const game = useGame();
-const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, l1Unlocked } =
+const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, challengeReward, l1Unlocked } =
   storeToRefs(game);
 
 const activeTab = ref("upgrades");
 const tabs = computed(() => ["upgrades", "idle", "achievements", ...(game.layer >= 1 ? ["shards"] : []), ...(l1Unlocked.value ? ["pages"] : [])]);
+const challengeSelected = ref<string | null>(null);
 
 const upgradeList = [
   { id: "grid", name: "Grid Growth" },
@@ -448,14 +473,17 @@ function prestige() {
   game.prestige();
 }
 const canPrestige = computed(() => game.canPrestige());
-function startChallenge() {
-  game.startChallenge();
+function startChallenge(id: string) {
+  game.startChallengeRun(id);
 }
 function startDaily() {
   game.startDaily();
 }
 function completeChallenge() {
   game.completeChallenge();
+}
+function endChallenge() {
+  game.endChallenge();
 }
 function autoSolve() {
   game.autoSolve();
