@@ -38,6 +38,7 @@ import {
 } from "./prestige";
 
 export { ACHIEVEMENTS } from "./achievements";
+export { CHALLENGES } from "./challenges";
 export { generateBoard } from "./boardGeneration";
 export { mulberry32, dailySeedFor } from "./rng";
 export { seededRng, hashSeed } from "./rng";
