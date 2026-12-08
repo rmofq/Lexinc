@@ -11,6 +11,9 @@
         ⛶
       </button>
     </header>
+    <div v-if="comboStatus.bonusPercent > 0" class="combo-notification mb-2 px-3 py-1 rounded-lg bg-cyan-900/40 border border-cyan-400/30 text-cyan-300 text-sm font-mono text-center shadow-lg animate-fade-in">
+      Combo +{{ comboStatus.bonusPercent }}% · {{ comboStatus.streak }}-chain
+    </div>
 
     <div class="flex flex-col md:flex-row gap-4">
       <div class="flex flex-col items-center gap-3 flex-1 min-w-0">
@@ -161,6 +164,13 @@ button.touch-target:active {
 .board-frame::-webkit-scrollbar-thumb:hover {
   background: #64748b;
 }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out forwards;
+}
 @media (pointer: coarse) {
   .board-frame button {
     min-height: 64px;
@@ -176,13 +186,14 @@ button.touch-target:active {
 </style>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from "vue";
+import { computed, ref, onMounted, onUnmounted, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useGame } from "../engine/state";
 import { layerThemeFor } from "../engine/themes";
 import { formatNumber } from "../formatNumber";
 import type { WordScoreBreakdown } from "../engine/scoring";
 import { wordHistory } from "../engine/state";
+import { playSound } from "../engine/sound";
 
 const game = useGame();
 const {
@@ -238,6 +249,11 @@ onUnmounted(() => {
 function onFullscreenChange() {
   isFullscreen.value = !!document.fullscreenElement;
 }
+watch(comboStatus, (newStatus) => {
+  if (newStatus.bonusPercent > 0) {
+    playSound("combo", newStatus.streak);
+  }
+});
 function breakdownText(b: WordScoreBreakdown): string {
   return [
     `base ${b.baseSum.toFixed(0)} × len^${b.lengthMult.toFixed(2)} × cat ${b.categoryMult.toFixed(2)}`,
