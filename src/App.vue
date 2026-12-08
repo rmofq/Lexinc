@@ -12,6 +12,12 @@
     >
       {{ muted ? "??" : "??" }}
     </button>
+    <button
+      class="absolute top-2 right-8 z-20 px-2 py-1 rounded bg-slate-700"
+      @click="onToggleAmbient"
+    >
+      {{ ambient ? "??" : "??" }}
+    </button>
     <div class="absolute inset-0 bg-[url('/art/backgrounds/bg_main.png')] bg-cover bg-center" />
     <div
       v-if="!cleanBoard"
@@ -31,7 +37,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from "vue";
 import { useGame } from "./engine/state";
-import { isMuted, toggleMute } from "./engine/sound";
+import { isMuted, toggleMute, isAmbientOn, toggleAmbient } from "./engine/sound";
 import DebugPanel from "./components/DebugPanel.vue";
 import IdleSidePanel from "./components/IdleSidePanel.vue";
 import ActiveBoard from "./components/ActiveBoard.vue";
@@ -51,6 +57,11 @@ const muted = ref(isMuted());
 function onToggleMute() {
   toggleMute();
   muted.value = isMuted();
+}
+const ambient = ref(isAmbientOn());
+function onToggleAmbient() {
+  toggleAmbient();
+  ambient.value = isAmbientOn();
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -96,6 +107,7 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(() => {
   game.init();
   window.addEventListener("keydown", onKeydown);
+  if (!isMuted()) toggleAmbient();
 });
 
 onUnmounted(() => {
