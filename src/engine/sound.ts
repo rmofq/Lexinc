@@ -1,4 +1,4 @@
-export type SoundType = "valid" | "invalid" | "shuffle" | "publish" | "purchase" | "ping" | "page" | "unlock";
+export type SoundType = "valid" | "invalid" | "shuffle" | "publish" | "purchase" | "ping" | "page" | "unlock" | "combo";
 
 let ctx: AudioContext | null = null;
 let muted: boolean | null = null;
@@ -110,7 +110,7 @@ function tone(
   osc.stop(start + dur);
 }
 
-export function playSound(type: SoundType) {
+export function playSound(type: SoundType, streak = 0) {
   const c = getContext();
   if (!c) return;
   if (c.state === "suspended") c.resume().catch(() => {});
@@ -158,5 +158,11 @@ export function playSound(type: SoundType) {
     case "ping":
       tone(c, 880, now, 0.08, 0.06);
       break;
+    case "combo": {
+      const freq = 440 + streak * 60;
+      tone(c, freq, now, 0.1, 0.15);
+      tone(c, freq * 1.5, now + 0.05, 0.1, 0.15);
+      break;
+    }
   }
 }
