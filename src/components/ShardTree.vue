@@ -374,11 +374,11 @@ const totalNodes = SHARD_NODES.length;
 
 .shard-node-group {
   cursor: pointer;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition: filter 0.15s ease;
 }
 
 .shard-node-group:hover {
-  transform: scale(1.15);
+  filter: drop-shadow(0 0 8px currentColor);
   z-index: 10;
 }
 

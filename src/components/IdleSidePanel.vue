@@ -1,10 +1,35 @@
 <template>
   <section
-    class="rounded-xl border border-slate-700 p-3 flex flex-col gap-2 font-['Trebuchet_MS',sans-serif]"
+    class="rounded-xl border border-slate-700 p-3 flex flex-col gap-2 font-['Trebuchet_MS',sans-serif] relative"
   >
-    <h2 class="text-xl font-bold font-['Georgia',serif]">
-      Idle Side
-    </h2>
+    <header class="flex items-center justify-between">
+      <h2 class="text-xl font-bold font-['Georgia',serif]">
+        Idle Side
+      </h2>
+      <button
+        v-if="!l1Unlocked"
+        class="px-3 py-1.5 rounded bg-slate-600/50 text-sm text-slate-400 cursor-not-allowed touch-target"
+        :disabled="true"
+        title="Purchase 'Page Press' in the Shard Tree (Primer → Marginalia → Reading Lamp → Page Press) to unlock Publish"
+      >
+        Prestige (Publish)
+      </button>
+      <button
+        v-else-if="!canPrestige"
+        class="px-3 py-1.5 rounded bg-purple-600/50 text-sm text-purple-200 cursor-not-allowed touch-target animate-pulse"
+        :disabled="true"
+        :title="`Need ${formatNumber(pointsNeededForPublish)} more points to Publish`"
+      >
+        Prestige (Publish)
+      </button>
+      <button
+        v-else
+        class="px-3 py-1.5 rounded bg-purple-600 text-sm font-bold text-white touch-target animate-glow"
+        @click="prestige"
+      >
+        Prestige (Publish)
+      </button>
+    </header>
     <p class="text-sm text-slate-400">
       Mini-grids: {{ idleGrids }} ({{ formatNumber(idleSpeed) }}x speed)
     </p>
@@ -313,8 +338,17 @@ const { points, shards, idleGrids, idleGridLevels, achievements, layer, challeng
   storeToRefs(game);
 
 const activeTab = ref("upgrades");
-const tabs = computed(() => ["upgrades", "idle", "achievements", ...(game.layer >= 1 ? ["shards"] : []), ...(l1Unlocked.value ? ["pages"] : [])]);
+const tabs = computed(() => ["upgrades", "idle", "achievements", "shards", ...(l1Unlocked.value ? ["pages"] : [])]);
 const challengeSelected = ref<string | null>(null);
+
+const publishThreshold = computed(() => game.publishThreshold());
+
+const pointsNeededForPublish = computed(() => {
+  if (l1Unlocked.value && !canPrestige.value) {
+    return Math.max(0, publishThreshold.value - points.value.toNumber());
+  }
+  return 0;
+});
 
 const upgradeList = [
   { id: "grid", name: "Grid Growth" },
@@ -330,6 +364,10 @@ const pagesUpgradeList = [
   { id: "multiplier", name: "Page Multiplier", description: "+50% word and idle points per level." },
   { id: "idleAutomation", name: "Idle Automation", description: "+50% idle income per level." },
   { id: "unabridged", name: "Unabridged Dictionary", description: "Add rare raw-only words to the dictionary." },
+  { id: "bookPages", name: "Book Pages", description: "More pages per book = more Pages income per sell." },
+  { id: "arrangementIntelligence", name: "Arrangement Intelligence", description: "Higher intelligence = higher sellability multiplier." },
+  { id: "marketing", name: "Marketing", description: "Multiplier on Pages gained per sell." },
+  { id: "design", name: "Design", description: "Better presentation quality affects sellability and Pages per sell." },
 ];
 const visibleUpgradeList = computed(() => upgradeList.filter((u) => game.isUpgradeUnlocked(u.id)));
 const nextUpgrade = computed(() => upgradeList.find((u) => !game.isUpgradeUnlocked(u.id)) ?? null);

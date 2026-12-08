@@ -19,7 +19,7 @@ export const BALANCE = {
       reroll: 2500,
       wildcard: 5000,
     },
-    pages: { multiplier: 1, idleAutomation: 3, unabridged: 5, pageGain: 1 },
+    pages: { multiplier: 1, idleAutomation: 3, unabridged: 5, pageGain: 1, bookPages: 1, arrangementIntelligence: 10, marketing: 15, design: 20 },
   },
   costs: {
     grid: { base: 125000, growth: 3.5 },
@@ -34,6 +34,10 @@ export const BALANCE = {
     idleAutomation: { base: 4, growth: 1.6 },
     unabridged: { base: 10, growth: 1 },
     pageGain: { base: 1, growth: 2 },
+    bookPages: { base: 50, growth: 2 },
+    arrangementIntelligence: { base: 100, growth: 2 },
+    marketing: { base: 75, growth: 2 },
+    design: { base: 150, growth: 2 },
   },
   caps: {
     tileValue: 10,
@@ -47,5 +51,9 @@ export const BALANCE = {
     idleAutomation: 10,
     unabridged: 1,
     pageGain: 10,
+    bookPages: 10,
+    arrangementIntelligence: 10,
+    marketing: 10,
+    design: 10,
   },
 } as const;

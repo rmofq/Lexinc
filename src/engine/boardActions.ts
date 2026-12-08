@@ -52,6 +52,7 @@ interface BoardActionsContext {
   shardWordMultiplier: () => number;
   recordCombo: (word: string, isUnique: boolean) => number;
   recordWord: (word: string, pointsGained: number, breakdown: scoring.WordScoreBreakdown) => void;
+  recordWordFrequency: (word: string) => void;
   resetCombo: () => void;
   save: () => void;
   checkAchievements: () => void;
@@ -157,6 +158,7 @@ export function createBoardActions(ctx: BoardActionsContext) {
     const gained = breakdown.total;
     ctx.points.value = ctx.points.value.add(gained);
     ctx.recordWord(word, gained, breakdown);
+    ctx.recordWordFrequency(word);
     for (const index of ctx.selected.value) {
       ctx.tiles.value[index] = wildcardRoll(randomLetterImport(), wildcardLevelNow());
     }

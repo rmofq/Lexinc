@@ -37,6 +37,15 @@ export interface PersistenceContext {
   idleTime: { value: number };
   maxPoints: { value: Break };
   maxShards: { value: number };
+  wordFrequency: { value: Map<string, number> };
+  booksPublished: { value: number };
+  totalWordsPublished: { value: number };
+  totalPagesFromBooks: { value: number };
+  bookPagesLevel: { value: number };
+  arrangementIntelligenceLevel: { value: number };
+  marketingLevel: { value: number };
+  designLevel: { value: number };
+  pageGainLevel: { value: number };
 }
 
 export function migrateSave(d: Record<string, unknown>): Record<string, unknown> {
@@ -89,6 +98,15 @@ function snapshot(ctx: PersistenceContext) {
     idleTime: ctx.idleTime.value,
     maxPoints: ctx.maxPoints.value.toString(),
     maxShards: ctx.maxShards.value,
+    wordFrequency: [...ctx.wordFrequency.value.entries()],
+    booksPublished: ctx.booksPublished.value,
+    totalWordsPublished: ctx.totalWordsPublished.value,
+    totalPagesFromBooks: ctx.totalPagesFromBooks.value,
+    bookPagesLevel: ctx.bookPagesLevel.value,
+    arrangementIntelligenceLevel: ctx.arrangementIntelligenceLevel.value,
+    marketingLevel: ctx.marketingLevel.value,
+    designLevel: ctx.designLevel.value,
+    pageGainLevel: ctx.pageGainLevel.value,
     lastSave: Date.now(),
     v: 3,
   };
@@ -139,6 +157,15 @@ function hydrate(ctx: PersistenceContext, d: Record<string, unknown>) {
   ctx.idleTime.value = (d.idleTime as number) ?? 0;
   ctx.maxPoints.value = new Break((d.maxPoints as string) ?? "0");
   ctx.maxShards.value = (d.maxShards as number) ?? 0;
+  ctx.wordFrequency.value = new Map((d.wordFrequency as [string, number][]) ?? []);
+  ctx.booksPublished.value = (d.booksPublished as number) ?? 0;
+  ctx.totalWordsPublished.value = (d.totalWordsPublished as number) ?? 0;
+  ctx.totalPagesFromBooks.value = (d.totalPagesFromBooks as number) ?? 0;
+  ctx.bookPagesLevel.value = (d.bookPagesLevel as number) ?? 1;
+  ctx.arrangementIntelligenceLevel.value = (d.arrangementIntelligenceLevel as number) ?? 0;
+  ctx.marketingLevel.value = (d.marketingLevel as number) ?? 0;
+  ctx.designLevel.value = (d.designLevel as number) ?? 0;
+  ctx.pageGainLevel.value = (d.pageGainLevel as number) ?? 1;
   ctx.syncPagesUpgrades();
 }
 
@@ -190,6 +217,15 @@ export function exportSave(ctx: PersistenceContext): string {
       idleTime: ctx.idleTime.value,
       maxPoints: ctx.maxPoints.value.toString(),
       maxShards: ctx.maxShards.value,
+      wordFrequency: [...ctx.wordFrequency.value.entries()],
+      booksPublished: ctx.booksPublished.value,
+      totalWordsPublished: ctx.totalWordsPublished.value,
+      totalPagesFromBooks: ctx.totalPagesFromBooks.value,
+      bookPagesLevel: ctx.bookPagesLevel.value,
+      arrangementIntelligenceLevel: ctx.arrangementIntelligenceLevel.value,
+      marketingLevel: ctx.marketingLevel.value,
+      designLevel: ctx.designLevel.value,
+      pageGainLevel: ctx.pageGainLevel.value,
       v: 3,
     }),
   );
