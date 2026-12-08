@@ -98,8 +98,16 @@
             <p v-if="challengeMode" class="text-amber-400">Challenge: {{ challengeMode }}</p>
             <p v-if="dailyMode" class="text-cyan-400">Daily: {{ dailySeed }} {{ dailyClaimed ? "(claimed)" : "" }}</p>
           </div>
-          <div class="border-t border-slate-700 pt-2 space-y-1">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-300 mb-1">
+            <div class="border-t border-slate-700 pt-2 space-y-1">
+            <div v-if="bestWord" class="flex items-center justify-between text-xs font-semibold text-amber-300 mb-1">
+              <span>Best word</span>
+              <span class="font-mono">{{ formatNumber(bestWord.points) }}</span>
+            </div>
+            <div v-if="bestWord" class="flex items-center justify-between gap-2 text-xs px-2 py-2 rounded bg-amber-900/20 border border-amber-500/30">
+              <span class="text-amber-200 truncate">{{ bestWord.word }}</span>
+              <span class="font-mono text-right min-w-[40px] text-amber-400">{{ formatNumber(bestWord.points) }}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-300 mb-1 mt-2">
               <span>Word History</span>
               <span>{{ wordHistory.length }}</span>
             </div>
@@ -254,6 +262,10 @@ watch(comboStatus, (newStatus) => {
   if (newStatus.bonusPercent > 0) {
     playSound("combo", newStatus.streak);
   }
+});
+const bestWord = computed(() => {
+  if (wordHistory.value.length === 0) return null;
+  return [...wordHistory.value].sort((a, b) => b.points - a.points)[0];
 });
 function breakdownText(b: WordScoreBreakdown): string {
   return [
