@@ -13,9 +13,9 @@ The shared workflow is defined by `C:\Projects\GITHUB_FLOW_TEMPLATE.md`. Its mar
 
 ## Push and Release
 
-- `push` follows the normal feature-branch and pull-request workflow above. After required checks, review, and approvals, merge according to the PR merge policy. It does not build or publish Windows desktop artifacts.
+- `-push` follows the normal feature-branch and pull-request workflow above. After required checks, review, and approvals, merge according to the PR merge policy. It does not build or publish Windows desktop artifacts.
 - Merging to `main` triggers the GitHub Pages deployment. This updates the online game only.
-- `release` follows the normal push, pull-request, check, and merge workflow first. After merge, publish a GitHub Release with a tag matching the approved package versions; the published-release workflow builds and attaches the Windows installers and standalone executable.
+- `-release` follows the normal push, pull-request, check, and merge workflow first. After merge, publish a GitHub Release with a tag matching the approved package versions; the published-release workflow builds and attaches the Windows installers and standalone executable.
 - Manually dispatch `release-tauri.yml` only to rebuild assets for an existing GitHub Release tag.
 
 ## Pull Request Merge Policy

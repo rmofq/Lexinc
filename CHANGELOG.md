@@ -1,5 +1,20 @@
 # Lexinc - Changelog
 
+## Unreleased
+
+### Added
+- L1 Publish redesign: words compiled into books sold for Pages based on sellability (coherence); word-frequency weight system for common connecting words
+- New Page upgrades: Book Pages (1→N), Arrangement Intelligence, Marketing, Design
+- Prestige button in Idle Side header with progressive UX (greyed out → pulsing → glowing)
+- Layer navigation buttons (L0-L5) at top of Active Board with "?" for locked layers
+- Shard Tree tab visible at Layer 0 (gateway to L1)
+- Shard Tree jitter fix (removed hover scale transform)
+
+### Changed
+- Publish now compiles session words into books instead of points-to-Pages conversion
+- Balance: grid base 125000 growth 3.5, idle ratePerGrid 2.5, all point upgrade costs raised 5-25x
+- Removed "Unlock Page Press..." text from Active Board sidebar
+
 ## v0.1.6 - 2026-12-08
 
 ### Added
