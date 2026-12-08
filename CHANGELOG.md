@@ -39,6 +39,21 @@
 
 ## Unreleased
 
+### Added
+- Ambient background drone sound with toggle (top-right header button)
+- Combo notification banner above board (+X% · N-chain) with fade-in animation and combo sound
+- Pinned "Best word" entry above word history sidebar
+- Challenge selection modal with 8 types (No E/A/I/O/U, Max 3/4/5 letters) and descriptions
+- Challenge/Daily gated behind 1st prestige; abandon challenge button
+- Error toast when clicking disabled Shuffle (cooldown / Daily mode)
+
+### Changed
+- Grid gap added between letters (2–8px scaled by grid size)
+- Selected tile chips are clickable to deselect/return
+- Fullscreen toggle button (⛶) in board header
+- `^` clarified as "to the power of" in breakdown with legend
+- Idle grid intelligence upgrade buttons fade in when affordable
+
 ## v0.1.2 - 2026-12-07
 
 ### Added
