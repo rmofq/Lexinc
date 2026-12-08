@@ -49,7 +49,7 @@ describe("upgrade costs", () => {
     g.buy("tileValue");
     expect(g.level("tileValue")).toBe(0);
 
-    g.points = new Break(200);
+    g.points = new Break(5000);
     g.buy("tileValue");
     expect(g.level("tileValue")).toBe(1);
     expect(g.isUpgradeUnlocked("tileValue")).toBe(true);
@@ -75,17 +75,17 @@ describe("upgrade costs", () => {
   });
   it("uses the tuned cost curves for the four progression upgrades", () => {
     const g = useGame();
-    expect(g.cost("grid")).toBe(5000);
+    expect(g.cost("grid")).toBe(125000);
     g.upgrades.grid = 3;
-    expect(g.cost("grid")).toBe(78125);
+    expect(g.cost("grid")).toBe(5359375);
 
-    expect(g.cost("tileValue")).toBe(200);
+    expect(g.cost("tileValue")).toBe(5000);
     g.upgrades.tileValue = 1;
-    expect(g.cost("tileValue")).toBe(600);
+    expect(g.cost("tileValue")).toBe(17500);
 
-    expect(g.cost("reroll")).toBe(500);
+    expect(g.cost("reroll")).toBe(12500);
     g.upgrades.reroll = 2;
-    expect(g.cost("reroll")).toBe(3125);
+    expect(g.cost("reroll")).toBe(112500);
 
     expect(g.costGridIntelligence(0)).toBe(800);
     g.idleGridLevels[0] = 2;
