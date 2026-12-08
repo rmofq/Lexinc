@@ -1,7 +1,7 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Regenerate with: npx tsx scripts/generate-agent-context.ts -->
 # File Index
 
-Generated: 2026-12-08T11:39:38.953Z
+Generated: 2026-12-08T11:56:01.271Z
 Source: scripts/generate-agent-context.ts
 
 A navigational index of relevant source files, their directory, domain, and responsibility.

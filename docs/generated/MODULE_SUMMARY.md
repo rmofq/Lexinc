@@ -1,7 +1,7 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Regenerate with: npx tsx scripts/generate-agent-context.ts -->
 # Module Summary
 
-Generated: 2026-12-08T11:39:38.954Z
+Generated: 2026-12-08T11:56:01.274Z
 Source: scripts/generate-agent-context.ts
 
 Summary of module and directory structures with ownership boundaries.
