@@ -1,6 +1,6 @@
 # Lexinc
 
-Incremental word game (v0.1.5). Stack: TypeScript + Vue 3 + Vite + Pinia + Tailwind + break_infinity.js.
+Incremental word game (v0.1.6). Stack: TypeScript + Vue 3 + Vite + Pinia + Tailwind + break_infinity.js.
 
 ## Play online
 
@@ -47,7 +47,7 @@ Expected counts: clean 425,950; raw normalized 487,328; raw-only 61,378.
 Run with `?debug` in the URL (e.g. http://localhost:5173/?debug) to show the debug panel (time skip, grants, unlock all, reset save, word checker).
 
 ## Word history
-Each submitted word is recorded in the Active Board sidebar. Entries show the word and points gained; click the points to expand the scoring breakdown (letter sum, tile-value bonus, length multiplier, category multiplier, page/shard/combo multipliers).
+Each submitted word is recorded in the Active Board sidebar. Entries show the word and points gained; click the points to expand the scoring breakdown (letter sum, tile-value bonus, length multiplier, category multiplier, page/shard/combo multipliers). The highest-scoring word is pinned at the top as "Best word".
 
 ## Keyboard controls
 - `Enter` submit · `Backspace` deselect last · `Space` shuffle · `/` shuffle · `?` select a wildcard tile on the board · `A-Z` select tiles
@@ -58,9 +58,6 @@ Each submitted word is recorded in the Active Board sidebar. Entries show the wo
 
 ## Fullscreen
 - Click ⛶ in the board header (or press your browser's fullscreen shortcut) to expand the board to fill the screen.
-
-## Word history
-Each submitted word is recorded in the Active Board sidebar. Entries show the word and points gained; click the points to expand the scoring breakdown (letter sum, tile-value bonus, length multiplier, category multiplier, page/shard/combo multipliers). The highest-scoring word is pinned at the top as "Best word".
 
 ## Challenges and Daily
 Click "Challenge" to pick from 8 challenge types (No E/A/I/O/U, Max 3/4/5 letters) with descriptions. Challenge and Daily modes unlock after your first Prestige. Challenges show their letter restriction and shard reward before you start.
