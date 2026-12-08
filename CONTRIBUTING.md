@@ -47,3 +47,11 @@ npm run build
 `.github/workflows/deploy.yml` deploys to GitHub Pages on pushes to `main`. It runs `npm ci` and `npm run build:pages`, then publishes the `dist/` artifact. A PR merge to `main` triggers deployment; no separate local publish command is defined. Validate the build before enabling auto-merge because the deploy workflow does not run on pull requests.
 
 `.github/workflows/release-tauri.yml` builds Windows NSIS/MSI installers and an unbundled game executable for published GitHub releases; it does not run on pull requests. It can be manually dispatched to rebuild an existing release tag. The unbundled executable is best-effort rather than an officially supported Tauri portable mode, and may require the WebView2 Runtime.
+
+## Pages Deployment Troubleshooting
+
+`deploy.yml` runs `npm ci` (which requires `package-lock.json` to match `package.json` exactly), then `npm run build:pages` with `VITE_BASE=/Lexinc/`, and finally `actions/upload-pages-artifact@v4` on `dist/`. If the deploy step reports "No artifacts named 'github-pages' were found", the build did not produce `dist/`:
+
+- Keep `package-lock.json` in sync with `package.json` (`npm install --package-lock-only` after version bumps).
+- `build:pages` uses `vue-tsc && vite build`; `VITE_BASE` is set via step `env:` in `deploy.yml`, not inline `set` syntax (Windows `set` fails on the Linux runner).
+- Confirm `dist/` exists locally before merging (`$env:VITE_BASE="/Lexinc/"; npm run build:pages`).
