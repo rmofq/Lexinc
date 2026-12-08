@@ -28,6 +28,7 @@
       <ActiveBoard
         v-model:clean-board="cleanBoard"
         @invalid-word="showToast('Not a valid word')"
+        @action-blocked="showToast"
       />
     </div>
   </div>
