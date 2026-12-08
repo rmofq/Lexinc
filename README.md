@@ -1,6 +1,6 @@
 # Lexinc
 
-Incremental word game (v0.1.4). Stack: TypeScript + Vue 3 + Vite + Pinia + Tailwind + break_infinity.js.
+Incremental word game (v0.1.5). Stack: TypeScript + Vue 3 + Vite + Pinia + Tailwind + break_infinity.js.
 
 ## Play online
 
@@ -51,6 +51,19 @@ Each submitted word is recorded in the Active Board sidebar. Entries show the wo
 
 ## Keyboard controls
 - `Enter` submit · `Backspace` deselect last · `Space` shuffle · `/` shuffle · `?` select a wildcard tile on the board · `A-Z` select tiles
+
+## Sound
+- Ambient background drone plays on start; toggle it and mute in the top-right header buttons
+- Combo streaks play a pitched cue and show a banner above the board
+
+## Fullscreen
+- Click ⛶ in the board header (or press your browser's fullscreen shortcut) to expand the board to fill the screen.
+
+## Word history
+Each submitted word is recorded in the Active Board sidebar. Entries show the word and points gained; click the points to expand the scoring breakdown (letter sum, tile-value bonus, length multiplier, category multiplier, page/shard/combo multipliers). The highest-scoring word is pinned at the top as "Best word".
+
+## Challenges and Daily
+Click "Challenge" to pick from 8 challenge types (No E/A/I/O/U, Max 3/4/5 letters) with descriptions. Challenge and Daily modes unlock after your first Prestige. Challenges show their letter restriction and shard reward before you start.
 
 ## Helper integration
 Optional external solver: Bookword Adventure 2 Solver. See docs/GAME_DESIGN.md section 6 (letter order RxC:letters, board corners calibration, dictionary compatibility).
