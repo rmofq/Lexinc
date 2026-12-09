@@ -4,6 +4,7 @@
 
 ### Fixed
 - Shard Tree node fills and connector paths reference correct gradient IDs so owned/purchasable nodes render visibly
+- Shard Tree shows a locked overlay with unlock guidance when Page Press is not yet purchased; clicking emits a toast explaining the Primer → Page Press path
 
 ## v0.2.0 - 2026-12-08
 
