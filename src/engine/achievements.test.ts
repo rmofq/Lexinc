@@ -13,6 +13,9 @@ function makeContext(): AchievementsContext {
     shards: { value: 0 },
     dailyClaimed: { value: false },
     challengeCompleted: { value: false },
+    challengeCount: { value: 0 },
+    publishCount: { value: 0 },
+    dailyCount: { value: 0 },
     achievements: { value: new Set<string>() },
     syncPagesUpgrades: vi.fn(),
     save: vi.fn(),
@@ -22,6 +25,7 @@ function makeContext(): AchievementsContext {
     maxShards: { value: 0 },
     gridSize: { value: 4 },
     idleGrids: { value: 1 },
+    idleGridLevels: { value: [0] },
     wordFrequency: { value: new Map() },
     booksPublished: { value: 0 },
   };
@@ -76,6 +80,7 @@ describe("tiered achievements", () => {
   it("awards rewards in other resources and chains dependent milestones", () => {
     const ctx = makeContext();
     ctx.challengeCompleted.value = true;
+    ctx.challengeCount.value = 10;
 
     checkAchievements(ctx);
 

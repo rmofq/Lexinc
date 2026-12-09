@@ -7,7 +7,6 @@ describe("board more", () => {
   beforeEach(() => {
     dict.loadCleanFromText("an\ncat\nword\n");
     dict.loadExtraFromText("ab\n");
-    dict.lockRaw();
   });
 
   it("tileValue A=1, Q=10, Z=10", () => {

@@ -225,6 +225,8 @@ export const SHARD_NODES: ShardNodeDefinition[] = [
   ...allBranchNodes,
 ];
 
+export const nodesById = new Map(SHARD_NODES.map((node) => [node.id, node]));
+
 interface ShardTreeContext {
   shards: { value: number };
   unlockedNodes: { value: Set<string> };
@@ -250,14 +252,14 @@ export function createShardTree(ctx: ShardTreeContext) {
   }
 
   function canPurchaseNode(id: string): boolean {
-    const node = SHARD_NODES.find((candidate) => candidate.id === id);
+    const node = nodesById.get(id);
     if (!node || isNodeOwned(id) || ctx.shards.value < node.cost) return false;
     return node.requires.every((requiredId) => isNodeOwned(requiredId));
   }
 
   function purchaseNode(id: string): boolean {
     if (!canPurchaseNode(id)) return false;
-    const node = SHARD_NODES.find((candidate) => candidate.id === id);
+    const node = nodesById.get(id);
     if (!node) return false;
     ctx.shards.value -= node.cost;
     ctx.unlockedNodes.value.add(id);
@@ -282,7 +284,7 @@ export function createShardTree(ctx: ShardTreeContext) {
     let maxTier = 0;
     for (const nodeId of branch.nodeIds) {
       if (isNodeOwned(nodeId)) {
-        const node = SHARD_NODES.find((n) => n.id === nodeId);
+        const node = nodesById.get(nodeId);
         if (node && node.tier > maxTier) maxTier = node.tier;
       }
     }
@@ -294,7 +296,7 @@ export function createShardTree(ctx: ShardTreeContext) {
     if (!branch) return [];
     const farthest = getFarthestTier(branchId);
     return branch.nodeIds.filter((nodeId) => {
-      const node = SHARD_NODES.find((n) => n.id === nodeId);
+      const node = nodesById.get(nodeId);
       return node && node.tier <= farthest + 2;
     });
   }

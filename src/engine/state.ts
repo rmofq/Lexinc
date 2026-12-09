@@ -40,8 +40,6 @@ export { ACHIEVEMENTS } from "./achievements";
 export { CHALLENGES } from "./challenges";
 export { generateBoard } from "./boardGeneration";
 export { mulberry32, dailySeedFor } from "./rng";
-export { seededRng, hashSeed } from "./rng";
-export { seededRandom, createRng, randomSeeded, getDailySeed } from "./rng";
 export const MAX_IDLE_GRIDS = BALANCE.caps.idleGrids;
 export { SHARD_BRANCHES, SHARD_NODES };
 
@@ -103,7 +101,9 @@ export const useGame = defineStore("game", () => {
   const dailyMode = ref(false);
   const challengeReward = ref(5);
   const challengeCompleted = ref(false);
+  const challengeCount = ref(0);
   const publishCount = ref(0);
+  const dailyCount = ref(0);
 
   const activeTime = ref(0);
   const idleTime = ref(0);
@@ -209,6 +209,7 @@ export const useGame = defineStore("game", () => {
     codex,
     shards,
     dailyClaimed,
+    dailyCount,
     shuffleReadyAt,
     nowMs,
     canShuffle,
@@ -238,7 +239,7 @@ export const useGame = defineStore("game", () => {
     growGrid,
     save,
   });
-  const { startChallenge, completeChallenge, endChallenge, startDaily } = createChallengeActions({
+  const { startChallenge, completeChallenge: completeChallengeImpl, endChallenge, startDaily } = createChallengeActions({
     challengeMode,
     shards,
     challengeReward,
@@ -252,6 +253,11 @@ export const useGame = defineStore("game", () => {
     checkAchievements,
     resetCombo: comboActions.reset,
   });
+
+  function completeChallenge() {
+    challengeCount.value += 1;
+    completeChallengeImpl();
+  }
 
   function checkChallengeRestriction(...args: unknown[]): boolean {
     let restriction = "";
@@ -284,18 +290,22 @@ export const useGame = defineStore("game", () => {
       shards,
       dailyClaimed,
       challengeCompleted,
+      challengeCount,
+      publishCount,
+      dailyCount,
       achievements,
       syncPagesUpgrades,
       save,
       activeTime,
       idleTime,
       maxPoints,
-    maxShards,
-    gridSize: computed(() => rows.value * cols.value),
-    idleGrids,
-    wordFrequency,
-    booksPublished,
-  });
+      maxShards,
+      gridSize: computed(() => rows.value * cols.value),
+      idleGrids,
+      idleGridLevels,
+      wordFrequency,
+      booksPublished,
+    });
   }
 
   async function unlockRaw() {
@@ -536,75 +546,11 @@ export const useGame = defineStore("game", () => {
     checkAchievements();
     save();
   }
-  function addShards(n: number = 1) {
-    grantShards(n);
-  }
   function spendShards(n: number): boolean {
     if (shards.value < n) return false;
     shards.value -= n;
     save();
     return true;
-  }
-
-  function startChallengeRun(mode?: string) {
-    startChallenge(mode);
-  }
-  function beginChallenge(mode?: string) {
-    startChallenge(mode);
-  }
-
-  function finishChallenge() {
-    completeChallenge();
-  }
-  function claimChallengeReward() {
-    completeChallenge();
-  }
-  function startDailyRun() {
-    startDaily();
-  }
-  function daily() {
-    startDaily();
-  }
-
-  function autoSolve() {
-    /* stub */
-  }
-  function autoSubmit() {
-    /* stub */
-  }
-
-  function pageCost(id: string) {
-    return pagesCost(id);
-  }
-  function costPages(id: string) {
-    return pagesCost(id);
-  }
-  function pagesUpgradeCost(id: string) {
-    return pagesCost(id);
-  }
-  function pageLevel(id: string) {
-    return pagesLevel(id);
-  }
-  function levelPages(id: string) {
-    return pagesLevel(id);
-  }
-  function pagesUpgradeLevel(id: string) {
-    return pagesLevel(id);
-  }
-  function buyPageUpgrade(id: string) {
-    return buyPagesUpgrade(id);
-  }
-  function buyPage(id: string) {
-    return buyPagesUpgrade(id);
-  }
-  function buyPages(id: string) {
-    return buyPagesUpgrade(id);
-  }
-  function buyPagesUpgrades(id: string) {
-    return buyPagesUpgrade(id);
-  }
-  function buyPageUpgrades(id: string) {
-    return buyPagesUpgrade(id);
   }
 
   return {
@@ -682,37 +628,17 @@ export const useGame = defineStore("game", () => {
     checkChallengeRestriction,
     isChallengeWordAllowed,
     grantShards,
-    addShards,
     spendShards,
     unlockAchievement,
     checkAchievements,
     startChallenge,
-    startChallengeRun,
-    beginChallenge,
     completeChallenge,
-    finishChallenge,
-    claimChallengeReward,
     endChallenge,
     startDaily,
-    startDailyRun,
-    daily,
-    autoSolve,
-    autoSubmit,
     pagesCost,
     isPagesUpgradeUnlocked,
-    costPages,
-    pageCost,
-    pagesUpgradeCost,
     pagesLevel,
-    levelPages,
-    pageLevel,
-    pagesUpgradeLevel,
     buyPagesUpgrade,
-    buyPageUpgrade,
-    buyPage,
-    buyPages,
-    buyPagesUpgrades,
-    buyPageUpgrades,
     pagesMultiplier,
     syncPagesUpgrades,
     pagesAliasKeys,

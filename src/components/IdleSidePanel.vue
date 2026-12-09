@@ -25,7 +25,7 @@
       <button
         v-else
         class="px-3 py-1.5 rounded bg-purple-600 text-sm font-bold text-white touch-target animate-glow"
-        @click="prestige"
+        @click="game.prestige()"
       >
         Prestige (Publish)
       </button>
@@ -52,7 +52,7 @@
           v-for="c in CHALLENGES"
           :key="c.id"
           class="px-3 py-1 rounded bg-purple-600/80 text-xs hover:bg-purple-600"
-          @click="startChallenge(c.id); challengeSelected = null"
+          @click="game.startChallenge(c.id); challengeSelected = null"
         >
           {{ c.name }} - {{ c.description }}
         </button>
@@ -66,21 +66,21 @@
       <button
         v-if="!challengeMode"
         class="px-3 py-1 rounded bg-cyan-600 text-sm"
-        @click="l1Unlocked ? startDaily() : emit('action-blocked', 'Complete first Publish to unlock Daily')"
+        @click="l1Unlocked ? game.startDaily() : emit('action-blocked', 'Complete first Publish to unlock Daily')"
       >
         Daily
       </button>
       <button
         v-if="challengeMode"
         class="px-3 py-1 rounded bg-amber-600 text-sm"
-        @click="completeChallenge"
+        @click="game.completeChallenge"
       >
         Complete Challenge (+{{ challengeReward }} shards)
       </button>
       <button
         v-if="challengeMode"
         class="px-3 py-1 rounded bg-slate-700 text-sm"
-        @click="endChallenge"
+        @click="game.endChallenge"
       >
         Abandon
       </button>
@@ -89,18 +89,6 @@
       v-if="layer >= 5"
       class="mt-2 flex gap-2 flex-wrap"
     >
-      <button
-        class="px-3 py-1 rounded bg-slate-600 text-sm"
-        @click="autoSolve"
-      >
-        Auto-solve (stub)
-      </button>
-      <button
-        class="px-3 py-1 rounded bg-slate-600 text-sm"
-        @click="autoSubmit"
-      >
-        Auto-submit (stub)
-      </button>
     </div>
     <div
       v-if="idleGridLevels.length"
@@ -178,13 +166,13 @@
         <span>Grid {{ i + 1 }}: intelligence Lv {{ lvl }}</span>
         <transition name="fade" mode="out-in">
           <button
-            v-if="points.gte(costGridIntelligence(i))"
+            v-if="points.gte(game.costGridIntelligence(i))"
             key="intel-btn-{{ i }}"
             class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
             :disabled="lvl >= 5"
-            @click="lvl >= 5 ? emit('action-blocked', 'Max intelligence level (5) reached') : upgradeGridIntelligence(i)"
+            @click="lvl >= 5 ? emit('action-blocked', 'Max intelligence level (5) reached') : game.upgradeGridIntelligence(i)"
           >
-            Upgrade intelligence - cost {{ formatNumber(costGridIntelligence(i)) }}
+            Upgrade intelligence - cost {{ formatNumber(game.costGridIntelligence(i)) }}
           </button>
         </transition>
       </div>
@@ -192,7 +180,7 @@
         v-if="game.isUpgradeUnlocked('idleGrids')"
         class="mt-2 px-3 py-1 rounded bg-slate-600 disabled:opacity-40 text-sm"
         :disabled="idleGrids >= MAX_IDLE_GRIDS || points.lt(game.cost('idleGrids'))"
-        @click="idleGrids >= MAX_IDLE_GRIDS ? emit('action-blocked', `Max idle grids (${MAX_IDLE_GRIDS}) reached`) : points.lt(game.cost('idleGrids')) ? emit('action-blocked', `Need ${formatNumber(game.cost('idleGrids') - points.toNumber())} more points`) : buyIdleGrid()"
+        @click="idleGrids >= MAX_IDLE_GRIDS ? emit('action-blocked', `Max idle grids (${MAX_IDLE_GRIDS}) reached`) : points.lt(game.cost('idleGrids')) ? emit('action-blocked', `Need ${formatNumber(game.cost('idleGrids') - points.toNumber())} more points`) : game.buyIdleGrid()"
       >
         Buy new grid - cost {{ formatNumber(game.cost("idleGrids")) }}
       </button>
@@ -215,11 +203,11 @@
           v-for="u in visibleUpgradeList"
           :key="u.id"
           class="text-left px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
-          :disabled="!canBuy(u.id)"
+          :disabled="!game.points.gte(game.cost(u.id))"
           :title="`${u.desc}`"
-          @click="!canBuy(u.id) ? emit('action-blocked', `Need ${formatNumber(cost(u.id) - points.toNumber())} more points for ${u.name}`) : buy(u.id)"
+          @click="!game.points.gte(game.cost(u.id)) ? emit('action-blocked', `Need ${formatNumber(game.cost(u.id) - points.toNumber())} more points for ${u.name}`) : game.buy(u.id)"
         >
-          {{ u.name }} (Lv {{ level(u.id) }}) - cost {{ formatNumber(cost(u.id)) }}
+          {{ u.name }} (Lv {{ game.level(u.id) }}) - cost {{ formatNumber(game.cost(u.id)) }}
         </button>
       </div>
       <p
@@ -232,7 +220,7 @@
     <button
       v-if="canPrestige"
       class="mt-3 px-3 py-1 rounded bg-amber-600 text-sm"
-      @click="prestige"
+      @click="game.prestige()"
     >
       Prestige (Publish)
     </button>
@@ -268,12 +256,12 @@
           v-for="u in visiblePagesUpgradeList"
           :key="u.id"
           class="l1-upgrade-button text-left px-2 py-1 rounded disabled:opacity-40 text-sm"
-          :disabled="!canBuyPages(u.id)"
+          :disabled="!game.pages.gte(game.pagesCost(u.id))"
           :title="u.description"
-          @click="!canBuyPages(u.id) ? emit('action-blocked', `Need ${formatNumber(pageCost(u.id) - game.pages.toNumber())} more Pages for ${u.name}`) : buyPages(u.id)"
+          @click="!game.pages.gte(game.pagesCost(u.id)) ? emit('action-blocked', `Need ${formatNumber(game.pagesCost(u.id) - game.pages.toNumber())} more Pages for ${u.name}`) : game.buyPagesUpgrade(u.id)"
         >
           <span class="block">
-            {{ u.name }} (Lv {{ pageLevel(u.id) }}) - cost {{ formatNumber(pageCost(u.id)) }} Pages
+            {{ u.name }} (Lv {{ game.pagesLevel(u.id) }}) - cost {{ formatNumber(game.pagesCost(u.id)) }} Pages
           </span>
           <span class="block text-xs text-slate-400">
             {{ u.description }}
@@ -351,6 +339,7 @@ const tabs = computed(() => ["upgrades", "idle", "achievements", "shards", ...(l
 const challengeSelected = ref<string | null>(null);
 
 const publishThreshold = computed(() => game.publishThreshold());
+const canPrestige = computed(() => game.canPrestige());
 
 const pointsNeededForPublish = computed(() => {
   if (l1Unlocked.value && !canPrestige.value) {
@@ -482,61 +471,6 @@ function tabLabel(tab: string) {
   if (tab === "shards") return "Shard Tree";
   if (tab === "pages") return "L1 Pages";
   return tab.charAt(0).toUpperCase() + tab.slice(1);
-}
-function costGridIntelligence(i: number) {
-  return game.costGridIntelligence(i);
-}
-function upgradeGridIntelligence(i: number) {
-  game.upgradeGridIntelligence(i);
-}
-function buyIdleGrid() {
-  game.buyIdleGrid();
-}
-function pageLevel(id: string) {
-  return game.pagesLevel(id);
-}
-function pageCost(id: string) {
-  return game.pagesCost(id);
-}
-function canBuyPages(id: string) {
-  return game.pages.gte(pageCost(id));
-}
-function buyPages(id: string) {
-  game.buyPagesUpgrade(id);
-}
-function buy(id: string) {
-  game.buy(id);
-}
-function level(id: string) {
-  return game.level(id);
-}
-function cost(id: string) {
-  return game.cost(id);
-}
-function canBuy(id: string) {
-  return game.points.gte(cost(id));
-}
-function prestige() {
-  game.prestige();
-}
-const canPrestige = computed(() => game.canPrestige());
-function startChallenge(id: string) {
-  game.startChallengeRun(id);
-}
-function startDaily() {
-  game.startDaily();
-}
-function completeChallenge() {
-  game.completeChallenge();
-}
-function endChallenge() {
-  game.endChallenge();
-}
-function autoSolve() {
-  game.autoSolve();
-}
-function autoSubmit() {
-  game.autoSubmit();
 }
 </script>
 

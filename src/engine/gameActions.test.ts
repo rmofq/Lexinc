@@ -22,7 +22,6 @@ describe("extracted game actions", () => {
   beforeEach(() => {
     globalThis.localStorage = makeStorage();
     setActivePinia(createPinia());
-    dict.lockRaw();
     dict.loadCleanFromText("an\ncat\nword\n");
   });
 
@@ -87,7 +86,7 @@ describe("extracted game actions", () => {
     const rewardsBefore = game.shards;
 
     game.completeChallenge();
-    expect(game.shards).toBe(rewardsBefore + 48);
+    expect(game.shards).toBe(rewardsBefore + 13);
     expect(game.challengeMode).toBe(null);
     expect(game.challengeCompleted).toBe(true);
 

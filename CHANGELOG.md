@@ -11,6 +11,9 @@
 - Added hover tooltips to upgrade buttons showing description/effect
 - Balance: idle grid base cost raised from 50 to 1000 so idle income no longer dominates active word scoring (was ~66% idle, now ~48-52%); challenge shard rewards raised (5→8, 8→10, 6→8, 4→6) so shard tree nodes remain purchasable
 - Fixed broken cross-repo references in AGENTS.md (pointed to non-existent C:\Projects\AGENTS.md and C:\Projects\GITHUB_FLOW_TEMPLATE.md); added mandatory no-direct-push-to-main reminder to AGENTS.md
+- Code audit: removed ~20 deprecated aliases from state.ts (challenge, pages upgrade, RNG, addShards); removed autoSolve/autoSubmit stubs; removed unused lockRaw() from dictionary.ts; removed redundant IdleSidePanel.vue wrapper methods (call game.* directly); fixed App.vue mute/ambient button labels
+- Code audit: fixed broken achievement logic — prestige-5/10 now count publishes, challenges-5/10 count completions, dailies-7/30 count dailies, intel-max-1/4/8 check idle grid levels; added publishCount/challengeCount/dailyCount/idleGridLevels to AchievementsContext
+- Code audit: shardTree.ts uses nodesById Map to eliminate O(n²) SHARD_NODES.find() lookups in canPurchaseNode, purchaseNode, getFarthestTier, getVisibleNodes
 
 ## v0.2.0 - 2026-12-08
 
