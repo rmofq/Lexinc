@@ -1,5 +1,10 @@
 # Lexinc - Changelog
 
+## Unreleased
+
+### Fixed
+- Shard Tree node fills and connector paths reference correct gradient IDs so owned/purchasable nodes render visibly
+
 ## v0.2.0 - 2026-12-08
 
 ### Added

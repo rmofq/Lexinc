@@ -190,7 +190,7 @@
             v-for="(nodeId, idx) in getVisibleNodes(branch.id)"
             :key="`conn-${nodeId}`"
             :d="getConnectorPath(nodeId, branch.id, idx)"
-            :stroke="`url(#conn-${branch.id})`"
+            :stroke="`url(#conn-${getBranchColorName(branch.id)})`"
             :marker-end="getMarkerId(branch.color)"
             stroke-width="2.5"
             fill="none"
@@ -438,10 +438,24 @@ function requiresNames(id: string) {
   return node(id).requires.map((requiredId) => node(requiredId).name);
 }
 
+const BRANCH_COLOR_NAMES: Record<string, string> = {
+  word: "violet",
+  idle: "cyan",
+  economy: "amber",
+  pages: "pink",
+  combo: "green",
+  shard: "purple",
+  prestige: "orange",
+};
+
+function getBranchColorName(branchId: string): string {
+  return BRANCH_COLOR_NAMES[branchId] ?? "violet";
+}
+
 function getBranchColorId(nodeId: string): string {
   const n = node(nodeId);
   const branch = branches.find((b) => b.id === n.branch);
-  return branch?.id ?? "violet";
+  return getBranchColorName(branch?.id ?? "word");
 }
 
 function getBranchName(nodeId: string): string {
