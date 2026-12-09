@@ -52,55 +52,91 @@ const emit = defineEmits<{
 
 const tutorialSteps = [
   {
-    title: "Welcome to Lexind",
-    text: "Start by opening the Shard Tree to begin unlocking Layer 1 Publish.",
+    title: "Select tiles",
+    text: "Click tiles on the board to select them. Click again to deselect.",
+    target: "active-board",
+    positions: { x: 50, y: 50 },
+  },
+  {
+    title: "Submit a word",
+    text: "Press Enter or click Submit to form a word. Valid words earn points.",
+    target: "submit-btn",
+    positions: { x: 50, y: 90 },
+  },
+  {
+    title: "Watch your score grow",
+    text: "Each valid word adds to your points. Try to make longer words.",
+    target: "points-display",
+    positions: { x: 10, y: 90 },
+  },
+  {
+    title: "Upgrades",
+    text: "Buy permanent upgrades with points in the Upgrades tab.",
+    target: "upgrades-tab",
+    positions: { x: 10, y: 10 },
+  },
+  {
+    title: "Idle grids",
+    text: "Mini-grids earn points even when you are not playing. Buy more grids in the Idle tab.",
+    target: "idle-tab",
+    positions: { x: 100, y: 10 },
+  },
+  {
+    title: "Achievements",
+    text: "Earn shards and rewards by completing achievements. Check your progress here.",
+    target: "achievements-tab",
+    positions: { x: 150, y: 10 },
+  },
+  {
+    title: "Shard Tree",
+    text: "Shards are used in the Shard Tree to unlock permanent power-ups. Buy Primer first.",
     target: "shards-tab",
+    positions: { x: 50, y: 10 },
   },
   {
     title: "Buy Primer",
     text: "Purchase Primer for 3 Shards. It boosts word and idle points.",
     target: "shard-primer",
+    positions: { x: 50, y: 50 },
   },
   {
     title: "Buy Page Press",
     text: "Purchase Page Press for 7 Shards. It unlocks Layer 1 Publish.",
     target: "shard-pagePress",
+    positions: { x: 50, y: 50 },
   },
   {
     title: "Publish",
     text: "Earn enough points, then click Prestige (Publish) to convert them into Pages.",
     target: "prestige-btn",
+    positions: { x: 50, y: 90 },
   },
 ];
 
 const spotlightStyle = computed(() => {
-  const positions: Record<string, { x: number; y: number }> = {
-    "shards-tab": { x: 50, y: 90 },
-    "shard-primer": { x: 50, y: 50 },
-    "shard-pagePress": { x: 50, y: 50 },
-    "prestige-btn": { x: 50, y: 90 },
-  };
-  const pos = positions[tutorialSteps[props.step - 1]?.target ?? ""] ?? {
-    x: 50,
-    y: 50,
-  };
+  const step = tutorialSteps[props.step - 1];
+  if (!step?.positions) return { left: "50%", top: "50%" };
   return {
-    left: `${pos.x}%`,
-    top: `${pos.y}%`,
+    left: `${step.positions.x}%`,
+    top: `${step.positions.y}%`,
   };
 });
 
 const tooltipStyle = computed(() => {
+  const step = tutorialSteps[props.step - 1];
   const positions: Record<string, { left: number; top: number }> = {
+    "active-board": { left: 10, top: 10 },
+    "submit-btn": { left: 10, top: 10 },
+    "points-display": { left: 10, top: 10 },
+    "upgrades-tab": { left: 10, top: 10 },
+    "idle-tab": { left: 10, top: 10 },
+    "achievements-tab": { left: 10, top: 10 },
     "shards-tab": { left: 10, top: 10 },
     "shard-primer": { left: 10, top: 10 },
     "shard-pagePress": { left: 10, top: 10 },
     "prestige-btn": { left: 10, top: 10 },
   };
-  const pos = positions[tutorialSteps[props.step - 1]?.target ?? ""] ?? {
-    left: 10,
-    top: 10,
-  };
+  const pos = positions[step?.target ?? ""] ?? { left: 10, top: 10 };
   return {
     left: `${pos.left}%`,
     top: `${pos.top}%`,
