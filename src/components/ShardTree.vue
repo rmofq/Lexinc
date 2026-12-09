@@ -600,6 +600,7 @@ const totalNodes = SHARD_NODES.length;
 <style scoped>
 .shard-tree-panel {
   min-height: 550px;
+  position: relative;
 }
 
 .shard-tree-canvas {
