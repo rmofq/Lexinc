@@ -391,7 +391,7 @@
       <div class="shard-locked-content">
         <h4 class="text-violet-400 font-bold mb-1">Shard Tree Locked</h4>
         <p class="text-xs text-slate-300 mb-2">
-          Purchase Primer → Page Press (7 Shards total) to unlock the tree and Layer 1 Publish.
+          Purchase Primer → Page Press (10 Shards total) to unlock the tree and Layer 1 Publish.
         </p>
         <button
           class="px-3 py-1 rounded bg-slate-700 hover:bg-slate-600 text-sm text-slate-200"
@@ -425,6 +425,7 @@ import { formatNumber } from "../formatNumber";
 
 const emit = defineEmits<{
   "unlock-guidance": [];
+  "node-purchased": [id: string];
 }>();
 
 const game = useGame();
@@ -488,7 +489,10 @@ function getBranchName(nodeId: string): string {
 
 function onNodeClick(id: string) {
   if (canPurchase(id)) {
-    game.buyShardNode(id);
+    const success = game.buyShardNode(id);
+    if (success) {
+      emit("node-purchased", id);
+    }
   }
 }
 
