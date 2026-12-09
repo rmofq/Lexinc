@@ -180,7 +180,7 @@
 
         <!-- Background starfield -->
         <g class="starfield">
-          <circle v-for="i in 60" :key="i" :cx="starfield[i].x" :cy="starfield[i].y" :r="starfield[i].r" fill="#3b82f6" :opacity="starfield[i].opacity" />
+          <circle v-for="(s, i) in starfield" :key="i" :cx="s.x" :cy="s.y" :r="s.r" fill="#3b82f6" :opacity="s.opacity" />
         </g>
 
         <!-- Branches -->
