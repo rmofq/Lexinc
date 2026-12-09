@@ -2,7 +2,7 @@
 
 ## Shared GitHub Workflow
 
-- Follow `C:\Projects\AGENTS.md` and `C:\Projects\GITHUB_FLOW_TEMPLATE.md` for GitHub branch, PR, review, merge, and completion steps.
+- Follow `AGENTS.md` and `CONTRIBUTING.md` in this project for GitHub branch, PR, review, merge, and completion steps.
 - Do not edit the marked shared merge-policy block in `CONTRIBUTING.md`; synchronize it with `powershell -File C:\Projects\Sync-Contributing.ps1`.
 
 ## Project
@@ -17,6 +17,13 @@ Lexinc: Vue 3 + Vite + TypeScript + Tailwind + Pinia incremental idle word game.
 - `npm run lint` - eslint
 - `npm test` - vitest run
 - `npm run format` - prettier
+
+## Git workflow — mandatory
+
+- **Never commit or push directly to `main`.** Always branch from `main`, open a PR, run validation, and merge through the PR.
+- `push` means the normal feature-branch, PR, checks, and merge flow — no direct pushes to main.
+- Every PR requires a meaningful `CHANGELOG.md` entry under `## Unreleased`.
+- Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build:pages` before proposing a PR or merge.
 
 ## Coding Standards
 

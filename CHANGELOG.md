@@ -10,6 +10,7 @@
 - Disabled buttons (prestige, layer) now fire click events to show unlock-guidance toasts instead of being natively disabled
 - Added hover tooltips to upgrade buttons showing description/effect
 - Balance: idle grid base cost raised from 50 to 1000 so idle income no longer dominates active word scoring (was ~66% idle, now ~48-52%); challenge shard rewards raised (5→8, 8→10, 6→8, 4→6) so shard tree nodes remain purchasable
+- Fixed broken cross-repo references in AGENTS.md (pointed to non-existent C:\Projects\AGENTS.md and C:\Projects\GITHUB_FLOW_TEMPLATE.md); added mandatory no-direct-push-to-main reminder to AGENTS.md
 
 ## v0.2.0 - 2026-12-08
 
