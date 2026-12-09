@@ -9,7 +9,6 @@
       <button
         v-if="!l1Unlocked"
         class="px-3 py-1.5 rounded bg-slate-600/50 text-sm text-slate-400 cursor-not-allowed touch-target"
-        :disabled="true"
         title="Purchase 'Page Press' in the Shard Tree (Primer -> Marginalia -> Reading Lamp -> Page Press) to unlock Publish"
         @click="emit('action-blocked', 'Unlock Page Press in Shard Tree: buy Primer -> Marginalia -> Reading Lamp -> Page Press (7 Shards total)')"
       >
@@ -18,7 +17,6 @@
       <button
         v-else-if="!canPrestige"
         class="px-3 py-1.5 rounded bg-purple-600/50 text-sm text-purple-200 cursor-not-allowed touch-target animate-pulse"
-        :disabled="true"
         :title="`Need ${formatNumber(pointsNeededForPublish)} more points to Publish`"
         @click="emit('action-blocked', `Need ${formatNumber(pointsNeededForPublish)} more points to Publish`)"
       >
@@ -218,6 +216,7 @@
           :key="u.id"
           class="text-left px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm"
           :disabled="!canBuy(u.id)"
+          :title="`${u.desc}`"
           @click="!canBuy(u.id) ? emit('action-blocked', `Need ${formatNumber(cost(u.id) - points.toNumber())} more points for ${u.name}`) : buy(u.id)"
         >
           {{ u.name }} (Lv {{ level(u.id) }}) - cost {{ formatNumber(cost(u.id)) }}
@@ -270,6 +269,7 @@
           :key="u.id"
           class="l1-upgrade-button text-left px-2 py-1 rounded disabled:opacity-40 text-sm"
           :disabled="!canBuyPages(u.id)"
+          :title="u.description"
           @click="!canBuyPages(u.id) ? emit('action-blocked', `Need ${formatNumber(pageCost(u.id) - game.pages.toNumber())} more Pages for ${u.name}`) : buyPages(u.id)"
         >
           <span class="block">
@@ -360,13 +360,13 @@ const pointsNeededForPublish = computed(() => {
 });
 
 const upgradeList = [
-  { id: "grid", name: "Grid Growth" },
-  { id: "tileValue", name: "Tile Value" },
-  { id: "idleGrids", name: "Idle Grid" },
-  { id: "lengthMult", name: "Length Multiplier" },
-  { id: "idleSpeed", name: "Idle Speed" },
-  { id: "reroll", name: "Reroll Cooldown" },
-  { id: "wildcard", name: "Wildcard Chance" },
+  { id: "grid", name: "Grid Growth", desc: "Grow the active board" },
+  { id: "tileValue", name: "Tile Value", desc: "+1 base tile value" },
+  { id: "idleGrids", name: "Idle Grid", desc: "+1 mini-grid" },
+  { id: "lengthMult", name: "Length Multiplier", desc: "+0.1 length exponent" },
+  { id: "idleSpeed", name: "Idle Speed", desc: "Idle grids tick faster" },
+  { id: "reroll", name: "Reroll Cooldown", desc: "Re-roll board (cooldown)" },
+  { id: "wildcard", name: "Wildcard Chance", desc: "+1% wildcard tiles" },
 ];
 const pagesUpgradeList = [
   { id: "pageGain", name: "Printing Press", description: "+1 Page on each Publish per level." },

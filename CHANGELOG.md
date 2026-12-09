@@ -7,6 +7,8 @@
 - Shard Tree shows a locked overlay with unlock guidance when Page Press is not yet purchased; clicking emits a toast explaining the Primer → Page Press path
 - Shard Tree starfield render crash (v-for index out of bounds accessed `.x` on undefined) that broke Vue reactivity and prevented all toasts from showing
 - Shard Tree locked overlay positioned relative to whole Idle Side panel instead of its own panel, blocking clicks on prestige, layer, and tab buttons; now contained within Shard Tree panel only
+- Disabled buttons (prestige, layer) now fire click events to show unlock-guidance toasts instead of being natively disabled
+- Added hover tooltips to upgrade buttons showing description/effect
 
 ## v0.2.0 - 2026-12-08
 

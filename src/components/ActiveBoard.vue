@@ -17,7 +17,6 @@
               l.id === layer ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30' : '',
               l.locked ? 'bg-slate-600/50 text-slate-400 cursor-not-allowed' : 'bg-slate-700 hover:bg-slate-600 text-slate-100'
             ]"
-            :disabled="l.locked"
             :title="l.locked ? 'Locked — complete previous layers' : `Switch to Layer ${l.id}`"
             @click="switchLayer(l.id)"
           >
@@ -295,8 +294,14 @@ function switchLayer(targetLayer: number) {
     game.layer = 0;
   } else if (targetLayer === 1 && l1Unlocked.value) {
     game.layer = 1;
+  } else if (targetLayer === 1 && !l1Unlocked.value) {
+    emit("action-blocked", "Complete first Publish to unlock Layer 1");
+  } else if (targetLayer >= 2 && !l1Unlocked.value) {
+    emit("action-blocked", "Complete first Publish to unlock Layer 2+");
+  } else {
+    // L2+ not implemented yet
+    emit("action-blocked", "Layers 2+ are not implemented yet");
   }
-  // L2+ not implemented yet
   playSound("purchase");
 }
 
