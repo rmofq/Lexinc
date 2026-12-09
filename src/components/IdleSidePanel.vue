@@ -287,7 +287,10 @@
         Next: {{ nextPagesUpgrade.name }} at {{ formatNumber(unlockPages(nextPagesUpgrade.id)) }} Pages.
       </p>
     </div>
-    <ShardTree v-if="activeTab === 'shards'" />
+    <ShardTree
+      v-if="activeTab === 'shards'"
+      @unlock-guidance="emit('action-blocked', 'Unlock Page Press in Shard Tree: buy Primer -> Marginalia -> Reading Lamp -> Page Press (7 Shards total)')"
+    />
     <div
       v-if="activeTab === 'achievements'"
       class="mt-3"

@@ -383,6 +383,24 @@
       </span>
     </div>
 
+    <div
+      v-if="!isOwned('pagePress')"
+      class="shard-locked-overlay"
+      @click="emitUnlockGuidance"
+    >
+      <div class="shard-locked-content">
+        <h4 class="text-violet-400 font-bold mb-1">Shard Tree Locked</h4>
+        <p class="text-xs text-slate-300 mb-2">
+          Purchase Primer → Page Press (7 Shards total) to unlock the tree and Layer 1 Publish.
+        </p>
+        <button
+          class="px-3 py-1 rounded bg-slate-700 hover:bg-slate-600 text-sm text-slate-200"
+        >
+          Click to unlock
+        </button>
+      </div>
+    </div>
+
     <p
       v-if="l1Unlocked"
       class="mt-3 rounded bg-emerald-950/70 px-2 py-1 text-xs text-emerald-300 border border-emerald-500/30"
@@ -399,11 +417,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useGame, SHARD_BRANCHES, SHARD_NODES } from "../engine/state";
 import type { ShardNodeDefinition, ShardBranchDefinition } from "../engine/shardTree";
 import { formatNumber } from "../formatNumber";
+
+const emit = defineEmits<{
+  "unlock-guidance": [];
+}>();
 
 const game = useGame();
 const canvasRef = ref<HTMLElement | null>(null);
@@ -468,6 +490,10 @@ function onNodeClick(id: string) {
   if (canPurchase(id)) {
     game.buyShardNode(id);
   }
+}
+
+function emitUnlockGuidance() {
+  emit("unlock-guidance");
 }
 
 function onMouseMove(e: MouseEvent) {
@@ -898,5 +924,35 @@ const totalNodes = SHARD_NODES.length;
   .gateway-icon {
     animation: none;
   }
+}
+
+.shard-locked-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(2 6 23 / 90%);
+  border: 1px solid rgb(139 92 246 / 30%);
+  border-radius: 0.75rem;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.shard-locked-content {
+  text-align: center;
+  padding: 1.5rem;
+  max-width: 200px;
+}
+
+.shard-locked-content h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.875rem;
+}
+
+.shard-locked-content p {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
 }
 </style>
