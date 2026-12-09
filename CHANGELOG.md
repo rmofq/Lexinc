@@ -14,6 +14,7 @@
 - Code audit: removed ~20 deprecated aliases from state.ts (challenge, pages upgrade, RNG, addShards); removed autoSolve/autoSubmit stubs; removed unused lockRaw() from dictionary.ts; removed redundant IdleSidePanel.vue wrapper methods (call game.* directly); fixed App.vue mute/ambient button labels
 - Code audit: fixed broken achievement logic — prestige-5/10 now count publishes, challenges-5/10 count completions, dailies-7/30 count dailies, intel-max-1/4/8 check idle grid levels; added publishCount/challengeCount/dailyCount/idleGridLevels to AchievementsContext
 - Code audit: shardTree.ts uses nodesById Map to eliminate O(n²) SHARD_NODES.find() lookups in canPurchaseNode, purchaseNode, getFarthestTier, getVisibleNodes
+- Workflow docs: added `-refactor` command definition to CONTRIBUTING.md and AGENTS.md (branch → PR → checks → merge for internal code changes with no user-facing features)
 
 ## v0.2.0 - 2026-12-08
 
