@@ -43,9 +43,6 @@ Run `npm run normalize` to generate `public/data/clean.txt` and `public/data/ext
 Outputs are committed so the game runs without running normalize.
 Expected counts: clean 425,950; raw normalized 487,328; raw-only 61,378.
 
-## Debug mode
-Run with `?debug` in the URL (e.g. http://localhost:5173/?debug) to show the debug panel (time skip, grants, unlock all, reset save, word checker).
-
 ## Word history
 Each submitted word is recorded in the Active Board sidebar. Entries show the word and points gained; click the points to expand the scoring breakdown (letter sum, tile-value bonus, length multiplier, category multiplier, page/shard/combo multipliers). The highest-scoring word is pinned at the top as "Best word".
 

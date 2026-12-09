@@ -21,9 +21,21 @@
       </button>
       <button
         class="px-2 py-0.5 bg-slate-700 rounded"
+        @click="skip(86400)"
+      >
+        +1 day
+      </button>
+      <button
+        class="px-2 py-0.5 bg-slate-700 rounded"
         @click="grant"
       >
-        +1000 pts
+        +100000 pts
+      </button>
+      <button
+        class="px-2 py-0.5 bg-slate-700 rounded"
+        @click="grantShards"
+      >
+        +50 shards
       </button>
       <button
         class="px-2 py-0.5 bg-slate-700 rounded"
@@ -88,7 +100,10 @@ function skip(sec: number) {
   for (let i = 0; i < sec; i++) game.tick();
 }
 function grant() {
-  game.points = game.points.add(1000);
+  game.points = game.points.add(100000);
+}
+function grantShards() {
+  game.grantShards(50);
 }
 function unlockAll() {
   game.points = game.points.add(1_000_000_000);
@@ -101,7 +116,9 @@ function unlockAll() {
   }
 }
 function unlockL1() {
-  game.shardNodes = new Set(["primer", "pagePress"]);
+  game.grantShards(10);
+  game.buyShardNode("primer");
+  game.buyShardNode("pagePress");
   game.save();
   alert("L1 unlocked - Page Press purchased");
 }
