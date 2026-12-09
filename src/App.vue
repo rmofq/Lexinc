@@ -22,13 +22,13 @@
       class="absolute top-2 right-2 z-20 px-2 py-1 rounded bg-slate-700"
       @click="onToggleMute"
     >
-      {{ muted ? "??" : "??" }}
+      {{ muted ? "🔇" : "🔊" }}
     </button>
     <button
       class="absolute top-2 right-8 z-20 px-2 py-1 rounded bg-slate-700"
       @click="onToggleAmbient"
     >
-      {{ ambient ? "??" : "??" }}
+      {{ ambient ? "🔈" : "🔇" }}
     </button>
     <div class="absolute inset-0 bg-[url('/art/backgrounds/bg_main.png')] bg-cover bg-center" />
     <div

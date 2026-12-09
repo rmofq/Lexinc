@@ -44,6 +44,7 @@ interface BoardActionsContext {
   codex: { value: Set<string> };
   shards: { value: number };
   dailyClaimed: { value: boolean };
+  dailyCount: { value: number };
   shuffleReadyAt: { value: number };
   nowMs: { value: number };
   canShuffle: { value: boolean };
@@ -170,6 +171,7 @@ export function createBoardActions(ctx: BoardActionsContext) {
     if (ctx.dailyMode.value && !ctx.dailyClaimed.value) {
       ctx.shards.value += 1;
       ctx.dailyClaimed.value = true;
+      ctx.dailyCount.value += 1;
       claimedDaily = true;
     }
     if (!hasAnyWord(ctx.tiles.value)) regenerate();

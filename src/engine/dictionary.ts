@@ -85,9 +85,6 @@ export async function loadExtra(url = `${import.meta.env.BASE_URL}data/extra.txt
 export function unlockRaw() {
   rawUnlocked = true;
 }
-export function lockRaw() {
-  rawUnlocked = false;
-}
 export function isRawUnlocked() {
   return rawUnlocked;
 }

@@ -120,6 +120,10 @@ export interface AchievementsContext {
   maxShards: { value: number };
   gridSize: { value: number };
   idleGrids: { value: number };
+  publishCount: { value: number };
+  challengeCount: { value: number };
+  dailyCount: { value: number };
+  idleGridLevels: { value: number[] };
   wordFrequency: { value: Map<string, number> };
   booksPublished: { value: number };
 }
@@ -302,7 +306,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tier: 4,
     reward: shardReward(5),
     legacyIds: ["prestige-5"],
-    isUnlocked: (ctx) => ctx.layer.value >= 1 && ctx.maxPoints.value.gte(0),
+    isUnlocked: (ctx) => ctx.layer.value >= 1 && ctx.publishCount.value >= 5,
   },
   {
     id: "prestige-10",
@@ -312,7 +316,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tier: 5,
     reward: shardReward(10),
     legacyIds: ["prestige-10"],
-    isUnlocked: (ctx) => ctx.layer.value >= 1 && ctx.maxPoints.value.gte(0),
+    isUnlocked: (ctx) => ctx.layer.value >= 1 && ctx.publishCount.value >= 10,
   },
 
   {
@@ -343,7 +347,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tier: 3,
     reward: shardReward(10),
     legacyIds: ["challenges-5"],
-    isUnlocked: (ctx) => ctx.challengeCompleted.value,
+    isUnlocked: (ctx) => ctx.challengeCount.value >= 5,
   },
   {
     id: "challenges-10",
@@ -353,7 +357,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tier: 4,
     reward: shardReward(25),
     legacyIds: ["challenges-10"],
-    isUnlocked: (ctx) => ctx.challengeCompleted.value,
+    isUnlocked: (ctx) => ctx.challengeCount.value >= 10,
   },
   {
     id: "dailies-7",
@@ -363,7 +367,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tier: 3,
     reward: shardReward(5),
     legacyIds: ["dailies-7"],
-    isUnlocked: (ctx) => ctx.dailyClaimed.value,
+    isUnlocked: (ctx) => ctx.dailyCount.value >= 7,
   },
   {
     id: "dailies-30",
@@ -373,7 +377,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tier: 4,
     reward: shardReward(15),
     legacyIds: ["dailies-30"],
-    isUnlocked: (ctx) => ctx.dailyClaimed.value,
+    isUnlocked: (ctx) => ctx.dailyCount.value >= 30,
   },
 
   {
@@ -760,7 +764,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tier: 1,
     reward: pointReward(500),
     legacyIds: ["intel-max-1"],
-    isUnlocked: (_ctx) => { void _ctx; return false; },
+    isUnlocked: (ctx) => ctx.idleGridLevels.value.filter((lvl) => lvl >= 5).length >= 1,
   },
   {
     id: "intel-max-4",
@@ -770,7 +774,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tier: 2,
     reward: shardReward(3),
     legacyIds: ["intel-max-4"],
-    isUnlocked: (_ctx) => { void _ctx; return false; },
+    isUnlocked: (ctx) => ctx.idleGridLevels.value.filter((lvl) => lvl >= 5).length >= 4,
   },
   {
     id: "intel-max-8",
@@ -780,7 +784,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tier: 3,
     reward: shardReward(10),
     legacyIds: ["intel-max-8"],
-    isUnlocked: (_ctx) => { void _ctx; return false; },
+    isUnlocked: (ctx) => ctx.idleGridLevels.value.filter((lvl) => lvl >= 5).length >= 8,
   },
 ];
 

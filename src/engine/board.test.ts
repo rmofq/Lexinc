@@ -24,7 +24,6 @@ describe("scoring", () => {
   beforeEach(() => {
     dict.loadCleanFromText("an\ncat\nword\n");
     dict.loadExtraFromText("aaberg\n");
-    dict.lockRaw();
   });
 
   it("TILE_VALUE A=1, Q=10", () => {
