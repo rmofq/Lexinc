@@ -5,6 +5,7 @@
 ### Fixed
 - Shard Tree node fills and connector paths reference correct gradient IDs so owned/purchasable nodes render visibly
 - Shard Tree shows a locked overlay with unlock guidance when Page Press is not yet purchased; clicking emits a toast explaining the Primer → Page Press path
+- Shard Tree starfield render crash (v-for index out of bounds accessed `.x` on undefined) that broke Vue reactivity and prevented all toasts from showing
 
 ## v0.2.0 - 2026-12-08
 
