@@ -45,6 +45,12 @@
     </div>
   </div>
   <DebugPanel />
+    <TutorialOverlay
+      v-if="game.tutorialStep > 0 && game.tutorialStep <= 4"
+      :step="game.tutorialStep"
+      @next="advanceTutorial"
+      @finish="finishTutorial"
+    />
 </template>
 
 <script setup lang="ts">
@@ -54,9 +60,10 @@ import { isMuted, toggleMute, isAmbientOn, toggleAmbient } from "./engine/sound"
 import DebugPanel from "./components/DebugPanel.vue";
 import IdleSidePanel from "./components/IdleSidePanel.vue";
 import ActiveBoard from "./components/ActiveBoard.vue";
+import TutorialOverlay from "./components/TutorialOverlay.vue";
 
 const game = useGame();
-const toast = ref<string | null>(null);
+const toast = ref<string | null | undefined>(null);
 const cleanBoard = ref(false);
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 function showToast(msg: string, ms = 2000) {
@@ -65,6 +72,12 @@ function showToast(msg: string, ms = 2000) {
   toastTimer = setTimeout(() => {
     toast.value = null;
   }, ms);
+}
+function advanceTutorial() {
+  game.tutorialStep = game.tutorialStep + 1;
+}
+function finishTutorial() {
+  game.tutorialStep = -1;
 }
 const muted = ref(isMuted());
 function onToggleMute() {

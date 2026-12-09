@@ -27,6 +27,7 @@ export interface PersistenceContext {
   challengeReward: { value: number };
   challengeCompleted: { value: boolean };
   publishCount: { value: number };
+  tutorialStep: { value: number };
   unlockRaw: () => void;
   syncPagesUpgrades: () => void;
   checkAchievements: () => void;
@@ -65,6 +66,10 @@ export function migrateSave(d: Record<string, unknown>): Record<string, unknown>
     d.maxShards = (d.maxShards as number) ?? 0;
     d.v = 3;
   }
+  if (version < 4) {
+    d.tutorialStep = (d.tutorialStep as number) ?? 0;
+    d.v = 4;
+  }
   return d;
 }
 
@@ -94,6 +99,7 @@ function snapshot(ctx: PersistenceContext) {
     challengeReward: ctx.challengeReward.value,
     challengeCompleted: ctx.challengeCompleted.value,
     publishCount: ctx.publishCount.value,
+    tutorialStep: ctx.tutorialStep.value,
     activeTime: ctx.activeTime.value,
     idleTime: ctx.idleTime.value,
     maxPoints: ctx.maxPoints.value.toString(),
@@ -152,6 +158,7 @@ function hydrate(ctx: PersistenceContext, d: Record<string, unknown>) {
   ctx.dailyMode.value = (d.dailyMode as boolean) ?? false;
   ctx.challengeReward.value = (d.challengeReward as number) ?? 5;
   ctx.publishCount.value = (d.publishCount as number) ?? 0;
+  ctx.tutorialStep.value = (d.tutorialStep as number) ?? 0;
   ctx.challengeCompleted.value = (d.challengeCompleted as boolean) ?? false;
   ctx.activeTime.value = (d.activeTime as number) ?? 0;
   ctx.idleTime.value = (d.idleTime as number) ?? 0;
@@ -213,6 +220,7 @@ export function exportSave(ctx: PersistenceContext): string {
       challengeReward: ctx.challengeReward.value,
       challengeCompleted: ctx.challengeCompleted.value,
       publishCount: ctx.publishCount.value,
+      tutorialStep: ctx.tutorialStep.value,
       activeTime: ctx.activeTime.value,
       idleTime: ctx.idleTime.value,
       maxPoints: ctx.maxPoints.value.toString(),
@@ -226,7 +234,7 @@ export function exportSave(ctx: PersistenceContext): string {
       marketingLevel: ctx.marketingLevel.value,
       designLevel: ctx.designLevel.value,
       pageGainLevel: ctx.pageGainLevel.value,
-      v: 3,
+      v: 4,
     }),
   );
 }

@@ -15,6 +15,9 @@
 - Code audit: fixed broken achievement logic — prestige-5/10 now count publishes, challenges-5/10 count completions, dailies-7/30 count dailies, intel-max-1/4/8 check idle grid levels; added publishCount/challengeCount/dailyCount/idleGridLevels to AchievementsContext
 - Code audit: shardTree.ts uses nodesById Map to eliminate O(n²) SHARD_NODES.find() lookups in canPurchaseNode, purchaseNode, getFarthestTier, getVisibleNodes
 - Workflow docs: added `-refactor` command definition to CONTRIBUTING.md and AGENTS.md (branch → PR → checks → merge for internal code changes with no user-facing features)
+- Fixed shard tree bootstrapping: Daily is now available from the start (no longer locked behind Layer 1), so new players can earn their first shards; removed incorrect starting shards that caused achievement point rewards on fresh saves
+- Fixed toast messages: Shard Tree unlock path is Primer → Page Press (3 + 7 = 10 Shards total), not the non-existent Marginalia → Reading Lamp path
+- Added first-playthrough tutorial system: overlay with spotlight focus/blur highlighting guides new players through Shard Tree tab → Primer → Page Press → Publish; tutorial state persisted in save format
 
 ## v0.2.0 - 2026-12-08
 

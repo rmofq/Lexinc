@@ -104,6 +104,7 @@ export const useGame = defineStore("game", () => {
   const challengeCount = ref(0);
   const publishCount = ref(0);
   const dailyCount = ref(0);
+  const tutorialStep = ref(0);
 
   const activeTime = ref(0);
   const idleTime = ref(0);
@@ -148,6 +149,9 @@ export const useGame = defineStore("game", () => {
   const l1Unlocked = computed(() => shardTree.isL1Unlocked());
   async function init() {
     const loaded = load();
+    if (!loaded) {
+      tutorialStep.value = 1;
+    }
     if (!loaded || !tiles.value.length) regenerate();
     try {
       await dict.loadClean();
@@ -501,6 +505,7 @@ export const useGame = defineStore("game", () => {
       challengeReward,
       challengeCompleted,
       publishCount,
+      tutorialStep,
       unlockRaw: () => {
         dict.unlockRaw();
       },
@@ -622,6 +627,7 @@ export const useGame = defineStore("game", () => {
     publishThreshold,
     pagesForPoints,
     publishCount,
+    tutorialStep,
     idleRatePerSec,
     maxLevel,
     prestige,
