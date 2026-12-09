@@ -30,14 +30,14 @@ export interface ChallengeDefinition {
 }
 
 export const _CHALLENGES: ChallengeDefinition[] = [
-  { id: "no-e", name: "No E", description: "Words cannot contain the letter E.", restriction: "no-e", reward: 5 },
-  { id: "no-a", name: "No A", description: "Words cannot contain the letter A.", restriction: "no-a", reward: 5 },
-  { id: "no-i", name: "No I", description: "Words cannot contain the letter I.", restriction: "no-i", reward: 5 },
-  { id: "no-o", name: "No O", description: "Words cannot contain the letter O.", restriction: "no-o", reward: 5 },
-  { id: "no-u", name: "No U", description: "Words cannot contain the letter U.", restriction: "no-u", reward: 5 },
-  { id: "max-3", name: "Short Words", description: "Words must be 3 letters or fewer.", restriction: "max-3", reward: 8 },
-  { id: "max-4", name: "Medium Words", description: "Words must be 4 letters or fewer.", restriction: "max-4", reward: 6 },
-  { id: "max-5", name: "Long Words", description: "Words must be 5 letters or fewer.", restriction: "max-5", reward: 4 },
+  { id: "no-e", name: "No E", description: "Words cannot contain the letter E.", restriction: "no-e", reward: 8 },
+  { id: "no-a", name: "No A", description: "Words cannot contain the letter A.", restriction: "no-a", reward: 8 },
+  { id: "no-i", name: "No I", description: "Words cannot contain the letter I.", restriction: "no-i", reward: 8 },
+  { id: "no-o", name: "No O", description: "Words cannot contain the letter O.", restriction: "no-o", reward: 8 },
+  { id: "no-u", name: "No U", description: "Words cannot contain the letter U.", restriction: "no-u", reward: 8 },
+  { id: "max-3", name: "Short Words", description: "Words must be 3 letters or fewer.", restriction: "max-3", reward: 10 },
+  { id: "max-4", name: "Medium Words", description: "Words must be 4 letters or fewer.", restriction: "max-4", reward: 8 },
+  { id: "max-5", name: "Long Words", description: "Words must be 5 letters or fewer.", restriction: "max-5", reward: 6 },
 ];
 
 export { _CHALLENGES as CHALLENGES };

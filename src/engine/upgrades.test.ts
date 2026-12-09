@@ -57,7 +57,7 @@ describe("upgrade costs", () => {
     g.points = new Break(249);
     expect(g.isUpgradeUnlocked("idleGrids")).toBe(false);
     expect(g.buyIdleGrid()).toBe(false);
-    g.points = new Break(250);
+    g.points = new Break(5000);
     expect(g.buyIdleGrid()).toBe(true);
     expect(g.isUpgradeUnlocked("idleGrids")).toBe(true);
   });

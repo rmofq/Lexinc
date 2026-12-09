@@ -231,9 +231,79 @@ pages_gained = book_sellability × page_gain_level
 
 These are suggestions only; implementers should tune weights and costs against the balance simulator (`scripts/balance-sim.ts`).
 
-### 7.2 Layer 2: Adventure (outline)
+### 7.2 Layer 2: Adventure (draft design)
 
-Fight fictional characters from books associated with planets in Layer 5. Each planet is a book written by another author; the characters in that book are the ones you fight. Weapons are gained during fights and can be upgraded in Layer 4, then used to fight stronger enemies in L2. Details of combat mechanics are deliberately not specified yet.
+**Core concept.** Fight fictional characters from planet books. Each enemy is an inhabitant species from a planet (§7.4 lore hooks). The Active Board persists through combat (§1 pillar 1): the player spells words on the board and each valid submission deals damage to the current enemy. Defeating an enemy grants a weapon loot drop; the next enemy is stronger. Combat continues until the player exits.
+
+**7.2.1 Unlocking L2 (L1 → L2)**
+
+- L2 unlocks after the player's first Publish (layer reaches 1).
+- The L2 layer button in the Active Board header becomes clickable.
+- Entering L2 resets L1 progress (points, board size, score upgrades, idle grids, per-grid intelligence) but keeps Pages, Pages upgrades, Shards, purchased Shard nodes, codex, stats, and achievements.
+- `layer` is set to 2 on entry; there is no way back to L1 within a single run except by importing/debug save.
+
+**7.2.2 Combat loop**
+
+1. An enemy appears with a name, species, and HP bar above the Active Board.
+2. The Submit button is relabeled **Attack** while in combat (same position, §2).
+3. The player spells words on the board as in L0/L1 (any tile, any order; click order builds the word).
+4. Submitting a valid word deals damage to the current enemy; invalid words do nothing and keep the selection.
+5. When enemy HP reaches 0, the enemy is defeated: a weapon loot drop is granted and the next enemy (stronger, higher HP) appears.
+6. The player may exit combat at any time (returns to the L2 menu); no progress is lost within the current fight except the in-flight word selection.
+
+**7.2.3 Damage model**
+
+```
+damage = floor(word_score × damage_scale × weapon_multiplier × combo_multiplier)
+```
+
+- `word_score` = the existing L0 scoring formula: `(sum of tile values + tileValueLevel × length) × length^(1.3 + 0.1 × lengthLevel) × categoryMult × pagesMultiplier × shardWordMultiplier × comboMultiplier`.
+- `damage_scale` = **0.01 (guess)** — converts points-scale scores into damage-scale numbers. Tuned in `scripts/balance-sim.ts`.
+- `weapon_multiplier` = 1.0 + (weapon_level − 1) × 0.25 (guess); starts at 1.0 with no weapon equipped.
+- `combo_multiplier` = the existing L0 combo multiplier (caps at ×1.7, resets on Publish/mode changes).
+- Only valid dictionary words deal damage; combos continue across combat submissions (8-second window).
+
+**7.2.4 Enemy HP formula**
+
+```
+HP(fight n) = floor(base_HP × hp_growth^(n − 1))
+```
+
+- `base_HP` = **100 (guess)** for the first enemy.
+- `hp_growth` = **1.5 (guess)** per fight.
+- Enemy HP is shown as a bar above the board; current HP and max HP are displayed numerically.
+
+**7.2.5 Weapons (L2-only; upgraded in L4)**
+
+- Weapons are loot drops granted when an enemy is defeated.
+- Weapon shape: `{ id, name, type, damage_multiplier, level }`; `level` starts at 1.
+- Only one weapon is equipped at a time; equipping a new weapon replaces the old.
+- Weapons persist across fights within L2 but are **not** carried into L3/L4/L5 unless those layers define persistence (§7.3–7.5 design only).
+- Weapon upgrades (leveling, reforging, new types) happen in Layer 4 (Tile Forge); L2 only defines the drop interface and equipping. Tile Forge mechanics are not designed here.
+
+**7.2.6 Enemy species (from §7.4 lore hooks)**
+
+Each enemy is drawn from a planet's inhabitant species. Species are cosmetic/narrative at L2; any species-specific combat modifiers (e.g., consonant-heavy words vs. Glyph Wardens) are L4/L5 design decisions and are not implemented here.
+
+| Planet | Species | Role in L2 |
+|--------|---------|------------|
+| Consonantia | Glyph Wardens | Enemy tier 1 |
+| Cipher Shift | Shiftlings | Enemy tier 2 |
+| Pluralis | The Many | Enemy tier 3 |
+| Chroma | Prism Weavers | Enemy tier 4 |
+
+**7.2.7 UI**
+
+- Submit button relabeled **Attack** during combat.
+- Enemy name, species, and HP bar rendered above the Active Board (never covers the board, §2).
+- Weapon equipped indicator and loot notification on defeat.
+- **Exit combat** button returns to the L2 menu.
+
+**7.2.8 Balance notes (all guesses)**
+
+- damage_scale 0.01, hp_growth 1.5, weapon level multiplier +0.25/level are starting points.
+- Tune against `scripts/balance-sim.ts` before implementation; target first L2 defeat within ~1–2 minutes of entering combat.
+- L2 does not introduce new currencies; it reuses points (scored on the board) and Pages (persisted from L1).
 
 ### 7.3 Layers 3 to 5 (outline only)
 
@@ -301,7 +371,7 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 ## 12. Open questions
 
 - Currency names. (Art direction and palette are tracked in `ART_ASSETS.md`.)
-- Combat details: enemy HP formula, damage model, loot.
+- **Combat details (L2):** answered in §7.2 — damage = `floor(word_score × 0.01 × weapon_multiplier × combo_multiplier)`, enemy HP = `floor(100 × 1.5^(n−1))`, weapon multiplier = `1.0 + (level − 1) × 0.25`. All values are (guess) and tuned in `scripts/balance-sim.ts`.
 - Offline progress cap.
 - Whether to add an Enter hotkey for Submit (convenience only).
 - Exact visible grid cap (12x12 assumed) and tile size limits.
@@ -325,6 +395,9 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 | 2026-12-01 | Game title: Lexinc                                                                                                 |
 | 2026-12-08 | Layers 2–5 redesigned: L2 = fight fictional characters from planet books (weapons gained/upgraded in L4); L3 = fight history lore; L4 = upgrade weapons for stronger enemies in L2; L5 = conquer planets, each with its own L1–L4 layer and planet-specific vocab; no separate Layer 6+ Battle layer — each planet provides its own L1–L4 |
 | 2026-12-08 | Layer 1 redesigned: Publish now compiles generated words into books sold for Pages based on sellability (coherence); common connecting words weighted via word-frequency system; Pages upgrades = book pages (1→N), arrangement intelligence, marketing, design; codex tracks unique words but sellability uses frequency-weighted common words |
+| 2026-12-09 | L2 combat: `damage = floor(word_score × 0.01 × weapon_multiplier × combo_multiplier)`; enemy HP = `floor(100 × 1.5^(n−1))`; weapon multiplier = `1.0 + (level − 1) × 0.25`; all (guess), tuned in `scripts/balance-sim.ts` |
+| 2026-12-09 | L2 unlock: after first Publish; entering L2 resets L1 progress, keeps Pages/Pages upgrades/Shards/shard nodes/codex/stats/achievements; `layer = 2` |
+| 2026-12-09 | L2 UI: Submit button relabeled "Attack" during combat; enemy HP bar above board; weapon drop on defeat; exit combat returns to L2 menu |
 
 ## 14. Implementation status (as-built, 2026-12-07)
 
@@ -403,7 +476,7 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 
 ### 14.4 Not implemented, partial, or stubbed
 
-- **Layers 2-5 do not exist.** `layer` is initialized to 0 and set to exactly 1 on prestige; it is never incremented. Layers 2 (Adventure), 3 (Library), 4 (Tile Forge) and 5 (Multiverse) from section 7 are design only.
+- **Layers 2-5 do not exist.** `layer` is initialized to 0 and set to exactly 1 on prestige; it is never incremented. Layers 2 (Adventure), 3 (Library), 4 (Tile Forge) and 5 (Multiverse) from section 7 are design only. L2 combat/damage/HP/weapon/loot formulas are specified in §7.2 but not implemented.
 - **Auto-solver / auto-submit are no-op stubs.** The buttons are shown only when `layer >= 5`, but `layer` never reaches 5 in normal play, so the gate is unreachable without an imported/debug save.
 - **Reroll and wildcard** are progressively unlocked point upgrades with wired cooldown and tile-refill effects.
 - **Achievements UI is incomplete/missing as designed.** A bare list is rendered in the idle panel with unlocked rows tinted emerald, but there are no toasts/modals/notifications, and the list glyphs are placeholder `?` in both states, so unlocked state is only conveyed by color.

@@ -28,7 +28,7 @@ export const BALANCE = {
     idleSpeed: { base: 12500, growth: 3 },
     reroll: { base: 12500, growth: 3 },
     wildcard: { base: 25000, growth: 4 },
-    idleGrids: { base: 50, growth: 3 },
+    idleGrids: { base: 1000, growth: 3 },
     intelligence: { base: 800, growth: 2 },
     multiplier: { base: 3, growth: 1.6 },
     idleAutomation: { base: 4, growth: 1.6 },

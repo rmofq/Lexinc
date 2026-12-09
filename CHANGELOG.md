@@ -9,6 +9,7 @@
 - Shard Tree locked overlay positioned relative to whole Idle Side panel instead of its own panel, blocking clicks on prestige, layer, and tab buttons; now contained within Shard Tree panel only
 - Disabled buttons (prestige, layer) now fire click events to show unlock-guidance toasts instead of being natively disabled
 - Added hover tooltips to upgrade buttons showing description/effect
+- Balance: idle grid base cost raised from 50 to 1000 so idle income no longer dominates active word scoring (was ~66% idle, now ~48-52%); challenge shard rewards raised (5→8, 8→10, 6→8, 4→6) so shard tree nodes remain purchasable
 
 ## v0.2.0 - 2026-12-08
 

@@ -87,7 +87,7 @@ describe("extracted game actions", () => {
     const rewardsBefore = game.shards;
 
     game.completeChallenge();
-    expect(game.shards).toBe(rewardsBefore + 45);
+    expect(game.shards).toBe(rewardsBefore + 48);
     expect(game.challengeMode).toBe(null);
     expect(game.challengeCompleted).toBe(true);
 
