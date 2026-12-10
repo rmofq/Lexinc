@@ -111,13 +111,13 @@ const BRANCH_CONFIGS = [
 
 function createBranchNodes(config: typeof BRANCH_CONFIGS[0], startTier: number, parentId: string): ShardNodeDefinition[] {
   const nodes: ShardNodeDefinition[] = [];
-    const angleStep = (Math.PI / 4) / config.tiers;
-    const startAngle = config.centerAngle - Math.PI / 8;
+    const angleStep = (Math.PI / 3) / config.tiers;
+    const startAngle = config.centerAngle - Math.PI / 6;
 
     for (let i = 0; i < config.tiers; i++) {
       const tier = startTier + i;
       const angle = startAngle + i * angleStep;
-      const radius = 80 + tier * 15;
+      const radius = 100 + tier * 35;
     const cost = Math.ceil(config.baseCost * Math.pow(config.costGrowth, i));
     const previousId = i === 0 ? parentId : `${config.id}${tier - 1}`;
     const factor = config.factors[i] ?? 1;
