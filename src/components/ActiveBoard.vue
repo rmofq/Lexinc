@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-xl border border-slate-700 p-3 flex flex-col font-['Trebuchet_MS',sans-serif]">
+  <section class="rounded-xl border border-slate-700 p-3 flex flex-col font-['Trebuchet_MS',sans-serif]" :style="{ borderColor: theme.accent }">
     <header class="flex items-center justify-between mb-3">
       <h2 class="font-bold text-[clamp(1rem,4vw,1.5rem)]">
         <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{ cols }})
@@ -14,9 +14,9 @@
             :key="l.id"
             class="px-2 py-1 rounded text-[clamp(0.7rem,2.5vw,0.8rem)] font-semibold touch-target transition"
             :class="[
-              l.id === layer ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30' : '',
               l.locked ? 'bg-slate-600/50 text-slate-400 cursor-not-allowed' : 'bg-slate-700 hover:bg-slate-600 text-slate-100'
             ]"
+            :style="l.id === layer ? { backgroundColor: theme.accent, color: '#ffffff', boxShadow: `0 0 12px ${theme.accent}30` } : ''"
             :title="l.locked ? 'Locked — complete previous layers' : `Switch to Layer ${l.id}`"
             @click="switchLayer(l.id)"
           >

@@ -2,29 +2,33 @@
 
 ## Unreleased
 
+### Added
+- First-playthrough tutorial system: overlay with rectangular spotlight highlighting and tooltip arrows guides new players through basic gameplay (select tiles, submit words, watch score grow), then all visible tabs (Upgrades, Idle grids, Achievements, Shard Tree), then Shard Tree unlock path (Primer → Page Press → Publish); each step waits for user interaction before advancing; spotlight and tooltip positioned dynamically via getBoundingClientRect() so highlights align correctly on any screen size including tablets; backdrop lets clicks pass through so spotlight doesn't block interaction; tutorial state persisted in save format
+- Enhanced tile edge designs: added CSS borders and inner shadows to board tiles for beveled tile appearance like Bookword Adventure
+- Added hover tooltips to upgrade buttons showing description/effect
+- Workflow docs: added `-refactor` command definition to CONTRIBUTING.md and AGENTS.md (branch → PR → checks → merge for internal code changes with no user-facing features)
+
+### Changed
+- Balance: idle grid base cost raised from 50 to 1000 so idle income no longer dominates active word scoring (was ~66% idle, now ~48-52%); challenge shard rewards raised (5→8, 8→10, 6→8, 4→6) so shard tree nodes remain purchasable
+- Combo beep intensity now scales with streak level: higher pitch (400 + streak×90 Hz) and volume (0.12 + streak×0.04) for higher combos, single beep sound
+- Combo sounds now only trigger when streak actually increases, not on every reactive update
+
 ### Fixed
 - Shard Tree node fills and connector paths reference correct gradient IDs so owned/purchasable nodes render visibly
 - Shard Tree shows a locked overlay with unlock guidance when Page Press is not yet purchased; clicking emits a toast explaining the Primer → Page Press path
-- Shard Tree starfield render crash (v-for index out of bounds accessed `.x` on undefined) that broke Vue reactivity and prevented all toasts from showing
+- Shard Tree starfish render crash (v-for index out of bounds accessed `.x` on undefined) that broke Vue reactivity and prevented all toasts from showing
 - Shard Tree locked overlay positioned relative to whole Idle Side panel instead of its own panel, blocking clicks on prestige, layer, and tab buttons; now contained within Shard Tree panel only
 - Disabled buttons (prestige, layer) now fire click events to show unlock-guidance toasts instead of being natively disabled
-- Added hover tooltips to upgrade buttons showing description/effect
-- Balance: idle grid base cost raised from 50 to 1000 so idle income no longer dominates active word scoring (was ~66% idle, now ~48-52%); challenge shard rewards raised (5→8, 8→10, 6→8, 4→6) so shard tree nodes remain purchasable
 - Fixed broken cross-repo references in AGENTS.md (pointed to non-existent C:\Projects\AGENTS.md and C:\Projects\GITHUB_FLOW_TEMPLATE.md); added mandatory no-direct-push-to-main reminder to AGENTS.md
 - Code audit: removed ~20 deprecated aliases from state.ts (challenge, pages upgrade, RNG, addShards); removed autoSolve/autoSubmit stubs; removed unused lockRaw() from dictionary.ts; removed redundant IdleSidePanel.vue wrapper methods (call game.* directly); fixed App.vue mute/ambient button labels
 - Code audit: fixed broken achievement logic — prestige-5/10 now count publishes, challenges-5/10 count completions, dailies-7/30 count dailies, intel-max-1/4/8 check idle grid levels; added publishCount/challengeCount/dailyCount/idleGridLevels to AchievementsContext
 - Code audit: shardTree.ts uses nodesById Map to eliminate O(n²) SHARD_NODES.find() lookups in canPurchaseNode, purchaseNode, getFarthestTier, getVisibleNodes
-- Workflow docs: added `-refactor` command definition to CONTRIBUTING.md and AGENTS.md (branch → PR → checks → merge for internal code changes with no user-facing features)
 - Fixed shard tree bootstrapping: Daily is now available from the start (no longer locked behind Layer 1), so new players can earn their first shards; removed incorrect starting shards that caused achievement point rewards on fresh saves
 - Fixed toast messages: Shard Tree unlock path is Primer → Page Press (3 + 7 = 10 Shards total), not the non-existent Marginalia → Reading Lamp path
-- Added first-playthrough tutorial system: overlay with rectangular spotlight highlighting and tooltip arrows guides new players through basic gameplay (select tiles, submit words, watch score grow), then all visible tabs (Upgrades, Idle grids, Achievements, Shard Tree), then Shard Tree unlock path (Primer → Page Press → Publish); each step waits for user interaction before advancing; spotlight and tooltip positioned dynamically via getBoundingClientRect() so highlights align correctly on any screen size including tablets; backdrop lets clicks pass through so spotlight doesn't block interaction; tutorial state persisted in save format
 - Fixed tutorial overlay blur persisting after finish: tutorialActive computed ensures instant removal when tutorial completes
 - Fixed board tile text visibility: tile letters now use white text with drop-shadow for readability against dark tile backgrounds and theme tint overlay
-- Enhanced tile edge designs: added CSS borders and inner shadows to board tiles for beveled tile appearance like Bookword Adventure
 - Fixed dark display after tutorial completion: cleanBoard defaults to false (previous behavior), removing bg-black/50 overlay; tutorial overlay blur is removed instantly via transition removal
-- Fixed combo sounds repeating: playSound("combo") now only triggers when streak actually increases, not on every reactive update
 - Fixed combo sound echo: removed playSound("valid") from boardActions.submit() since combo sound handles all valid word sounds during active combos
-- Combo beep intensity now scales with streak level: higher pitch (400 + streak×90 Hz) and volume (0.12 + streak×0.04) for higher combos, single beep sound
 
 ## v0.2.0 - 2026-12-08
 
