@@ -1,3 +1,5 @@
+import Break from "break_infinity.js";
+
 export function checkChallengeRestriction(restriction: string, word: string): boolean {
   const n = restriction.toLowerCase().replace(/[^a-z0-9]/g, "");
   const wordUp = word.toUpperCase();
@@ -48,7 +50,7 @@ export function isChallengeWordAllowed(word: string, restriction: string): boole
 
 interface ChallengeContext {
   challengeMode: { value: string | null };
-  shards: { value: number };
+  pages: { value: Break };
   challengeReward: { value: number };
   challengeCompleted: { value: boolean };
   dailyMode: { value: boolean };
@@ -78,7 +80,7 @@ export function createChallengeActions(ctx: ChallengeContext) {
   function completeChallenge() {
     if (!ctx.challengeMode.value) return;
     ctx.resetCombo();
-    ctx.shards.value += ctx.challengeReward.value;
+    ctx.pages.value = ctx.pages.value.add(ctx.challengeReward.value);
     ctx.challengeCompleted.value = true;
     ctx.challengeMode.value = null;
     ctx.checkAchievements();

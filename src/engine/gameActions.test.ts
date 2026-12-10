@@ -83,10 +83,10 @@ describe("extracted game actions", () => {
   it("completes a challenge reward and starts daily mode", () => {
     const game = useGame();
     game.startChallenge("no-e");
-    const rewardsBefore = game.shards;
+    const rewardsBefore = game.pages.toNumber();
 
     game.completeChallenge();
-    expect(game.shards).toBe(rewardsBefore + 13);
+    expect(game.pages.toNumber()).toBe(rewardsBefore + 8);
     expect(game.challengeMode).toBe(null);
     expect(game.challengeCompleted).toBe(true);
 
@@ -102,7 +102,7 @@ describe("extracted game actions", () => {
     game.points = new Break(5500);
 
     expect(game.l1Unlocked).toBe(false);
-    expect(game.canPrestige()).toBe(false);
+    expect(game.canPrestige()).toBe(true);
     expect(game.buyShardNode("primer")).toBe(true);
     expect(game.buyShardNode("pagePress")).toBe(true);
     expect(game.buyShardNode("word0")).toBe(true);

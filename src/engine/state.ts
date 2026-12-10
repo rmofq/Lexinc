@@ -212,6 +212,7 @@ export const useGame = defineStore("game", () => {
     longestWord,
     codex,
     shards,
+    pages,
     dailyClaimed,
     dailyCount,
     shuffleReadyAt,
@@ -245,7 +246,7 @@ export const useGame = defineStore("game", () => {
   });
   const { startChallenge, completeChallenge: completeChallengeImpl, endChallenge, startDaily } = createChallengeActions({
     challengeMode,
-    shards,
+    pages,
     challengeReward,
     challengeCompleted,
     dailyMode,
@@ -410,7 +411,7 @@ export const useGame = defineStore("game", () => {
   });
 
   function canPrestige(): boolean {
-    return l1Unlocked.value && canPrestigeImpl(points.value, publishThreshold());
+    return canPrestigeImpl(points.value, publishThreshold());
   }
   function publishThreshold(): number {
     return publishThresholdImpl(BALANCE.publish.base, BALANCE.publish.growth, publishCount.value);

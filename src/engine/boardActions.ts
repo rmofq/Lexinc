@@ -43,6 +43,7 @@ interface BoardActionsContext {
   longestWord: { value: string };
   codex: { value: Set<string> };
   shards: { value: number };
+  pages: { value: Break };
   dailyClaimed: { value: boolean };
   dailyCount: { value: number };
   shuffleReadyAt: { value: number };
@@ -169,7 +170,7 @@ export function createBoardActions(ctx: BoardActionsContext) {
     ctx.codex.value.add(normalizedWord);
     let claimedDaily = false;
     if (ctx.dailyMode.value && !ctx.dailyClaimed.value) {
-      ctx.shards.value += 1;
+      ctx.pages.value = ctx.pages.value.add(ctx.pagesMultiplier());
       ctx.dailyClaimed.value = true;
       ctx.dailyCount.value += 1;
       claimedDaily = true;
