@@ -21,7 +21,7 @@
 - Fixed tutorial overlay blur persisting after finish: tutorialActive computed ensures instant removal when tutorial completes
 - Fixed board tile text visibility: tile letters now use white text with drop-shadow for readability against dark tile backgrounds and theme tint overlay
 - Enhanced tile edge designs: added CSS borders and inner shadows to board tiles for beveled tile appearance like Bookword Adventure
-- Fixed dark display after tutorial completion: cleanBoard defaults to true, removing bg-black/50 overlay and theme tint from board
+- Fixed dark display after tutorial completion: cleanBoard defaults to false (previous behavior), removing bg-black/50 overlay; tutorial overlay blur is removed instantly via transition removal
 - Fixed combo sounds repeating: playSound("combo") now only triggers when streak actually increases, not on every reactive update
 - Fixed combo sound echo: removed playSound("valid") from boardActions.submit() since combo sound handles all valid word sounds during active combos
 - Combo beep intensity now scales with streak level: higher pitch (400 + streak×90 Hz) and volume (0.12 + streak×0.04) for higher combos, single beep sound

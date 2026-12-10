@@ -64,7 +64,7 @@ import TutorialOverlay from "./components/TutorialOverlay.vue";
 
 const game = useGame();
 const toast = ref<string | null | undefined>(null);
-const cleanBoard = ref(true);
+const cleanBoard = ref(false);
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 const tutorialActive = computed(() => game.tutorialStep >= 0 && game.tutorialStep <= 9);
 function showToast(msg: string, ms = 2000) {

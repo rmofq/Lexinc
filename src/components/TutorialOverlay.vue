@@ -251,72 +251,16 @@ const tooltipStyle = computed(() => {
   const rect = getTargetRect(step.target);
   if (!rect) return {};
 
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-
-  let left = 0;
-  let top = 0;
-
-  switch (step.placement) {
-    case "bottom":
-      left = cx;
-      top = rect.top + rect.height + 16;
-      break;
-    case "top":
-      left = cx;
-      top = rect.top - 16;
-      break;
-    case "right":
-      left = rect.left + rect.width + 16;
-      top = cy;
-      break;
-    case "left":
-      left = rect.left - 16;
-      top = cy;
-      break;
-  }
-
   return {
-    left: `${left}px`,
-    top: `${top}px`,
+    left: `${rect.left + 10}px`,
+    top: `${rect.top + rect.height + 10}px`,
   };
 });
 
 const arrowStyle = computed(() => {
-  const step = currentStep.value;
-  if (!step) return {};
-
-  const rect = getTargetRect(step.target);
-  if (!rect) return {};
-
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-
-  let left = 0;
-  let top = 0;
-
-  switch (step.placement) {
-    case "bottom":
-      left = cx - 7;
-      top = rect.top + rect.height - 3;
-      break;
-    case "top":
-      left = cx - 7;
-      top = rect.top - 3;
-      break;
-    case "right":
-      left = rect.left + rect.width - 3;
-      top = cy - 7;
-      break;
-    case "left":
-      left = rect.left - 3;
-      top = cy - 7;
-      break;
-  }
-
   return {
-    left: `${left}px`,
-    top: `${top}px`,
+    left: "10px",
+    top: "-10px",
   };
 });
 
