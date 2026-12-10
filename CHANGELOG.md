@@ -17,7 +17,7 @@
 - Workflow docs: added `-refactor` command definition to CONTRIBUTING.md and AGENTS.md (branch → PR → checks → merge for internal code changes with no user-facing features)
 - Fixed shard tree bootstrapping: Daily is now available from the start (no longer locked behind Layer 1), so new players can earn their first shards; removed incorrect starting shards that caused achievement point rewards on fresh saves
 - Fixed toast messages: Shard Tree unlock path is Primer → Page Press (3 + 7 = 10 Shards total), not the non-existent Marginalia → Reading Lamp path
-- Added first-playthrough tutorial system: overlay with rectangular spotlight highlighting and tooltip arrows guides new players through basic gameplay (select tiles, submit words, watch score grow), then all visible tabs (Upgrades, Idle grids, Achievements, Shard Tree), then Shard Tree unlock path (Primer → Page Press → Publish); each step waits for user interaction before advancing; tutorial state persisted in save format
+- Added first-playthrough tutorial system: overlay with rectangular spotlight highlighting and tooltip arrows guides new players through basic gameplay (select tiles, submit words, watch score grow), then all visible tabs (Upgrades, Idle grids, Achievements, Shard Tree), then Shard Tree unlock path (Primer → Page Press → Publish); each step waits for user interaction before advancing; backdrop lets clicks pass through so spotlight doesn't block interaction; tutorial state persisted in save format
 
 ## v0.2.0 - 2026-12-08
 
