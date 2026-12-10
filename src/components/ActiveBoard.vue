@@ -43,13 +43,14 @@
             <button
               v-for="(t, i) in tiles"
               :key="i"
-              class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-slate-900 disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')] text-[clamp(12px,4vw,28px)]"
+              class="flex items-center justify-center transition bg-cover bg-center bg-no-repeat text-white text-[clamp(12px,4vw,28px)] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] relative disabled:opacity-60 disabled:bg-[url('/art/tiles/tile_edge_disabled.svg')]"
               :class="
-                selected.includes(i)
-                  ? 'bg-[url(\'/art/tiles/tile_edge_selected.svg\')]'
-                  : cleanBoard
+                [
+                  selected.includes(i) ? 'selected' : '',
+                  cleanBoard
                     ? 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')]'
                     : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]'
+                ].join(' ')
               "
               @click="select(i)"
             >
@@ -197,9 +198,28 @@ button.touch-target:active {
   border-radius: 4px;
 }
 .board-frame::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
-}
-@keyframes fade-in {
+    background: #64748b;
+  }
+  .board-frame button {
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.2),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+                0 4px 6px rgba(0, 0, 0, 0.4);
+    background-clip: padding-box;
+  }
+  .board-frame button:not(:disabled):hover {
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+                0 6px 12px rgba(0, 0, 0, 0.5);
+  }
+  .board-frame button.selected {
+    border-color: #6366f1;
+    box-shadow: inset 0 2px 4px rgba(99, 102, 241, 0.3),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+                0 0 12px rgba(99, 102, 241, 0.6);
+  }
+  @keyframes fade-in {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }
 }

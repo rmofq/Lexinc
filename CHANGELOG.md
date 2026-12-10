@@ -18,6 +18,9 @@
 - Fixed shard tree bootstrapping: Daily is now available from the start (no longer locked behind Layer 1), so new players can earn their first shards; removed incorrect starting shards that caused achievement point rewards on fresh saves
 - Fixed toast messages: Shard Tree unlock path is Primer → Page Press (3 + 7 = 10 Shards total), not the non-existent Marginalia → Reading Lamp path
 - Added first-playthrough tutorial system: overlay with rectangular spotlight highlighting and tooltip arrows guides new players through basic gameplay (select tiles, submit words, watch score grow), then all visible tabs (Upgrades, Idle grids, Achievements, Shard Tree), then Shard Tree unlock path (Primer → Page Press → Publish); each step waits for user interaction before advancing; spotlight and tooltip positioned dynamically via getBoundingClientRect() so highlights align correctly on any screen size including tablets; backdrop lets clicks pass through so spotlight doesn't block interaction; tutorial state persisted in save format
+- Fixed tutorial overlay blur persisting after finish: tutorialActive computed ensures instant removal when tutorial completes
+- Fixed board tile text visibility: tile letters now use white text with drop-shadow for readability against dark tile backgrounds and theme tint overlay
+- Enhanced tile edge designs: added CSS borders and inner shadows to board tiles for beveled tile appearance like Bookword Adventure
 
 ## v0.2.0 - 2026-12-08
 
