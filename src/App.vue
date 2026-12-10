@@ -45,12 +45,12 @@
     </div>
   </div>
   <DebugPanel />
-    <TutorialOverlay
-      v-if="game.tutorialStep > 0 && game.tutorialStep <= 4"
-      :step="game.tutorialStep"
-      @next="advanceTutorial"
-      @finish="finishTutorial"
-    />
+  <TutorialOverlay
+    v-if="game.tutorialStep >= 0 && game.tutorialStep <= 9"
+    :step="game.tutorialStep"
+    @next="advanceTutorial"
+    @finish="finishTutorial"
+  />
 </template>
 
 <script setup lang="ts">
