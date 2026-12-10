@@ -25,6 +25,7 @@
       <button
         v-else
         class="px-3 py-1.5 rounded bg-purple-600 text-sm font-bold text-white touch-target animate-glow"
+        data-tutorial-target="prestige-btn"
         @click="onPrestigeClick()"
       >
         Prestige (Publish)
@@ -143,6 +144,7 @@
               : 'bg-indigo-600'
             : 'bg-slate-700'
         "
+        :data-tutorial-target="`tab-${tab}`"
         @click="() => { if (tab === 'shards') onShardTabClick(); else activeTab = tab }"
       >
         {{ tabLabel(tab) }}
@@ -278,7 +280,6 @@
     <ShardTree
       v-if="activeTab === 'shards'"
       @unlock-guidance="emit('action-blocked', 'Unlock Page Press in Shard Tree: buy Primer (3 Shards) -> Page Press (7 Shards) = 10 Shards total')"
-      @node-purchased="onNodePurchased"
     />
     <div
       v-if="activeTab === 'achievements'"
@@ -334,7 +335,7 @@ const emit = defineEmits<{
 }>();
 
 const game = useGame();
-const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, challengeReward, l1Unlocked, tutorialStep } =
+const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, challengeReward, l1Unlocked } =
   storeToRefs(game);
 
 const activeTab = ref("upgrades");
@@ -477,33 +478,11 @@ function tabLabel(tab: string) {
 }
 
 function onShardTabClick() {
-  if (tutorialStep.value === 1) {
-    emitTutorialNext();
-  }
   activeTab.value = "shards";
 }
 
 function onPrestigeClick() {
-  if (tutorialStep.value === 4) {
-    emitTutorialFinish();
-  }
   game.prestige();
-}
-
-function onNodePurchased(id: string) {
-  if (tutorialStep.value === 2 && id === "primer") {
-    emitTutorialNext();
-  } else if (tutorialStep.value === 3 && id === "pagePress") {
-    emitTutorialNext();
-  }
-}
-
-function emitTutorialNext() {
-  emit("tutorial-next");
-}
-
-function emitTutorialFinish() {
-  emit("tutorial-finish");
 }
 </script>
 

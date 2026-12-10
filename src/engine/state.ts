@@ -150,7 +150,7 @@ export const useGame = defineStore("game", () => {
   async function init() {
     const loaded = load();
     if (!loaded) {
-      tutorialStep.value = 1;
+      tutorialStep.value = 0;
     }
     if (!loaded || !tiles.value.length) regenerate();
     try {

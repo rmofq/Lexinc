@@ -34,7 +34,7 @@
 
     <div class="flex flex-col md:flex-row gap-4">
       <div class="flex flex-col items-center gap-3 flex-1 min-w-0">
-          <div class="relative board-frame aspect-square w-full max-w-[min(360px,45vw)] shrink-0 p-6 overflow-hidden rounded-3xl" :style="{ boxShadow: boardShadow }">
+          <div class="relative board-frame aspect-square w-full max-w-[min(360px,45vw)] shrink-0 p-6 overflow-hidden rounded-3xl" :style="{ boxShadow: boardShadow }" data-tutorial-target="board">
           <div class="grid w-full h-full rounded-3xl p-2" :style="{
             gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
             gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
@@ -78,7 +78,7 @@
           <div class="flex gap-2 flex-wrap">
             <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-indigo-700 disabled:opacity-40 text-[clamp(0.875rem,3.5vw,1rem)] touch-target" :disabled="!canShuffle" @click="shuffle">Shuffle</button>
             <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-slate-600 text-[clamp(0.875rem,3.5vw,1rem)] touch-target" @click="clear">Clear</button>
-            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-emerald-600 text-[clamp(0.875rem,3.5vw,1rem)] touch-target" @click="submit">Submit</button>
+            <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-emerald-600 text-[clamp(0.875rem,3.5vw,1rem)] touch-target" data-tutorial-target="submit" @click="submit">Submit</button>
           </div>
             <details class="group">
             <summary class="flex gap-2">
@@ -96,7 +96,7 @@
           <div class="bg-slate-900/50 rounded-lg p-3 space-y-2">
             <div class="grid grid-cols-2 gap-2 text-[clamp(0.875rem,3vw,1rem)]">
               <div class="text-slate-400">Points</div>
-              <div class="font-mono text-right text-slate-100">{{ formatNumber(points) }}</div>
+              <div class="font-mono text-right text-slate-100" data-tutorial-target="points-display">{{ formatNumber(points) }}</div>
               <div class="text-slate-400">Pages</div>
               <div class="font-mono text-right text-slate-100">{{ formatNumber(pages) }}</div>
               <div class="text-slate-400">Shards</div>
