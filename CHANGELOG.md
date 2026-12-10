@@ -28,6 +28,7 @@
 - Fixed tutorial overlay blur persisting after finish: tutorialActive computed ensures instant removal when tutorial completes
 - Fixed board tile text visibility: tile letters now use white text with drop-shadow for readability against dark tile backgrounds and theme tint overlay
 - Fixed dark display after tutorial completion: cleanBoard defaults to false (previous behavior), removing bg-black/50 overlay; tutorial overlay blur is removed instantly via transition removal
+- Fixed tutorial locked overlay: Shard Tree locked overlay only shows during tutorial steps 7-8 (Primer → Page Press); after tutorial completion, Page Press gateway is clickable directly so players can purchase it without being blocked
 - Fixed combo sound echo: removed playSound("valid") from boardActions.submit() since combo sound handles all valid word sounds during active combos
 
 ## v0.2.0 - 2026-12-08

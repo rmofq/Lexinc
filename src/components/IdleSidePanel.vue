@@ -279,6 +279,7 @@
     </div>
     <ShardTree
       v-if="activeTab === 'shards'"
+      :tutorial-step="tutorialStep"
       @unlock-guidance="emit('action-blocked', 'Unlock Page Press in Shard Tree: buy Primer (3 Shards) -> Page Press (7 Shards) = 10 Shards total')"
     />
     <div
@@ -335,7 +336,7 @@ const emit = defineEmits<{
 }>();
 
 const game = useGame();
-const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, challengeReward, l1Unlocked } =
+const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, challengeReward, l1Unlocked, tutorialStep } =
   storeToRefs(game);
 
 const activeTab = ref("upgrades");
