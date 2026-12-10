@@ -4,19 +4,20 @@
       v-if="currentStep"
       class="tutorial-overlay fixed inset-0 z-[100] flex flex-col pointer-events-none"
     >
-      <!-- Dark backdrop: pointer-events none so clicks pass through -->
+      <!-- Dark backdrop: clicks pass through to elements underneath -->
       <div
         class="tutorial-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm"
+        pointer-events="none"
       />
 
-      <!-- Spotlight hole: visual only, pointer-events none -->
+      <!-- Spotlight hole: visual only, positioned over the target element -->
       <div
-        class="tutorial-spotlight absolute inset-0 pointer-events-none"
+        class="tutorial-spotlight absolute pointer-events-none"
         :class="{ 'spotlight-rect': currentStep?.targetType === 'rect', 'spotlight-circle': currentStep?.targetType === 'circle' }"
         :style="spotlightStyle"
       />
 
-      <!-- Tooltip: pointer-events auto so only tooltip clicks are captured -->
+      <!-- Tooltip: positioned adjacent to target with arrow pointing at it -->
       <div
         class="tutorial-tooltip absolute z-[101] p-3 rounded-lg bg-slate-900 border border-amber-400/50 text-amber-100 text-sm leading-relaxed shadow-2xl max-w-[320px] pointer-events-auto"
         :style="tooltipStyle"
@@ -69,119 +70,99 @@ const tutorialSteps = [
     title: "Select tiles",
     text: "Click tiles on the board to select them. Click again to deselect.",
     target: "board",
-    targetType: "rect",
+    targetType: "rect" as const,
     waitForInteraction: true,
     interactionLabel: "I selected tiles",
-    spotlight: { left: 48, top: 50, width: 34, height: 34 },
-    tooltip: { left: 50, top: 88 },
-    arrow: { left: "48%", top: "-10px" },
+    placement: "bottom" as const,
   },
   {
     index: 1,
     title: "Submit a word",
     text: "Press Submit to form a word. Valid words earn points.",
     target: "submit",
-    targetType: "circle",
+    targetType: "circle" as const,
     waitForInteraction: true,
     interactionLabel: "I submitted a word",
-    spotlight: { left: 60, top: 88 },
-    tooltip: { left: 30, top: 86 },
-    arrow: { left: "50%", top: "-10px" },
+    placement: "top" as const,
   },
   {
     index: 2,
     title: "Watch your score grow",
     text: "Each valid word adds to your points. Try longer words for more points.",
     target: "points-display",
-    targetType: "circle",
+    targetType: "circle" as const,
     waitForInteraction: false,
-    spotlight: { left: 10, top: 90 },
-    tooltip: { left: 10, top: 72 },
-    arrow: { left: "30%", top: "-10px" },
+    placement: "top" as const,
   },
   {
     index: 3,
     title: "Upgrades tab",
     text: "Buy permanent upgrades with points in the Upgrades tab.",
     target: "tab-upgrades",
-    targetType: "circle",
+    targetType: "circle" as const,
     waitForInteraction: true,
     interactionLabel: "I opened Upgrades",
-    spotlight: { left: 4, top: 12 },
-    tooltip: { left: 22, top: 10 },
-    arrow: { left: "30%", top: "-10px" },
+    placement: "bottom" as const,
   },
   {
     index: 4,
     title: "Idle grids tab",
     text: "Mini-grids earn points even when you are away. Buy more grids here.",
     target: "tab-idle",
-    targetType: "circle",
+    targetType: "circle" as const,
     waitForInteraction: true,
     interactionLabel: "I opened Idle grids",
-    spotlight: { left: 18, top: 12 },
-    tooltip: { left: 36, top: 10 },
-    arrow: { left: "30%", top: "-10px" },
+    placement: "bottom" as const,
   },
   {
     index: 5,
     title: "Achievements tab",
     text: "Earn shards and rewards by completing achievements.",
     target: "tab-achievements",
-    targetType: "circle",
+    targetType: "circle" as const,
     waitForInteraction: true,
     interactionLabel: "I opened Achievements",
-    spotlight: { left: 30, top: 12 },
-    tooltip: { left: 48, top: 10 },
-    arrow: { left: "30%", top: "-10px" },
+    placement: "bottom" as const,
   },
   {
     index: 6,
     title: "Shard Tree tab",
     text: "Shards unlock permanent power-ups. Open the Shard Tree tab.",
     target: "tab-shards",
-    targetType: "circle",
+    targetType: "circle" as const,
     waitForInteraction: true,
     interactionLabel: "I opened Shard Tree",
-    spotlight: { left: 46, top: 12 },
-    tooltip: { left: 60, top: 10 },
-    arrow: { left: "30%", top: "-10px" },
+    placement: "bottom" as const,
   },
   {
     index: 7,
     title: "Buy Primer",
     text: "Purchase Primer for 3 Shards. It boosts word and idle points.",
     target: "shard-primer",
-    targetType: "circle",
+    targetType: "circle" as const,
     waitForInteraction: true,
     interactionLabel: "I bought Primer",
-    spotlight: { left: 50, top: 48 },
-    tooltip: { left: 66, top: 46 },
-    arrow: { left: "20%", top: "-10px" },
+    placement: "right" as const,
   },
   {
     index: 8,
     title: "Buy Page Press",
     text: "Purchase Page Press for 7 Shards. It unlocks Layer 1 Publish.",
     target: "shard-pagePress",
-    targetType: "circle",
+    targetType: "circle" as const,
     waitForInteraction: true,
     interactionLabel: "I bought Page Press",
-    spotlight: { left: 50, top: 48 },
-    tooltip: { left: 66, top: 46 },
-    arrow: { left: "20%", top: "-10px" },
+    placement: "right" as const,
   },
   {
     index: 9,
     title: "Publish",
     text: "Earn enough points, then click Prestige (Publish) to convert them into Pages.",
     target: "prestige-btn",
-    targetType: "circle",
+    targetType: "circle" as const,
     waitForInteraction: true,
     interactionLabel: "I published",
-    spotlight: { left: 86, top: 5 },
-    tooltip: { left: 80, top: 5 },
-    arrow: { left: "30%", top: "-10px" },
+    placement: "left" as const,
   },
 ];
 
@@ -220,30 +201,46 @@ function finish() {
   emit("finish");
 }
 
+type TargetRect = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+function getTargetRect(target: string): TargetRect | null {
+  const el = document.querySelector(`[data-tutorial-target="${target}"]`);
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  return {
+    left: rect.left,
+    top: rect.top,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
 const spotlightStyle = computed(() => {
   const step = currentStep.value;
-  if (!step || !step.spotlight) return {};
+  if (!step) return {};
 
-  const s = step.spotlight!;
-  const left = s.left!;
-  const top = s.top!;
-  const width = s.width!;
-  const height = s.height!;
+  const rect = getTargetRect(step.target);
+  if (!rect) return {};
 
   if (step.targetType === "rect") {
     return {
-      left: `${left}%`,
-      top: `${top}%`,
-      width: `${width}%`,
-      height: `${height}%`,
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
     };
   }
-  const cx = left + width / 2;
-  const cy = top + height / 2;
-  const r = Math.max(width, height) / 2 + 4;
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const r = Math.max(rect.width, rect.height) / 2 + 8;
   return {
-    left: `${cx}%`,
-    top: `${cy}%`,
+    left: `${cx - r}px`,
+    top: `${cy - r}px`,
     width: `${r * 2}px`,
     height: `${r * 2}px`,
   };
@@ -251,20 +248,77 @@ const spotlightStyle = computed(() => {
 
 const tooltipStyle = computed(() => {
   const step = currentStep.value;
-  if (!step || !step.tooltip) return {};
-  const t = step.tooltip;
+  if (!step) return {};
+
+  const rect = getTargetRect(step.target);
+  if (!rect) return {};
+
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  let left = 0;
+  let top = 0;
+
+  switch (step.placement) {
+    case "bottom":
+      left = cx;
+      top = rect.top + rect.height + 16;
+      break;
+    case "top":
+      left = cx;
+      top = rect.top - 16;
+      break;
+    case "right":
+      left = rect.left + rect.width + 16;
+      top = cy;
+      break;
+    case "left":
+      left = rect.left - 16;
+      top = cy;
+      break;
+  }
+
   return {
-    left: `${t.left}%`,
-    top: `${t.top}%`,
+    left: `${left}px`,
+    top: `${top}px`,
   };
 });
 
 const arrowStyle = computed(() => {
   const step = currentStep.value;
-  if (!step || !step.arrow) return {};
+  if (!step) return {};
+
+  const rect = getTargetRect(step.target);
+  if (!rect) return {};
+
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  let left = 0;
+  let top = 0;
+
+  switch (step.placement) {
+    case "bottom":
+      left = cx - 7;
+      top = rect.top + rect.height - 3;
+      break;
+    case "top":
+      left = cx - 7;
+      top = rect.top - 3;
+      break;
+    case "right":
+      left = rect.left + rect.width - 3;
+      top = cy - 7;
+      break;
+    case "left":
+      left = rect.left - 3;
+      top = cy - 7;
+      break;
+  }
+
   return {
-    left: step.arrow.left,
-    top: step.arrow.top,
+    left: `${left}px`,
+    top: `${top}px`,
   };
 });
 
@@ -286,13 +340,16 @@ const interactionLabel = computed(() => currentStep.value?.interactionLabel ?? "
   inset: 0;
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(4px);
-  /* Clicks pass through to elements underneath */
   pointer-events: none;
-  will-change: transform;
+}
+
+.tutorial-spotlight {
+  position: absolute;
+  pointer-events: none;
+  animation: spotlight-pulse 2s ease-in-out infinite;
 }
 
 .spotlight-circle {
-  position: absolute;
   border-radius: 50%;
   background: radial-gradient(
     circle at center,
@@ -301,14 +358,9 @@ const interactionLabel = computed(() => currentStep.value?.interactionLabel ?? "
   );
   mix-blend-mode: screen;
   filter: blur(8px);
-  transform: translate(-50%, -50%);
-  animation: spotlight-pulse 2s ease-in-out infinite;
-  pointer-events: none;
-  will-change: transform;
 }
 
 .spotlight-rect {
-  position: absolute;
   border-radius: 12px;
   background: radial-gradient(
     ellipse at center,
@@ -317,30 +369,24 @@ const interactionLabel = computed(() => currentStep.value?.interactionLabel ?? "
   );
   mix-blend-mode: screen;
   filter: blur(4px);
-  transform: translate(-50%, -50%);
-  animation: spotlight-pulse 2s ease-in-out infinite;
-  pointer-events: none;
-  will-change: transform;
 }
 
 @keyframes spotlight-pulse {
   0%,
   100% {
     opacity: 0.6;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.15);
+    transform: scale(1.15);
   }
 }
 
 .tutorial-tooltip {
   position: absolute;
-  transform: translate(-50%, -50%);
   pointer-events: auto;
   white-space: normal;
-  will-change: transform;
 }
 
 .tooltip-arrow {
