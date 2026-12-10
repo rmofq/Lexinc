@@ -388,7 +388,7 @@
     </div>
 
     <div
-      v-if="!isOwned('pagePress')"
+      v-if="!isOwned('pagePress') && props.tutorialStep >= 7 && props.tutorialStep <= 8"
       class="shard-locked-overlay"
       @click="emitUnlockGuidance"
     >
@@ -426,6 +426,10 @@ import { storeToRefs } from "pinia";
 import { useGame, SHARD_BRANCHES, SHARD_NODES } from "../engine/state";
 import type { ShardNodeDefinition, ShardBranchDefinition } from "../engine/shardTree";
 import { formatNumber } from "../formatNumber";
+
+const props = defineProps<{
+  tutorialStep: number;
+}>();
 
 const emit = defineEmits<{
   "unlock-guidance": [];
