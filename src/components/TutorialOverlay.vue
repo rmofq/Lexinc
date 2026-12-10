@@ -1,9 +1,8 @@
 <template>
-  <transition name="fade">
-    <div
-      v-if="currentStep"
-      class="tutorial-overlay fixed inset-0 z-[100] flex flex-col pointer-events-none"
-    >
+  <div
+    v-if="currentStep"
+    class="tutorial-overlay fixed inset-0 z-[100] flex flex-col pointer-events-none"
+  >
       <!-- Dark backdrop: clicks pass through to elements underneath -->
       <div
         class="tutorial-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm"
@@ -49,7 +48,6 @@
         </button>
       </div>
     </div>
-  </transition>
 </template>
 
 <script setup lang="ts">
@@ -326,15 +324,6 @@ const interactionLabel = computed(() => currentStep.value?.interactionLabel ?? "
 </script>
 
 <style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
 .tutorial-backdrop {
   position: absolute;
   inset: 0;
