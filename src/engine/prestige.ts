@@ -44,7 +44,7 @@ export function createPrestigeActions(ctx: PrestigeContext) {
     const gained = ctx.pagesForPoints(ctx.points.value.toNumber());
     ctx.pages.value = ctx.pages.value.add(gained);
     ctx.publishCount.value += 1;
-    ctx.shards.value += 1;
+    ctx.shards.value += 1 + Math.floor(ctx.publishCount.value / 2);
     ctx.points.value = new Break(0);
     ctx.rows.value = 2;
     ctx.cols.value = 2;

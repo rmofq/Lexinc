@@ -336,11 +336,11 @@ const emit = defineEmits<{
 }>();
 
 const game = useGame();
-const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, challengeReward, l1Unlocked, tutorialStep } =
+const { points, shards, idleGrids, idleGridLevels, achievements, layer, challengeMode, challengeReward, l1Unlocked, tutorialStep, publishCount } =
   storeToRefs(game);
 
 const activeTab = ref("upgrades");
-const tabs = computed(() => ["upgrades", "idle", "achievements", ...(shards.value > 0 ? ["shards"] : []), ...(l1Unlocked.value ? ["pages"] : [])]);
+const tabs = computed(() => ["upgrades", "idle", "achievements", ...(publishCount.value > 0 ? ["shards"] : []), ...(l1Unlocked.value ? ["pages"] : [])]);
 const challengeSelected = ref<string | null>(null);
 
 const publishThreshold = computed(() => game.publishThreshold());
