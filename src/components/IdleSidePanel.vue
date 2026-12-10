@@ -340,7 +340,7 @@ const { points, shards, idleGrids, idleGridLevels, achievements, layer, challeng
   storeToRefs(game);
 
 const activeTab = ref("upgrades");
-const tabs = computed(() => ["upgrades", "idle", "achievements", "shards", ...(l1Unlocked.value ? ["pages"] : [])]);
+const tabs = computed(() => ["upgrades", "idle", "achievements", ...(shards.value > 0 ? ["shards"] : []), ...(l1Unlocked.value ? ["pages"] : [])]);
 const challengeSelected = ref<string | null>(null);
 
 const publishThreshold = computed(() => game.publishThreshold());

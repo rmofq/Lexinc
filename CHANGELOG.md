@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- First-playthrough tutorial system: overlay with rectangular spotlight highlighting and tooltip arrows guides new players through basic gameplay (select tiles, submit words, watch score grow), then all visible tabs (Upgrades, Idle grids, Achievements, Shard Tree), then Shard Tree unlock path (Primer → Page Press → Publish); each step waits for user interaction before advancing; spotlight and tooltip positioned dynamically via getBoundingClientRect() so highlights align correctly on any screen size including tablets; backdrop lets clicks pass through so spotlight doesn't block interaction; tutorial state persisted in save format
+- Added first-playthrough tutorial system: overlay with rectangular spotlight highlighting and tooltip arrows guides new players through basic gameplay (select tiles, submit words, watch score grow), then all visible tabs before Shard Tree unlock (Upgrades, Idle grids, Achievements); each step waits for user interaction before advancing; spotlight and tooltip positioned dynamically via getBoundingClientRect() so highlights align correctly on any screen size including tablets; backdrop lets clicks pass through so spotlight doesn't block interaction; tutorial state persisted in save format
 - Enhanced tile edge designs: added CSS borders and inner shadows to board tiles for beveled tile appearance like Bookword Adventure
 - Added hover tooltips to upgrade buttons showing description/effect
 - Workflow docs: added `-refactor` command definition to CONTRIBUTING.md and AGENTS.md (branch → PR → checks → merge for internal code changes with no user-facing features)
