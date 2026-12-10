@@ -532,11 +532,11 @@ function getNodeTransform(nodeId: string): string {
 
 function getNodeRadius(nodeId: string): number {
   const n = node(nodeId);
-  if (n.branch === "center") return n.id === "primer" ? 28 : 22;
-  const base = 12;
+  if (n.branch === "center") return n.id === "primer" ? 20 : 16;
+  const base = 8;
   const owned = isOwned(nodeId);
   const purchasable = canPurchase(nodeId);
-  return base + (owned ? 4 : 0) + (purchasable && !owned ? 2 : 0);
+  return base + (owned ? 2 : 0) + (purchasable && !owned ? 1 : 0);
 }
 
 function getBranchColor(nodeId: string): string {
