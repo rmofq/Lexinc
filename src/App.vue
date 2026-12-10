@@ -12,16 +12,10 @@
         ↻ Landscape mode
       </div>
     </div>
-    <div
-      v-if="toast"
-      class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-red-600 text-white"
-    >
+    <div v-if="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-red-600 text-white">
       {{ toast }}
     </div>
-    <button
-      class="absolute top-2 right-2 z-20 px-2 py-1 rounded bg-slate-700"
-      @click="onToggleMute"
-    >
+    <button class="absolute top-2 right-2 z-20 px-2 py-1 rounded bg-slate-700" @click="onToggleMute">
       {{ muted ? "🔇" : "🔊" }}
     </button>
     <button
@@ -31,26 +25,14 @@
       {{ ambient ? "🔈" : "🔇" }}
     </button>
     <div class="absolute inset-0 bg-[url('/art/backgrounds/bg_main.png')] bg-cover bg-center" />
-    <div
-      v-if="!cleanBoard"
-      class="absolute inset-0 bg-black/50"
-    />
+    <div class="absolute inset-0 bg-black/50" v-if="!cleanBoard" />
     <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-2 p-2 max-w-[min(100vw,1400px)] mx-auto">
       <IdleSidePanel @action-blocked="showToast" />
-      <ActiveBoard
-        v-model:clean-board="cleanBoard"
-        @invalid-word="showToast('Not a valid word')"
-        @action-blocked="showToast"
-      />
+      <ActiveBoard v-model:clean-board="cleanBoard" @invalid-word="showToast('Not a valid word')" @action-blocked="showToast" />
     </div>
   </div>
   <DebugPanel />
-  <TutorialOverlay
-    v-if="tutorialActive"
-    :step="game.tutorialStep"
-    @next="advanceTutorial"
-    @finish="finishTutorial"
-  />
+  <TutorialOverlay v-if="tutorialActive" :step="game.tutorialStep" @next="advanceTutorial" @finish="finishTutorial" />
 </template>
 
 <script setup lang="ts">
@@ -121,11 +103,6 @@ function onKeydown(e: KeyboardEvent) {
   }
   if (e.key === "/") {
     e.preventDefault();
-    if (game.canShuffle) game.shuffle();
-    return;
-  }
-  if (e.key === "?") {
-    e.preventDefault();
     game.selectLetter("?");
     return;
   }
@@ -139,7 +116,6 @@ onMounted(() => {
   game.init();
   window.addEventListener("keydown", onKeydown);
   window.addEventListener("resize", onResize);
-  if (!isMuted()) toggleAmbient();
 });
 
 onUnmounted(() => {

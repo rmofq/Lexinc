@@ -62,8 +62,9 @@
             <stop offset="100%" stop-color="#d97706" stop-opacity="0.6" />
           </linearGradient>
           <linearGradient id="conn-pink" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f472b6" stop-opacity="0.6" />
-            <stop offset="100%" stop-color="#db2777" stop-opacity="0.6" />
+            <stop offset="0%" stop-color="#f472b6" />
+            <stop offset="50%" stop-color="#ec4899" />
+            <stop offset="100%" stop-color="#db2777" />
           </linearGradient>
           <linearGradient id="conn-green" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#4ade80" />
@@ -157,6 +158,10 @@
             <stop offset="50%" stop-color="#f97316" />
             <stop offset="100%" stop-color="#ea580c" />
           </radialGradient>
+          <radialGradient id="node-locked" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#334155" />
+            <stop offset="100%" stop-color="#1e293b" />
+          </radialGradient>
           <radialGradient id="node-violet-purchasable" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#e9d5ff" stop-opacity="0.6" />
             <stop offset="100%" stop-color="#a855f7" stop-opacity="0.3" />
@@ -184,10 +189,6 @@
           <radialGradient id="node-orange-purchasable" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#ffedd5" stop-opacity="0.6" />
             <stop offset="100%" stop-color="#f97316" stop-opacity="0.3" />
-          </radialGradient>
-          <radialGradient id="node-locked" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#334155" />
-            <stop offset="100%" stop-color="#1e293b" />
           </radialGradient>
         </defs>
         <g class="starfield">
@@ -344,19 +345,19 @@
           class="shard-tooltip absolute z-[101] p-3 rounded-lg bg-slate-900 border border-amber-400/50 text-amber-100 text-sm leading-relaxed shadow-2xl max-w-[320px] pointer-events-auto"
           :style="tooltipStyle"
         >
-          <p class="font-bold mb-1 text-amber-300">{{ hoveredNodeDef!.name }}</p>
-          <p>{{ hoveredNodeDef!.description }}</p>
-          <div v-if="!isOwned(hoveredNodeDef!.id) && requiresNames(hoveredNodeDef!.id).length" class="tooltip-reqs">
+          <p class="font-bold mb-1 text-amber-300">{{ hoveredNodeDef.name }}</p>
+          <p>{{ hoveredNodeDef.description }}</p>
+          <div v-if="!isOwned(hoveredNodeDef.id) && requiresNames(hoveredNodeDef.id).length" class="tooltip-reqs">
             <span class="reqs-label">Requires:</span>
-            <span class="reqs-list">{{ requiresNames(hoveredNodeDef!.id).join(" + ") }}</span>
+            <span class="reqs-list">{{ requiresNames(hoveredNodeDef.id).join(" + ") }}</span>
           </div>
-          <div v-if="!isOwned(hoveredNodeDef!.id)" class="tooltip-cost">
+          <div v-if="!isOwned(hoveredNodeDef.id)" class="tooltip-cost">
             <span class="cost-icon">◈</span>
-            <span>{{ formatNumber(node(hoveredNodeDef!.id).cost) }} Shards</span>
-            <span v-if="canPurchase(hoveredNodeDef!.id)" class="tooltip-ready">Ready to unlock</span>
+            <span>{{ formatNumber(node(hoveredNodeDef.id).cost) }} Shards</span>
+            <span v-if="canPurchase(hoveredNodeDef.id)" class="tooltip-ready">Ready to unlock</span>
             <span v-else class="tooltip-locked">Locked</span>
           </div>
-          <div v-if="isOwned(hoveredNodeDef!.id)" class="tooltip-owned">
+          <div v-if="isOwned(hoveredNodeDef.id)" class="tooltip-owned">
             <span class="owned-icon">✓</span> Owned
           </div>
         </div>
@@ -401,7 +402,7 @@ import { useGame, SHARD_BRANCHES, SHARD_NODES } from "../engine/state";
 import type { ShardNodeDefinition, ShardBranchDefinition } from "../engine/shardTree";
 import { formatNumber } from "../formatNumber";
 
-const { tutorialStep } = defineProps<{
+const props = defineProps<{
   tutorialStep: number;
 }>();
 
@@ -549,7 +550,10 @@ function orderedNodes() {
     .map((n) => n.id);
 }
 
-function getNodeRadius(nodeId: string): number {
+function getNodeTransform(nodeId: string): string {
+  const n = node(nodeId);
+  return `translate(${n.cx}, ${n.cy})`;
+}
 
 const gatewayX = 500;
 const gatewayY = 300;
