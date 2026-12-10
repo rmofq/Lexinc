@@ -46,7 +46,7 @@ const BRANCH_CONFIGS = [
     title: "Idle Study",
     description: "Multiply idle-grid output.",
     color: "#06b6d4",
-    centerAngle: 0,
+    centerAngle: -Math.PI / 4,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -57,7 +57,7 @@ const BRANCH_CONFIGS = [
     title: "Efficient Workshop",
     description: "Reduce L0 point-upgrade costs.",
     color: "#f59e0b",
-    centerAngle: Math.PI / 2,
+    centerAngle: 0,
     tiers: 12,
     baseCost: 3,
     costGrowth: 1.0,
@@ -68,18 +68,18 @@ const BRANCH_CONFIGS = [
     title: "Printed Editions",
     description: "Multiply Pages gained on Publish.",
     color: "#ec4899",
-    centerAngle: Math.PI,
-    tiers: 8,
+    centerAngle: Math.PI / 4,
+    tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
-    factors: [1.12, 1.13, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19],
+    factors: [1.05, 1.06, 1.07, 1.08, 1.09, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 1.16],
   },
   {
     id: "combo",
     title: "Chain Mastery",
     description: "Extend combo window and increase combo cap.",
     color: "#22c55e",
-    centerAngle: -Math.PI * 0.75,
+    centerAngle: Math.PI / 2,
     tiers: 7,
     baseCost: 3,
     costGrowth: 1.0,
@@ -90,7 +90,7 @@ const BRANCH_CONFIGS = [
     title: "Shard Resonance",
     description: "Increase Shard gain from all sources.",
     color: "#a855f7",
-    centerAngle: Math.PI * 0.75,
+    centerAngle: (3 * Math.PI) / 4,
     tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
@@ -101,7 +101,7 @@ const BRANCH_CONFIGS = [
     title: "Archive Depth",
     description: "Boost Publish threshold scaling and Pages per Publish.",
     color: "#f97316",
-    centerAngle: -Math.PI * 0.25,
+    centerAngle: Math.PI,
     tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
@@ -111,13 +111,11 @@ const BRANCH_CONFIGS = [
 
 function createBranchNodes(config: typeof BRANCH_CONFIGS[0], startTier: number, parentId: string): ShardNodeDefinition[] {
   const nodes: ShardNodeDefinition[] = [];
-    const angleStep = (Math.PI / 3) / config.tiers;
-    const startAngle = config.centerAngle - Math.PI / 6;
 
-    for (let i = 0; i < config.tiers; i++) {
-      const tier = startTier + i;
-      const angle = startAngle + i * angleStep;
-      const radius = 100 + tier * 35;
+  for (let i = 0; i < config.tiers; i++) {
+    const tier = startTier + i;
+    const angle = config.centerAngle;
+    const radius = 90 + tier * 30;
     const cost = Math.ceil(config.baseCost * Math.pow(config.costGrowth, i));
     const previousId = i === 0 ? parentId : `${config.id}${tier - 1}`;
     const factor = config.factors[i] ?? 1;
