@@ -39,7 +39,7 @@ const BRANCH_CONFIGS = [
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
-    factors: [1.04, 1.04, 1.06, 1.06, 1.08, 1.08, 1.1, 1.1, 1.12, 1.12, 1.14, 1.14],
+    factors: [1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19, 1.20, 1.21],
   },
   {
     id: "idle",
@@ -50,7 +50,7 @@ const BRANCH_CONFIGS = [
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
-    factors: [1.05, 1.05, 1.07, 1.07, 1.09, 1.09, 1.11, 1.11, 1.13, 1.13, 1.15, 1.15],
+    factors: [1.08, 1.09, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19],
   },
   {
     id: "economy",
@@ -61,7 +61,7 @@ const BRANCH_CONFIGS = [
     tiers: 12,
     baseCost: 3,
     costGrowth: 1.0,
-    factors: [0.94, 0.94, 0.92, 0.92, 0.9, 0.9, 0.88, 0.88, 0.86, 0.86, 0.84, 0.84],
+    factors: [0.95, 0.945, 0.94, 0.935, 0.93, 0.925, 0.92, 0.915, 0.91, 0.905, 0.90, 0.895],
   },
   {
     id: "pages",
@@ -69,10 +69,10 @@ const BRANCH_CONFIGS = [
     description: "Multiply Pages gained on Publish.",
     color: "#ec4899",
     centerAngle: Math.PI,
-    tiers: 12,
+    tiers: 8,
     baseCost: 2,
     costGrowth: 1.0,
-    factors: [1.05, 1.05, 1.07, 1.07, 1.09, 1.09, 1.11, 1.11, 1.13, 1.13, 1.15, 1.15],
+    factors: [1.12, 1.13, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19],
   },
   {
     id: "combo",
@@ -80,10 +80,10 @@ const BRANCH_CONFIGS = [
     description: "Extend combo window and increase combo cap.",
     color: "#22c55e",
     centerAngle: -Math.PI * 0.75,
-    tiers: 8,
+    tiers: 7,
     baseCost: 3,
     costGrowth: 1.0,
-    factors: [1.02, 1.02, 1.03, 1.03, 1.04, 1.04, 1.05, 1.05],
+    factors: [1.02, 1.03, 1.04, 1.05, 1.06, 1.07, 1.08],
   },
   {
     id: "shard",
@@ -91,10 +91,10 @@ const BRANCH_CONFIGS = [
     description: "Increase Shard gain from all sources.",
     color: "#a855f7",
     centerAngle: Math.PI * 0.75,
-    tiers: 8,
+    tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
-    factors: [1.02, 1.02, 1.03, 1.03, 1.04, 1.04, 1.05, 1.05],
+    factors: [1.02, 1.03, 1.04, 1.05, 1.06, 1.07],
   },
   {
     id: "prestige",
@@ -102,22 +102,22 @@ const BRANCH_CONFIGS = [
     description: "Boost Publish threshold scaling and Pages per Publish.",
     color: "#f97316",
     centerAngle: -Math.PI * 0.25,
-    tiers: 8,
+    tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
-    factors: [1.03, 1.03, 1.04, 1.04, 1.05, 1.05, 1.06, 1.06],
+    factors: [1.06, 1.07, 1.08, 1.09, 1.10, 1.11],
   },
 ];
 
 function createBranchNodes(config: typeof BRANCH_CONFIGS[0], startTier: number, parentId: string): ShardNodeDefinition[] {
   const nodes: ShardNodeDefinition[] = [];
-  const angleStep = (Math.PI * 1.5) / config.tiers;
-  const startAngle = config.centerAngle - Math.PI * 0.75;
+    const angleStep = (Math.PI / 4) / config.tiers;
+    const startAngle = config.centerAngle - Math.PI / 8;
 
-  for (let i = 0; i < config.tiers; i++) {
-    const tier = startTier + i;
-    const angle = startAngle + i * angleStep;
-    const radius = 100 + tier * 25;
+    for (let i = 0; i < config.tiers; i++) {
+      const tier = startTier + i;
+      const angle = startAngle + i * angleStep;
+      const radius = 80 + tier * 15;
     const cost = Math.ceil(config.baseCost * Math.pow(config.costGrowth, i));
     const previousId = i === 0 ? parentId : `${config.id}${tier - 1}`;
     const factor = config.factors[i] ?? 1;

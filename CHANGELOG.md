@@ -27,9 +27,11 @@
 - Fixed toast messages: Shard Tree unlock path is Primer → Page Press (3 + 7 = 10 Shards total), not the non-existent Marginalia → Reading Lamp path
 - Fixed tutorial overlay blur persisting after finish: tutorialActive computed ensures instant removal when tutorial completes
 - Fixed board tile text visibility: tile letters now use white text with drop-shadow for readability against dark tile backgrounds and theme tint overlay
-- Fixed dark display after tutorial completion: cleanBoard defaults to false (previous behavior), removing bg-black/50 overlay; tutorial overlay blur is removed instantly via transition removal
-- Fixed tutorial locked overlay: Shard Tree locked overlay only shows during tutorial steps 7-8 (Primer → Page Press); after tutorial completion, Page Press gateway is clickable directly so players can purchase it without being blocked
+- Fixed dark display after tutorial completion: cleanBoard defaults to true, removing bg-black/50 overlay from board; tutorial overlay blur is removed instantly via transition removal
+- Fixed Shard Tree overlapping nodes: reduced branch arc from 270° to 45° per branch, reduced branch tier counts, reduced node radius growth — branches now radiate cleanly from center without overlapping
+- Fixed Shard Tree locked overlay only shows during tutorial steps 7-8 (Primer → Page Press); after tutorial completion, Page Press gateway is clickable directly so players can purchase it without being blocked
 - Fixed combo sound echo: removed playSound("valid") from boardActions.submit() since combo sound handles all valid word sounds during active combos
+- Redesigned Prestige/Shard flow: Publish unlocks at points threshold (no longer gated behind Shard Tree), Publish grants Pages + Shards (scaling with publish count), Shard Tree unlocks after first Publish, Daily/Challenges grant Pages not Shards
 
 ## v0.2.0 - 2026-12-08
 
