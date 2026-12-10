@@ -11,6 +11,8 @@ export interface ShardNodeDefinition {
   tier: number;
   angle: number;
   radius: number;
+  cx: number;
+  cy: number;
   wordMultiplier?: number;
   idleMultiplier?: number;
   pointCostMultiplier?: number;
@@ -164,6 +166,8 @@ function createBranchNodes(config: typeof BRANCH_CONFIGS[0], startTier: number, 
       tier: tier + 1,
       angle,
       radius,
+      cx: Math.round(500 + radius * Math.cos(angle)),
+      cy: Math.round(300 + radius * Math.sin(angle)),
       ...effect,
       unlocksL1: false,
     });
@@ -181,6 +185,8 @@ const centerNode: ShardNodeDefinition = {
   tier: 0,
   angle: 0,
   radius: 0,
+  cx: 500,
+  cy: 300,
   wordMultiplier: 1.1,
   idleMultiplier: 1.1,
   unlocksL1: false,
@@ -196,6 +202,8 @@ const gatewayNode: ShardNodeDefinition = {
   tier: 1,
   angle: 0,
   radius: 50,
+  cx: Math.round(500 + 50 * Math.cos(0)),
+  cy: Math.round(300 + 50 * Math.sin(0)),
   unlocksL1: true,
 };
 
