@@ -23,6 +23,7 @@
 - Enhanced tile edge designs: added CSS borders and inner shadows to board tiles for beveled tile appearance like Bookword Adventure
 - Fixed dark display after tutorial completion: cleanBoard defaults to true, removing bg-black/50 overlay and theme tint from board
 - Fixed combo sounds repeating: playSound("combo") now only triggers when streak actually increases, not on every reactive update
+- Fixed combo sound echo: removed playSound("valid") from boardActions.submit() since combo sound handles all valid word sounds during active combos
 - Combo beep intensity now scales with streak level: higher pitch (400 + streak×90 Hz) and volume (0.12 + streak×0.04) for higher combos, single beep sound
 
 ## v0.2.0 - 2026-12-08

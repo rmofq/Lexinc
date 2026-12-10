@@ -178,7 +178,6 @@ export function createBoardActions(ctx: BoardActionsContext) {
     ctx.checkAchievements();
     if (claimedDaily) ctx.resetCombo();
     ctx.save();
-    ctx.playSound("valid");
     return true;
   }
 
