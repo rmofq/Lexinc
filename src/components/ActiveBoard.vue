@@ -345,9 +345,13 @@ onUnmounted(() => {
 function onFullscreenChange() {
   isFullscreen.value = !!document.fullscreenElement;
 }
+const lastComboStreak = ref(0);
 watch(comboStatus, (newStatus) => {
-  if (newStatus.bonusPercent > 0) {
+  if (newStatus.bonusPercent > 0 && newStatus.streak > lastComboStreak.value) {
+    lastComboStreak.value = newStatus.streak;
     playSound("combo", newStatus.streak);
+  } else if (newStatus.bonusPercent === 0) {
+    lastComboStreak.value = 0;
   }
 });
 const bestWord = computed(() => {

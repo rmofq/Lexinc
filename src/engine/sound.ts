@@ -159,9 +159,9 @@ export function playSound(type: SoundType, streak = 0) {
       tone(c, 880, now, 0.08, 0.06);
       break;
     case "combo": {
-      const freq = 440 + streak * 60;
-      tone(c, freq, now, 0.1, 0.15);
-      tone(c, freq * 1.5, now + 0.05, 0.1, 0.15);
+      const freq = 400 + streak * 90;
+      const vol = Math.min(0.4, 0.12 + streak * 0.04);
+      tone(c, freq, now, 0.12, vol);
       break;
     }
   }
