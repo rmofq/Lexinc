@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## v0.3.5 - 2026-12-11
+
 ### Added
+- Music playlist auto-discovery: drop audio files (`.mp3`/`.wav`/`.ogg`/`.flac`/`.m4a`/`.aac`) into `public/audio/` and a Vite plugin regenerates `src/engine/audio/playlist.generated.ts` on dev start/build (dev watcher reloads on add/remove) — no manual `PLAYLIST` edits needed; includes newly added tracks (Letters on the Floor, Midnight Theorems, Patience in Motion, The Quiet Geometry, Where the Galaxy Replies)
 - Live word validity feedback on the active board: selected rack tiles and board tiles glow emerald when the current selection is a dictionary word; rack now sits on one line and shrinks its font/padding only as needed to fit long words; idle aside thinned to give the board more width
 - Desktop (Tauri) default window enlarged from 1280×800 to 1440×900 so the layout is less zoomed-in relative to the browser
 

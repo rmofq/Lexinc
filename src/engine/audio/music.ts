@@ -1,4 +1,5 @@
 import { mulberry32 } from "../rng";
+import { PLAYLIST } from "./playlist.generated";
 
 export type MusicState = "IDLE" | "TRACK" | "INTERLUDE" | "TRANSITION";
 
@@ -41,14 +42,6 @@ export function hashSeed(str: string): number {
   }
   return h >>> 0;
 }
-
-const PLAYLIST: readonly string[] = [
-  "audio/Three_Wooden_Tiles.mp3",
-  "audio/Library_of_the_Unspoken.mp3",
-  "audio/Ink_And_Oak.mp3",
-  "audio/Calculated_Grace.mp3",
-  "audio/lexinc_ambient_library_loop.wav",
-];
 
 const CROSSFADE_SECONDS = 2.5;
 const INTERLUDE_MIN_SECONDS = 120;
