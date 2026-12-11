@@ -1,5 +1,22 @@
 <template>
   <section class="rounded-xl border border-slate-700 p-3 flex flex-col font-['Trebuchet_MS',sans-serif]" :style="{ borderColor: theme.accent }">
+    <div v-if="flashActive" class="publish-flash absolute inset-0 z-50 pointer-events-none" :class="{ active: flashActive }" />
+    <div class="publish-books absolute inset-0 z-49 pointer-events-none">
+      <div
+        v-for="(b, i) in publishBooks"
+        :key="i"
+        class="publish-book absolute text-[clamp(1.5rem,6vw,3rem)] pointer-events-none"
+        :style="{
+          left: b.left + 'px',
+          top: b.top + 'px',
+          opacity: flashActive ? 1 : 0,
+          transform: flashActive ? 'translateY(-120px) scale(1.2)' : 'translateY(0) scale(0.8)',
+          transition: flashActive ? 'opacity 0.6s ease-out, transform 0.6s ease-out' : 'opacity 0.3s ease-out, transform 0.3s ease-out',
+        }"
+      >
+        📖
+      </div>
+    </div>
     <header class="flex items-center justify-between mb-3">
       <h2 class="font-bold text-[clamp(1rem,4vw,1.5rem)]">
         <span :style="{ color: theme.accent }">{{ theme.name }}</span> - Active Board ({{ rows }}x{{ cols }})
@@ -226,18 +243,38 @@ button.touch-target:active {
 .animate-fade-in {
   animation: fade-in 0.3s ease-out forwards;
 }
-@media (pointer: coarse) {
-  .board-frame button {
-    min-height: 64px;
-    min-width: 64px;
+  @media (pointer: coarse) {
+    .board-frame button {
+      min-height: 64px;
+      min-width: 64px;
+    }
+    .board-frame .grid {
+      gap: 2px;
+    }
+    aside {
+      min-width: 280px;
+    }
   }
-  .board-frame .grid {
-    gap: 2px;
+  .publish-flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255, 212, 59, 0.35) 0%, transparent 70%);
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+    pointer-events: none;
   }
-  aside {
-    min-width: 280px;
+  .publish-flash.active {
+    opacity: 1;
   }
-}
+  .publish-books {
+    position: absolute;
+    inset: 0;
+  }
+  .publish-book {
+    color: #fbbf24;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+  }
 </style>
 
 <script setup lang="ts">
@@ -274,6 +311,7 @@ const {
   booksPublished,
   totalWordsPublished,
   totalPagesFromBooks,
+  publishFlash,
   bookPagesLevel,
   arrangementIntelligenceLevel,
   marketingLevel,
@@ -291,6 +329,23 @@ const cleanBoard = computed({
   set: (value: boolean) => emit("update:cleanBoard", value),
 });
 const theme = computed(() => layerThemeFor(layer.value));
+
+const flashActive = ref(false);
+const publishBooks = ref<{ left: number; top: number }[]>([]);
+
+watch(publishFlash, () => {
+  flashActive.value = true;
+  const rect = document.querySelector(".board-frame")?.getBoundingClientRect();
+  const w = rect ? rect.width : 360;
+  const h = rect ? rect.height : 360;
+  publishBooks.value = Array.from({ length: 6 }, () => ({
+    left: w * 0.2 + Math.random() * w * 0.6,
+    top: h * 0.3 + Math.random() * h * 0.4,
+  }));
+  setTimeout(() => {
+    flashActive.value = false;
+  }, 700);
+});
 
 const layerButtons = computed(() => {
   const maxLayer = 5;

@@ -72,7 +72,7 @@ const tutorialSteps = [
   {
     index: 0,
     title: "Select tiles",
-    text: "Click tiles on the board to select them. Click again to deselect.",
+    text: "Click tiles on the board to select them. Click again to deselect. You can also press letter keys (A–Z) to type, Backspace to deselect.",
     target: "board",
     targetType: "rect" as const,
     waitForInteraction: true,
@@ -82,7 +82,7 @@ const tutorialSteps = [
   {
     index: 1,
     title: "Submit a word",
-    text: "Press Submit to form a word. Valid words earn points.",
+    text: "Press Submit to form a word. Valid words earn points. Or press Enter to submit.",
     target: "submit",
     targetType: "circle" as const,
     waitForInteraction: true,
