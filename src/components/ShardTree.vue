@@ -340,6 +340,12 @@
             ✓
           </text>
         </g>
+        <g v-for="label in shardBranchLabels" :key="label.id" class="shard-section-label"
+           :transform="`translate(${label.x} ${label.y})`">
+          <text text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" font-size="10" font-weight="700" letter-spacing="0.05em" class="section-label">
+            {{ label.title }}
+          </text>
+        </g>
         <div
           v-if="hoveredNodeDef"
           class="shard-tooltip absolute z-[101] p-3 rounded-lg bg-slate-900 border border-amber-400/50 text-amber-100 text-sm leading-relaxed shadow-2xl max-w-[320px] pointer-events-auto"
@@ -398,7 +404,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { storeToRefs } from "pinia";
-import { useGame, SHARD_BRANCHES, SHARD_NODES } from "../engine/state";
+import { useGame, SHARD_BRANCHES, SHARD_BRANCH_LABELS, SHARD_NODES } from "../engine/state";
 import type { ShardNodeDefinition, ShardBranchDefinition } from "../engine/shardTree";
 import { formatNumber } from "../formatNumber";
 
@@ -417,6 +423,7 @@ const hoveredNodeDef = computed(() => hoveredNode.value ? node(hoveredNode.value
 const tooltipStyle = ref({ top: "0px", left: "0px" });
 
 const branches = SHARD_BRANCHES as ShardBranchDefinition[];
+const shardBranchLabels = SHARD_BRANCH_LABELS;
 const nodesById = new Map(SHARD_NODES.map((node) => [node.id, node] as const));
 const { shards, l1Unlocked } = storeToRefs(game);
 

@@ -28,7 +28,7 @@ import {
   type PersistenceContext,
 } from "./persistence";
 import { createIdleActions, idleIncome as calculateIdleIncome } from "./idle";
-import { createShardTree, SHARD_BRANCHES, SHARD_NODES } from "./shardTree";
+import { createShardTree, SHARD_BRANCHES, SHARD_BRANCH_LABELS, SHARD_NODES } from "./shardTree";
 import { createComboActions } from "./combos";
 import {
   canPrestige as canPrestigeImpl,
@@ -41,7 +41,7 @@ export { CHALLENGES } from "./challenges";
 export { generateBoard } from "./boardGeneration";
 export { mulberry32, dailySeedFor } from "./rng";
 export const MAX_IDLE_GRIDS = BALANCE.caps.idleGrids;
-export { SHARD_BRANCHES, SHARD_NODES };
+export { SHARD_BRANCHES, SHARD_BRANCH_LABELS, SHARD_NODES };
 
 export interface WordHistoryEntry {
   word: string;
