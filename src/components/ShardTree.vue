@@ -214,7 +214,7 @@
           <circle
             v-if="isOwned(nodeId)"
             :r="getNodeRadius(nodeId) + 6"
-            fill="url(#node-{{ getBranchColorId(nodeId) }}-owned)"
+            :fill="`url(#node-${getBranchColorId(nodeId)}-owned)`"
             opacity="0.15"
             class="node-glow-ring"
             :filter="hoveredNode === nodeId ? 'url(#glow-pulse)' : 'url(#glow-strong)'"
@@ -222,7 +222,7 @@
           <circle
             v-else-if="canPurchase(nodeId)"
             :r="getNodeRadius(nodeId) + 4"
-            fill="url(#node-{{ getBranchColorId(nodeId) }}-purchasable)"
+            :fill="`url(#node-${getBranchColorId(nodeId)}-purchasable)`"
             opacity="0.3"
             class="node-pulse-ring"
           />
@@ -237,7 +237,7 @@
           <circle
             v-if="isOwned(nodeId)"
             :r="getNodeRadius(nodeId) * 0.4"
-            fill="url(#node-{{ getBranchColorId(nodeId) }}-owned)"
+            :fill="`url(#node-${getBranchColorId(nodeId)}-owned)`"
             opacity="0.4"
           />
           <text
