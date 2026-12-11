@@ -30,6 +30,7 @@ export interface DebugState {
   readonly muted: boolean;
   readonly audioState: string;
   readonly loudness: { playlistAverageRms: number; interludeTarget: number; perTrack: [string, number][] };
+  readonly decodeStatus: Record<string, 'ok' | 'failed'>;
 }
 
 export function hashSeed(str: string): number {
@@ -358,6 +359,7 @@ class AudioBufferCache {
   private cache = new Map<string, AudioBuffer>();
   private pending = new Map<string, Promise<AudioBuffer | null>>();
   private rmsCache = new Map<string, number>();
+  private decodeStatus = new Map<string, 'ok' | 'failed'>();
 
   async load(ctx: AudioContext, url: string): Promise<AudioBuffer | null> {
     const cached = this.cache.get(url);
@@ -368,6 +370,7 @@ class AudioBufferCache {
       const res = await fetch(url);
       if (!res.ok) {
         this.pending.delete(url);
+        this.decodeStatus.set(url, 'failed');
         return null;
       }
       const ab = await res.arrayBuffer();
@@ -376,9 +379,11 @@ class AudioBufferCache {
         buf = await ctx.decodeAudioData(ab);
       } catch (e) {
         this.pending.delete(url);
+        this.decodeStatus.set(url, 'failed');
         return null;
       }
       this.cache.set(url, buf);
+      this.decodeStatus.set(url, 'ok');
       this.pending.delete(url);
       this.rmsCache.set(url, this.computeRms(buf));
       return buf;
@@ -389,6 +394,10 @@ class AudioBufferCache {
 
   getRms(url: string): number | undefined {
     return this.rmsCache.get(url);
+  }
+
+  getDecodeStatus(): Record<string, 'ok' | 'failed'> {
+    return Object.fromEntries(this.decodeStatus);
   }
 
   getPlaylistAverageRms(): number {
@@ -862,12 +871,17 @@ class MusicEngine {
     return buf;
   }
 
-  getDebugState(): { volume: number; muted: boolean; audioState: string } {
+  getDebugState(): { volume: number; muted: boolean; audioState: string; decodeStatus: Record<string, 'ok' | 'failed'> } {
     return {
       volume: this.volume,
       muted: this.muted,
       audioState: this.ctx ? this.ctx.state : "unavailable",
+      decodeStatus: this.cache.getDecodeStatus(),
     };
+  }
+
+  getDecodeStatus(): Record<string, 'ok' | 'failed'> {
+    return this.cache.getDecodeStatus();
   }
 }
 
@@ -956,6 +970,7 @@ export class Music {
       volume: eng.volume,
       muted: eng.muted,
       audioState: eng.audioState,
+      decodeStatus: eng.decodeStatus,
       loudness,
     };
   }
