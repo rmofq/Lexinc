@@ -87,6 +87,7 @@ export const useGame = defineStore("game", () => {
   const booksPublished = ref(0);
   const totalWordsPublished = ref(0);
   const totalPagesFromBooks = ref(0);
+  const publishFlash = ref(0);
   const bookPagesLevel = ref(1);
   const arrangementIntelligenceLevel = ref(0);
   const marketingLevel = ref(0);
@@ -462,6 +463,7 @@ export const useGame = defineStore("game", () => {
     checkAchievements();
     save();
     playSound("publish");
+    publishFlash.value++;
   }
   function prestige() {
     publishBook();
@@ -680,6 +682,7 @@ export const useGame = defineStore("game", () => {
     booksPublished,
     totalWordsPublished,
     totalPagesFromBooks,
+    publishFlash,
     bookPagesLevel,
     arrangementIntelligenceLevel,
     marketingLevel,
