@@ -16,6 +16,7 @@
 - Combo sounds now only trigger when streak actually increases, not on every reactive update
 
 ### Fixed
+- Fixed background music not playing on GitHub Pages: audio URLs changed from absolute (`/audio/...`) to relative (`audio/...`) so files resolve correctly under the `/lexinc/` subdirectory; added decode status to music debug panel for diagnosing silent audio (404, decode failure)
 - Shard Tree node fills and connector paths reference correct gradient IDs so owned/purchasable nodes render visibly
 - Shard Tree shows a locked overlay with unlock guidance when Page Press is not yet purchased; clicking emits a toast explaining the Primer → Page Press path
 - Shard Tree starfish render crash (v-for index out of bounds accessed `.x` on undefined) that broke Vue reactivity and prevented all toasts from showing
