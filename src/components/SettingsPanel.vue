@@ -34,15 +34,6 @@
             </button>
           </label>
           <label class="flex items-center justify-between text-xs text-slate-300">
-            <span>Ambient</span>
-            <button
-              :class="`px-2 py-1 rounded text-xs ${ambient ? 'bg-slate-700 text-slate-200' : 'bg-slate-800 text-slate-500'}`"
-              @click="toggleAmbient"
-            >
-              {{ ambient ? "🔈" : "🔇" }}
-            </button>
-          </label>
-          <label class="flex items-center justify-between text-xs text-slate-300">
             <span>Music</span>
             <button
               :class="`px-2 py-1 rounded text-xs ${musicMuted ? 'bg-amber-900/50 text-amber-300' : 'bg-slate-700 text-slate-200'}`"
@@ -119,9 +110,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { useGame, setAutosave } from "../engine/state";
-import { isMuted, toggleMute, isAmbientOn, toggleAmbient } from "../engine/sound";
+import { isMuted, toggleMute } from "../engine/sound";
 
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{ "update:open": [boolean] }>();
@@ -137,8 +128,6 @@ const close = () => open.value = false;
 const masterMuted = computed(() => isMuted());
 const toggleMasterMute = () => { toggleMute(); };
 
-const ambient = computed(() => isAmbientOn());
-
 const musicMuted = computed(() => game.musicMuted);
 const musicVolume = computed(() => game.musicVolume);
 const music = game.music;
@@ -148,6 +137,14 @@ const toggleMusic = () => {
   music.setMuted(game.musicMuted);
   music.unlock();
 };
+
+watch(
+  () => game.musicMuted,
+  (muted) => {
+    music.setMuted(muted);
+    music.unlock();
+  },
+);
 
 const onMusicVolume = (e: Event) => {
   const target = e.target as HTMLInputElement;

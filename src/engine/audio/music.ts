@@ -221,8 +221,8 @@ class MusicScheduler {
     this.bagIndex = 0;
     this.prevTrack = null;
     this.currentTrackIndex = null;
-    this.segmentStart = 0;
-    this.segmentDuration = 0;
+    this.segmentStart = this.now();
+    this.segmentDuration = Infinity;
     this.interludeCounter = 0;
     const actions: SchedulerActions = {};
     this.currentTrackIndex = 0;
@@ -261,11 +261,13 @@ class MusicScheduler {
     };
   }
 
-  tick(now: number): SchedulerActions | null {
+  tick(now: number, force: boolean = false): SchedulerActions | null {
     if (this.state === "IDLE" || this.state === "TRANSITION") return null;
-    const remaining = this.segmentStart + this.segmentDuration - now;
-    if (remaining > this.config.crossfadeSeconds) return null;
-    if (remaining > 0) return null;
+    if (!force) {
+      const remaining = this.segmentStart + this.segmentDuration - now;
+      if (remaining > this.config.crossfadeSeconds * 1000) return null;
+      if (remaining > 0) return null;
+    }
     const actions: SchedulerActions = {};
     if (this.state === "TRACK") {
       this.state = "INTERLUDE";
@@ -558,7 +560,7 @@ class MusicEngine {
     this.pendingTimers = [];
   }
 
-  async playTrack(url: string, onEnd: () => void): Promise<void> {
+  async playTrack(url: string, onEnd: () => void, onDecoded?: (duration: number) => void): Promise<void> {
     this.stopCurrent();
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -587,6 +589,7 @@ class MusicEngine {
       this.currentSource = null;
       return;
     }
+    onDecoded?.(buf.duration);
     source.onended = () => {
       if (this.currentSource === source) {
         this.currentSource = null;
@@ -931,9 +934,10 @@ export class Music {
       if (url) this.playTrackUrl(url);
     }
     if (actions.playInterlude) {
+      this.scheduler.setSegmentDuration(actions.playInterlude.duration * 1000);
       const interludeSeed = hashSeed(`${this.seed}-${actions.playInterlude.layer}-${actions.playInterlude.planetId ?? "g"}`);
       this.boundOnInterludeEnd = () => {
-        const next = this.scheduler.tick(this.scheduler.getNow());
+        const next = this.scheduler.tick(this.scheduler.getNow(), true);
         if (next) this.applyActions(next);
       };
       this.engine.startInterlude(
@@ -947,11 +951,14 @@ export class Music {
   }
 
   private playTrackUrl(url: string): void {
+    this.scheduler.setSegmentDuration(Infinity);
     this.boundOnTrackEnd = () => {
-      const next = this.scheduler.tick(this.scheduler.getNow());
+      const next = this.scheduler.tick(this.scheduler.getNow(), true);
       if (next) this.applyActions(next);
     };
-    this.engine.playTrack(url, this.boundOnTrackEnd);
+    this.engine.playTrack(url, this.boundOnTrackEnd, (duration: number) => {
+      this.scheduler.setSegmentDuration(duration * 1000);
+    });
   }
 
   resumeFrom(position: number): void {
@@ -964,11 +971,14 @@ export class Music {
   private startCurrentSegment(): void {
     const url = this.scheduler.getCurrentTrack();
     if (url) {
+      this.scheduler.setSegmentDuration(Infinity);
       this.boundOnTrackEnd = () => {
-        const next = this.scheduler.tick(this.scheduler.getNow());
+        const next = this.scheduler.tick(this.scheduler.getNow(), true);
         if (next) this.applyActions(next);
       };
-      this.engine.playTrack(url, this.boundOnTrackEnd);
+      this.engine.playTrack(url, this.boundOnTrackEnd, (duration: number) => {
+        this.scheduler.setSegmentDuration(duration * 1000);
+      });
     }
   }
 }

@@ -3,6 +3,12 @@
     v-if="currentStep"
     class="tutorial-overlay fixed inset-0 z-[100] flex flex-col pointer-events-none"
   >
+      <button
+        class="absolute top-2 right-2 z-[102] px-3 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 pointer-events-auto transition-colors"
+        @click="skip"
+      >
+        Skip tutorial
+      </button>
       <!-- Dark backdrop: clicks pass through to elements underneath -->
       <div
         class="tutorial-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm"
@@ -13,15 +19,15 @@
       <div
         class="tutorial-spotlight absolute pointer-events-none"
         :class="{ 'spotlight-rect': currentStep?.targetType === 'rect', 'spotlight-circle': currentStep?.targetType === 'circle' }"
-        :style="spotlightStyle"
+        :style="spotlightRect"
       />
 
       <!-- Tooltip: positioned adjacent to target with arrow pointing at it -->
       <div
         class="tutorial-tooltip absolute z-[101] p-3 rounded-lg bg-slate-900 border border-amber-400/50 text-amber-100 text-sm leading-relaxed shadow-2xl max-w-[320px] pointer-events-auto"
-        :style="tooltipStyle"
+        :style="tooltipRect"
       >
-        <div class="tooltip-arrow" :style="arrowStyle" />
+        <div class="tooltip-arrow" :style="arrowRect" />
         <p class="font-bold mb-1 text-amber-300">{{ currentStep.title }}</p>
         <p>{{ currentStep.text }}</p>
         <button
@@ -127,6 +133,10 @@ const tutorialSteps = [
 const currentStep = computed(() => tutorialSteps.find((s) => s.index === props.step));
 
 const interactionDone = ref(false);
+const spotlightRect = ref<Record<string, string>>({});
+const tooltipRect = ref<Record<string, string>>({});
+const arrowRect = ref<Record<string, string>>({});
+let frameId: number | null = null;
 
 function resetInteraction() {
   interactionDone.value = false;
@@ -141,14 +151,6 @@ function handleClick(event: MouseEvent) {
   }
 }
 
-onMounted(() => {
-  document.addEventListener("click", handleClick);
-});
-
-onUnmounted(() => {
-  document.removeEventListener("click", handleClick);
-});
-
 function next() {
   if (currentStep.value?.waitForInteraction && !interactionDone.value) return;
   resetInteraction();
@@ -157,6 +159,14 @@ function next() {
 
 function finish() {
   emit("finish");
+}
+
+function skip() {
+  emit("finish");
+}
+
+function handleKeyDown(event: KeyboardEvent) {
+  if (event.key === "Escape") skip();
 }
 
 type TargetRect = {
@@ -178,50 +188,86 @@ function getTargetRect(target: string): TargetRect | null {
   };
 }
 
-const spotlightStyle = computed(() => {
+function measure() {
   const step = currentStep.value;
-  if (!step) return {};
+  if (!step) {
+    spotlightRect.value = {};
+    tooltipRect.value = {};
+    arrowRect.value = {};
+    return;
+  }
 
   const rect = getTargetRect(step.target);
-  if (!rect) return {};
+  if (!rect) {
+    spotlightRect.value = {};
+    tooltipRect.value = {};
+    arrowRect.value = {};
+    return;
+  }
 
   if (step.targetType === "rect") {
-    return {
+    spotlightRect.value = {
       left: `${rect.left}px`,
       top: `${rect.top}px`,
       width: `${rect.width}px`,
       height: `${rect.height}px`,
     };
+  } else {
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const r = Math.max(rect.width, rect.height) / 2 + 8;
+    spotlightRect.value = {
+      left: `${cx - r}px`,
+      top: `${cy - r}px`,
+      width: `${r * 2}px`,
+      height: `${r * 2}px`,
+    };
   }
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const r = Math.max(rect.width, rect.height) / 2 + 8;
-  return {
-    left: `${cx - r}px`,
-    top: `${cy - r}px`,
-    width: `${r * 2}px`,
-    height: `${r * 2}px`,
-  };
+
+  const placement = step.placement ?? "bottom";
+  const gap = 10;
+  const arrowSize = 14;
+  const tooltipMaxW = 320;
+  const estTooltipH = 110;
+
+  const screenW = window.innerWidth;
+  const screenH = window.innerHeight;
+
+  let left = rect.left;
+  let top = rect.top + rect.height + gap;
+  let arrowLeft = `${Math.min(Math.max(rect.width / 2 - arrowSize / 2, 8), tooltipMaxW - arrowSize - 16)}px`;
+  let arrowTop = "-10px";
+  let arrowRotate = "45deg";
+
+  if (placement === "top") {
+    top = Math.max(8, rect.top - gap - estTooltipH);
+    arrowTop = `calc(100% + ${gap}px)`;
+    arrowRotate = "225deg";
+  }
+
+  left = Math.max(8, Math.min(left, screenW - tooltipMaxW - 8));
+  top = Math.max(8, Math.min(top, screenH - estTooltipH - 8));
+
+  tooltipRect.value = { left: `${left}px`, top: `${top}px` };
+  arrowRect.value = { left: arrowLeft, top: arrowTop, transform: `rotate(${arrowRotate})` };
+}
+
+function loop() {
+  measure();
+  frameId = requestAnimationFrame(loop);
+}
+
+onMounted(() => {
+  document.addEventListener("click", handleClick);
+  document.addEventListener("keydown", handleKeyDown);
+  measure();
+  frameId = requestAnimationFrame(loop);
 });
 
-const tooltipStyle = computed(() => {
-  const step = currentStep.value;
-  if (!step) return {};
-
-  const rect = getTargetRect(step.target);
-  if (!rect) return {};
-
-  return {
-    left: `${rect.left + 10}px`,
-    top: `${rect.top + rect.height + 10}px`,
-  };
-});
-
-const arrowStyle = computed(() => {
-  return {
-    left: "10px",
-    top: "-10px",
-  };
+onUnmounted(() => {
+  document.removeEventListener("click", handleClick);
+  document.removeEventListener("keydown", handleKeyDown);
+  if (frameId !== null) cancelAnimationFrame(frameId);
 });
 
 const interactionLabel = computed(() => currentStep.value?.interactionLabel ?? "Next &rarr;");

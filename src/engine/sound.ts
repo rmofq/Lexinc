@@ -2,9 +2,6 @@ export type SoundType = "valid" | "invalid" | "shuffle" | "publish" | "purchase"
 
 let ctx: AudioContext | null = null;
 let muted: boolean | null = null;
-let ambientOsc: OscillatorNode | null = null;
-let ambientGain: GainNode | null = null;
-let ambientEnabled: boolean = false;
 function readMuted(): boolean {
   if (muted === null) {
     try {
@@ -49,44 +46,6 @@ export function isMuted(): boolean {
 export function toggleMute(): boolean {
   setMuted(!readMuted());
   return isMuted();
-}
-
-export function isAmbientOn(): boolean {
-  return ambientEnabled;
-}
-
-export function toggleAmbient(): boolean {
-  const c = getContext();
-  if (!c) return false;
-  ambientEnabled = !ambientEnabled;
-  if (ambientEnabled) {
-    startAmbient(c);
-  } else {
-    stopAmbient();
-  }
-  return ambientEnabled;
-}
-
-function startAmbient(c: AudioContext) {
-  if (ambientOsc) return;
-  const now = c.currentTime;
-  ambientOsc = c.createOscillator();
-  ambientGain = c.createGain();
-  ambientOsc.type = "sine";
-  ambientOsc.frequency.setValueAtTime(110, now); // A2, soft drone
-  ambientGain.gain.setValueAtTime(0.015, now);
-  ambientOsc.connect(ambientGain);
-  ambientGain.connect(c.destination);
-  ambientOsc.start(now);
-}
-
-function stopAmbient() {
-  if (!ambientOsc) return;
-  const now = (ambientOsc.context as AudioContext).currentTime;
-  ambientGain?.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
-  ambientOsc.stop(now + 0.5);
-  ambientOsc = null;
-  ambientGain = null;
 }
 
 function tone(
