@@ -7,7 +7,7 @@
       <span class="text-xs text-amber-400 font-mono">{{ formatNumber(shards) }} ◈</span>
     </h3>
     <p class="mt-1 text-xs text-slate-400">
-      Persistent nodes scale L0 word output, idle income, upgrade affordability, combo power, Shard gain, and L1 Pages.
+      Permanent nodes scale L0 word output, idle income, upgrade affordability, combo power, Shard gain, and L1 Pages.
       {{ ownedCount }}/{{ totalNodes }} unlocked
     </p>
 
@@ -62,9 +62,8 @@
             <stop offset="100%" stop-color="#d97706" stop-opacity="0.6" />
           </linearGradient>
           <linearGradient id="conn-pink" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f472b6" />
-            <stop offset="50%" stop-color="#ec4899" />
-            <stop offset="100%" stop-color="#db2777" />
+            <stop offset="0%" stop-color="#f472b6" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#db2777" stop-opacity="0.6" />
           </linearGradient>
           <linearGradient id="conn-green" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#4ade80" />
@@ -402,7 +401,7 @@ import { useGame, SHARD_BRANCHES, SHARD_NODES } from "../engine/state";
 import type { ShardNodeDefinition, ShardBranchDefinition } from "../engine/shardTree";
 import { formatNumber } from "../formatNumber";
 
-const props = defineProps<{
+const { tutorialStep } = defineProps<{
   tutorialStep: number;
 }>();
 
@@ -548,11 +547,6 @@ function orderedNodes() {
     .filter((n) => n.branch !== "center")
     .sort((a, b) => a.tier - b.tier || a.id.localeCompare(b.id))
     .map((n) => n.id);
-}
-
-function getNodeTransform(nodeId: string): string {
-  const n = node(nodeId);
-  return `translate(${n.cx}, ${n.cy})`;
 }
 
 const gatewayX = 500;
