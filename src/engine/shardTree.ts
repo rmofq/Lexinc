@@ -24,7 +24,9 @@ export interface ShardBranchDefinition {
   description: string;
   nodeIds: string[];
   color: string;
-  cx: number;
+  angle: number;
+  labelX: number;
+  labelY: number;
 }
 
 export const L1_GATEWAY_NODE = "pagePress";
@@ -35,7 +37,9 @@ const BRANCH_CONFIGS = [
     title: "Wordcraft",
     description: "Multiply L0 word scores.",
     color: "#8b5cf6",
-    x: 80,
+    angle: 200,
+    labelX: 105,
+    labelY: 540,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -46,7 +50,9 @@ const BRANCH_CONFIGS = [
     title: "Idle Study",
     description: "Multiply idle-grid output.",
     color: "#06b6d4",
-    x: 260,
+    angle: 230,
+    labelX: 235,
+    labelY: 548,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -57,7 +63,9 @@ const BRANCH_CONFIGS = [
     title: "Efficient Workshop",
     description: "Reduce L0 point-upgrade costs.",
     color: "#f59e0b",
-    x: 440,
+    angle: 260,
+    labelX: 395,
+    labelY: 552,
     tiers: 12,
     baseCost: 3,
     costGrowth: 1.0,
@@ -68,7 +76,9 @@ const BRANCH_CONFIGS = [
     title: "Printed Editions",
     description: "Multiply Pages gained on Publish.",
     color: "#ec4899",
-    x: 620,
+    angle: 290,
+    labelX: 590,
+    labelY: 552,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -79,7 +89,9 @@ const BRANCH_CONFIGS = [
     title: "Chain Mastery",
     description: "Extend combo window and increase combo cap.",
     color: "#22c55e",
-    x: 740,
+    angle: 335,
+    labelX: 755,
+    labelY: 538,
     tiers: 7,
     baseCost: 3,
     costGrowth: 1.0,
@@ -90,7 +102,9 @@ const BRANCH_CONFIGS = [
     title: "Shard Resonance",
     description: "Increase Shard gain from all sources.",
     color: "#a855f7",
-    x: 860,
+    angle: 20,
+    labelX: 890,
+    labelY: 518,
     tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
@@ -101,7 +115,9 @@ const BRANCH_CONFIGS = [
     title: "Archive Depth",
     description: "Boost Publish threshold scaling and Pages per Publish.",
     color: "#f97316",
-    x: 980,
+    angle: 55,
+    labelX: 965,
+    labelY: 508,
     tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
@@ -111,11 +127,15 @@ const BRANCH_CONFIGS = [
 
 function createBranchNodes(config: typeof BRANCH_CONFIGS[0]): ShardNodeDefinition[] {
   const nodes: ShardNodeDefinition[] = [];
+  const angleRad = (config.angle * Math.PI) / 180;
+  const perpRad = angleRad + Math.PI / 2;
 
   for (let i = 0; i < config.tiers; i++) {
     const tier = i + 1;
-    const x = config.x;
-    const y = 200 + i * 28;
+    const radius = 75 + tier * 20;
+    const stagger = ((i % 3) - 1) * 12;
+    const cx = Math.round(500 + Math.cos(angleRad) * radius + Math.cos(perpRad) * stagger);
+    const cy = Math.round(300 + Math.sin(angleRad) * radius + Math.sin(perpRad) * stagger);
     const cost = Math.ceil(config.baseCost * Math.pow(config.costGrowth, i));
     const previousId = i === 0 ? L1_GATEWAY_NODE : `${config.id}${i}`;
     const factor = config.factors[i] ?? 1;
@@ -162,8 +182,8 @@ function createBranchNodes(config: typeof BRANCH_CONFIGS[0]): ShardNodeDefinitio
       description: desc,
       branch: config.id,
       tier,
-      cx: x,
-      cy: y,
+      cx,
+      cy,
       ...effect,
       unlocksL1: false,
     });
@@ -211,11 +231,20 @@ for (const config of BRANCH_CONFIGS) {
     description: config.description,
     nodeIds: branchNodes.map((n) => n.id),
     color: config.color,
-    cx: config.x,
+    angle: config.angle,
+    labelX: config.labelX,
+    labelY: config.labelY,
   });
 }
 
 export const SHARD_BRANCHES = branchDefs;
+
+export const SHARD_BRANCH_LABELS = branchDefs.map((b) => ({
+  id: b.id,
+  title: b.title,
+  x: b.labelX,
+  y: b.labelY,
+}));
 
 export const SHARD_NODES: ShardNodeDefinition[] = [
   centerNode,
