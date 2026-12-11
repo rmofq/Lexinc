@@ -125,8 +125,8 @@ const open = computed({
 
 const close = () => open.value = false;
 
-const masterMuted = computed(() => isMuted());
-const toggleMasterMute = () => { toggleMute(); };
+const masterMuted = ref(isMuted());
+const toggleMasterMute = () => { toggleMute(); masterMuted.value = isMuted(); };
 
 const musicMuted = computed(() => game.musicMuted);
 const musicVolume = computed(() => game.musicVolume);

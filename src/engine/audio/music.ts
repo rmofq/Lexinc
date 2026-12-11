@@ -581,6 +581,9 @@ class MusicEngine {
     gain.gain.setValueAtTime(1, ctx.currentTime);
     this.currentSource = source;
     const startTime = ctx.currentTime;
+    if (ctx.state === "suspended") {
+      await ctx.resume();
+    }
     try {
       source.start(0);
     } catch {
@@ -624,10 +627,13 @@ class MusicEngine {
     }
   }
 
-  startInterlude(seed: number, layerId: number, planetId: string | null, duration: number, onEnd: () => void): void {
+  async startInterlude(seed: number, layerId: number, planetId: string | null, duration: number, onEnd: () => void): Promise<void> {
     this.stopCurrent();
     const ctx = this.ensureContext();
     if (!ctx) return;
+    if (ctx.state === "suspended") {
+      await ctx.resume();
+    }
     const graph = this.ensureGraph();
     if (!graph) return;
     const mood = LAYER_MOODS.get(layerId) ?? { baseFreq: 261.63, scale: [261.63], bpm: 72, oscType: "sine", reverb: false, wet: 0 };
