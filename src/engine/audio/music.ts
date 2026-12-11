@@ -356,18 +356,28 @@ interface AudioBoundaries {
 
 class AudioBufferCache {
   private cache = new Map<string, AudioBuffer>();
-  private pending = new Map<string, Promise<AudioBuffer>>();
+  private pending = new Map<string, Promise<AudioBuffer | null>>();
   private rmsCache = new Map<string, number>();
 
-  async load(ctx: AudioContext, url: string): Promise<AudioBuffer> {
+  async load(ctx: AudioContext, url: string): Promise<AudioBuffer | null> {
     const cached = this.cache.get(url);
     if (cached) return cached;
     const pending = this.pending.get(url);
     if (pending) return pending;
     const promise = (async () => {
       const res = await fetch(url);
+      if (!res.ok) {
+        this.pending.delete(url);
+        return null;
+      }
       const ab = await res.arrayBuffer();
-      const buf = await ctx.decodeAudioData(ab);
+      let buf: AudioBuffer;
+      try {
+        buf = await ctx.decodeAudioData(ab);
+      } catch (e) {
+        this.pending.delete(url);
+        return null;
+      }
       this.cache.set(url, buf);
       this.pending.delete(url);
       this.rmsCache.set(url, this.computeRms(buf));
@@ -570,9 +580,12 @@ class MusicEngine {
     const gain = ctx.createGain();
     gain.connect(graph.mp3Gain);
     const buf = await this.cache.load(ctx, url);
+    if (!buf) {
+      onEnd();
+      return;
+    }
     this.noteLoaded(url);
     if (this.currentSource !== null) {
-      // A later playTrack superseded this one while decoding; abort.
       return;
     }
     source.buffer = buf;
@@ -585,7 +598,6 @@ class MusicEngine {
       try {
         await ctx.resume();
       } catch {
-        // Resume blocked (no user gesture); playback will retry on unlock
         this.currentSource = null;
         return;
       }
@@ -593,8 +605,6 @@ class MusicEngine {
     try {
       source.start(0);
     } catch {
-      // Context not ready to play yet (suspended, awaiting user gesture).
-      // Scheduler state is already set; playback will (re)start on unlock.
       this.currentSource = null;
       return;
     }
@@ -641,7 +651,6 @@ class MusicEngine {
       try {
         await ctx.resume();
       } catch {
-        // Resume blocked (no user gesture); playback will retry on unlock
         return;
       }
     }
