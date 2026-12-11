@@ -13,11 +13,9 @@ The shared workflow is defined by `C:\Projects\GITHUB_FLOW_TEMPLATE.md`. Its mar
 
 ## Push and Release
 
-- `push` follows the normal feature-branch and pull-request workflow above. After required checks, review, and approvals, merge according to the PR merge policy. It does not build or publish Windows desktop artifacts.
-- Merging to `main` triggers the GitHub Pages deployment. This updates the online game only.
-- `release` follows the normal push, pull-request, check, and merge workflow first. After merge, publish a GitHub Release with a tag matching the approved package versions; the published-release workflow builds and attaches the Windows installers and standalone executable.
-- Manually dispatch `release-tauri.yml` only to rebuild assets for an existing GitHub Release tag.
-- `refactor` follows the normal push workflow (branch → PR → checks → merge to `main`). Use for code audits, removing deprecated code, fixing performance issues, and other internal changes with no user-facing feature additions. Add a meaningful `CHANGELOG.md` entry under `## Unreleased` → `Changed` or `Fixed`.
+- `push` — run the normal feature-branch and pull-request workflow; after required checks, review, and approvals, merge according to the PR merge policy. Merging to `main` triggers the GitHub Pages deployment, which updates the online game only. Does not build or publish Windows desktop artifacts.
+- `release` — run the normal push/pull-request/check/merge workflow first; after merge, publish a GitHub Release with a tag matching the approved package versions; the published-release workflow builds and attaches Windows installers and the standalone executable. Manually dispatch `release-tauri.yml` only to rebuild assets for an existing release tag.
+- `refactor` — run the same push workflow (branch → PR → checks → merge to `main`); use for code audits, removing deprecated code, fixing performance issues, and other internal changes with no user-facing feature additions; add a meaningful `CHANGELOG.md` entry under `## Unreleased → Changed` or `Fixed`.
 
 ## Pull Request Merge Policy
 
