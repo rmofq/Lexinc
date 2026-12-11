@@ -29,7 +29,7 @@ jobs:
         run: npm ci
       - name: Build
         env:
-          VITE_BASE: /lexinc/
+          VITE_BASE: /Lexinc/
         run: |
           npm run build:pages
           ls -la dist

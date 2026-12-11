@@ -5,6 +5,9 @@
 ### Changed
 - Workflow docs: `-push`, `-release`, and `-refactor` now require `README.md` and `CHANGELOG.md` assessment and updates as applicable (in addition to the previously-required CHANGELOG entry)
 
+### Fixed
+- GitHub Pages blank page: deploy.yml `VITE_BASE` changed from `/lexinc/` back to `/Lexinc/`; Pages paths are case-sensitive and the repo is `rmofq/Lexinc`, so lowercase asset URLs 404'd and Vue never loaded
+
 ## v0.3.0 - 2026-12-11
 
 ### Added
