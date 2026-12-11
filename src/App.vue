@@ -61,7 +61,7 @@ function finishTutorial() {
 }
 function unlockAudio() {
   music.unlock();
-  music.freshStart();
+  music.startPlayback();
 }
 const portrait = ref(window.innerWidth < window.innerHeight);
 function onResize() {

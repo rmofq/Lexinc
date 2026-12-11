@@ -582,7 +582,13 @@ class MusicEngine {
     this.currentSource = source;
     const startTime = ctx.currentTime;
     if (ctx.state === "suspended") {
-      await ctx.resume();
+      try {
+        await ctx.resume();
+      } catch {
+        // Resume blocked (no user gesture); playback will retry on unlock
+        this.currentSource = null;
+        return;
+      }
     }
     try {
       source.start(0);
@@ -632,7 +638,12 @@ class MusicEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
     if (ctx.state === "suspended") {
-      await ctx.resume();
+      try {
+        await ctx.resume();
+      } catch {
+        // Resume blocked (no user gesture); playback will retry on unlock
+        return;
+      }
     }
     const graph = this.ensureGraph();
     if (!graph) return;
@@ -900,8 +911,24 @@ export class Music {
     this.applyActions(actions);
   }
 
+  prepare(): SchedulerActions {
+    return this.scheduler.freshStart();
+  }
+
+  setBagPosition(position: number): void {
+    this.scheduler.setBagPosition(position);
+  }
+
+  startPlayback(): void {
+    const url = this.scheduler.getCurrentTrack();
+    if (url) {
+      this.scheduler.setSegmentDuration(Infinity);
+      this.playTrackUrl(url);
+    }
+  }
+
   freshStart(): void {
-    const actions = this.scheduler.freshStart();
+    const actions = this.prepare();
     this.applyActions(actions);
     this.startCurrentSegment();
   }
