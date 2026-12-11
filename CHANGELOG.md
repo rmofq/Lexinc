@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Workflow docs: `-push`, `-release`, and `-refactor` now require `README.md` and `CHANGELOG.md` assessment and updates as applicable (in addition to the previously-required CHANGELOG entry)
+
 ## v0.3.0 - 2026-12-11
 
 ### Added

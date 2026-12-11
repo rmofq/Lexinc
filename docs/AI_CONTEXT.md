@@ -49,9 +49,9 @@ Hotspot files (high change frequency): `state.ts`, `App.vue`, `dictionary.ts`, `
 - **Branch from `main`**, open a PR for each completed change, run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`, then merge via PR.
 - **No direct pushes to `main`**. No desktop artifacts on PRs.
 - **One feature branch per task**. Separate Git worktrees for parallel agents.
-- **Assess `CHANGELOG.md`** for every PR: add meaningful entries under `## Unreleased` (Added/Changed/Fixed).
+- **Assess `README.md` and `CHANGELOG.md`** for every PR: add meaningful entries under `## Unreleased` (Added/Changed/Fixed).
 - **Change `package.json` version only for an approved release**.
-- `README` and docs updates are good practice but not universally mandatory; `CHANGELOG.md` assessment is mandatory per PR.
+- `README.md` and `CHANGELOG.md` assessment is mandatory for every PR (`-push`/`-release`/`-refactor`); update both when the change affects setup, features, usage, or user-facing behavior.
 - Use Node 20 for validation.
 - `/compact` is Kilo Code's built-in compaction feature — do not modify, replace, or recreate it.
 
