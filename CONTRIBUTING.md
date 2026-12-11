@@ -8,14 +8,14 @@ The shared workflow is defined by `C:\Projects\GITHUB_FLOW_TEMPLATE.md`. Its mar
 
 - Read `AGENTS.md` and inspect the branch, working tree, and diff. Preserve existing work.
 - Branch from `main`; do not push directly to it. Open a pull request for each completed change.
-- Assess `CHANGELOG.md` for every PR. Add meaningful entries under `## Unreleased` and its existing `Added`, `Changed`, or `Fixed` subsections. Change `package.json` version only for an approved release.
+- Assess `README.md` and `CHANGELOG.md` for every PR. Add meaningful entries under `## Unreleased` and its existing `Added`, `Changed`, or `Fixed` subsections. Change `package.json` version only for an approved release.
 - Use Git Credential Manager or GitHub CLI authentication. Never store or expose tokens in files, command history, or remote URLs.
 
 ## Push and Release
 
-- `push` — run the normal feature-branch and pull-request workflow; after required checks, review, and approvals, merge according to the PR merge policy. Merging to `main` triggers the GitHub Pages deployment, which updates the online game only. Does not build or publish Windows desktop artifacts.
-- `release` — run the normal push/pull-request/check/merge workflow first; after merge, publish a GitHub Release with a tag matching the approved package versions; the published-release workflow builds and attaches Windows installers and the standalone executable. Manually dispatch `release-tauri.yml` only to rebuild assets for an existing release tag.
-- `refactor` — run the same push workflow (branch → PR → checks → merge to `main`); use for code audits, removing deprecated code, fixing performance issues, and other internal changes with no user-facing feature additions; add a meaningful `CHANGELOG.md` entry under `## Unreleased → Changed` or `Fixed`.
+- `push` — run the normal feature-branch and pull-request workflow; after required checks, review, and approvals, merge according to the PR merge policy. Merging to `main` triggers the GitHub Pages deployment, which updates the online game only. Does not build or publish Windows desktop artifacts. Assess and update `README.md` and `CHANGELOG.md`.
+- `release` — run the normal push/pull-request/check/merge workflow first; after merge, publish a GitHub Release with a tag matching the approved package versions; the published-release workflow builds and attaches Windows installers and the standalone executable. Manually dispatch `release-tauri.yml` only to rebuild assets for an existing release tag. Assess and update `README.md` and `CHANGELOG.md`.
+- `refactor` — run the same push workflow (branch → PR → checks → merge to `main`); use for code audits, removing deprecated code, fixing performance issues, and other internal changes with no user-facing feature additions; assess and update `README.md` and add a meaningful `CHANGELOG.md` entry under `## Unreleased → Changed` or `Fixed`.
 
 ## Pull Request Merge Policy
 
