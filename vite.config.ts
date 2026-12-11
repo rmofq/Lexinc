@@ -6,13 +6,22 @@ import { join } from "node:path";
 const AUDIO_DIR = join(process.cwd(), "public", "audio");
 const OUT_FILE = join(process.cwd(), "src", "engine", "audio", "playlist.generated.ts");
 const AUDIO_EXT = new Set([".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac"]);
+// The scheduler always plays playlist[0] first on a fresh start, so pin the
+// default opening track here; all other tracks follow alphabetically.
+const DEFAULT_FIRST_TRACK = "audio/Three_Wooden_Tiles.mp3";
 
 function generatePlaylist(): string[] {
   if (!existsSync(AUDIO_DIR)) return [];
-  return readdirSync(AUDIO_DIR)
+  const list = readdirSync(AUDIO_DIR)
     .filter((f) => AUDIO_EXT.has(f.slice(f.lastIndexOf(".")).toLowerCase()))
     .sort((a, b) => a.localeCompare(b))
     .map((f) => `audio/${f}`);
+  const idx = list.indexOf(DEFAULT_FIRST_TRACK);
+  if (idx > 0) {
+    list.splice(idx, 1);
+    list.unshift(DEFAULT_FIRST_TRACK);
+  }
+  return list;
 }
 
 function writePlaylist(): void {

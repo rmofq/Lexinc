@@ -52,7 +52,7 @@ Each submitted word is recorded in the Active Board sidebar. Entries show the wo
 ## Sound
 - Ambient background drone plays on start; toggle it and mute in the top-right header buttons
 - Combo streaks play a pitched cue and show a banner above the board
-- Music tracks are auto-discovered: drop `.mp3`/`.wav`/`.ogg`/`.flac`/`.m4a`/`.aac` files into `public/audio/` and they are picked up on the next dev start or build (a Vite plugin regenerates `src/engine/audio/playlist.generated.ts`; in dev, adding/removing a file reloads automatically) — no code edits needed
+- Music tracks are auto-discovered: drop `.mp3`/`.wav`/`.ogg`/`.flac`/`.m4a`/`.aac` files into `public/audio/` and they are picked up on the next dev start or build (a Vite plugin regenerates `src/engine/audio/playlist.generated.ts`; in dev, adding/removing a file reloads automatically) — no code edits needed. `Three_Wooden_Tiles.mp3` always plays first on a fresh start; other tracks follow alphabetically
 
 ## Fullscreen
 - Click ⛶ in the board header (or press your browser's fullscreen shortcut) to expand the board to fill the screen.
