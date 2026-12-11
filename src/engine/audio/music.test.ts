@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { MusicScheduler, MusicEngine, Music, hashSeed, type MusicConfig } from "./music";
 
 const PLAYLIST: readonly string[] = [
-  "/audio/Three_Wooden_Tiles.mp3",
-  "/audio/Library_of_the_Unspoken.mp3",
-  "/audio/Ink_And_Oak.mp3",
-  "/audio/Calculated_Grace.mp3",
-  "/audio/lexinc_ambient_library_loop.wav",
+  "audio/Three_Wooden_Tiles.mp3",
+  "audio/Library_of_the_Unspoken.mp3",
+  "audio/Ink_And_Oak.mp3",
+  "audio/Calculated_Grace.mp3",
+  "audio/lexinc_ambient_library_loop.wav",
 ];
 
 const CONFIG: MusicConfig = {
@@ -110,7 +110,7 @@ describe("MusicScheduler", () => {
     const sched = makeScheduler(clock);
     const actions = sched.freshStart();
     expect(sched.getState()).toBe("TRACK");
-    expect(sched.getCurrentTrack()).toBe("/audio/Three_Wooden_Tiles.mp3");
+    expect(sched.getCurrentTrack()).toBe("audio/Three_Wooden_Tiles.mp3");
     expect(actions.playTrack).toBe(0);
   });
 
@@ -162,7 +162,7 @@ describe("MusicScheduler", () => {
     clock.advance(130);
     sched.tick(clock.getNow()); // -> TRACK
     expect(sched.getState()).toBe("TRACK");
-    expect(sched.getCurrentTrack()).not.toBe("/audio/Three_Wooden_Tiles.mp3");
+    expect(sched.getCurrentTrack()).not.toBe("audio/Three_Wooden_Tiles.mp3");
   });
 
   it("over many cycles, all 5 tracks play, no consecutive repeats, shuffle-bag property", () => {
@@ -240,7 +240,7 @@ describe("MusicScheduler debug", () => {
     sched.freshStart();
     const bag = sched.getShuffleBag();
     expect(bag.length).toBe(4); // fresh start bag has tracks 1-4
-    expect(sched.getCurrentTrack()).toBe("/audio/Three_Wooden_Tiles.mp3");
+    expect(sched.getCurrentTrack()).toBe("audio/Three_Wooden_Tiles.mp3");
   });
 });
 
