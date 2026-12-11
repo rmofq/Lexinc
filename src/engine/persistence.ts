@@ -1,10 +1,12 @@
 import Break from "break_infinity.js";
+import { hashSeed } from "./audio/music";
 
 export interface PersistenceContext {
   isAutosaveEnabled: () => boolean;
   musicVolume: { value: number };
   musicMuted: { value: boolean };
   musicBagPosition: { value: number };
+  musicSeed: { value: number };
   points: { value: Break };
   pages: { value: Break };
   rows: { value: number };
@@ -79,6 +81,10 @@ export function migrateSave(d: Record<string, unknown>): Record<string, unknown>
     d.musicBagPosition = (d.musicBagPosition as number) ?? 0;
     d.v = 5;
   }
+  if (version < 6) {
+    d.musicSeed = (d.musicSeed as number) ?? hashSeed("lexinc-music");
+    d.v = 6;
+  }
   return d;
 }
 
@@ -123,10 +129,11 @@ function snapshot(ctx: PersistenceContext) {
     designLevel: ctx.designLevel.value,
     pageGainLevel: ctx.pageGainLevel.value,
     lastSave: Date.now(),
-    v: 5,
+    v: 6,
     musicVolume: ctx.musicVolume.value,
     musicMuted: ctx.musicMuted.value,
     musicBagPosition: ctx.musicBagPosition.value,
+    musicSeed: ctx.musicSeed.value,
   };
 }
 
@@ -188,6 +195,7 @@ function hydrate(ctx: PersistenceContext, d: Record<string, unknown>) {
   ctx.musicVolume.value = (d.musicVolume as number) ?? 0.5;
   ctx.musicMuted.value = (d.musicMuted as boolean) ?? false;
   ctx.musicBagPosition.value = (d.musicBagPosition as number) ?? 0;
+  ctx.musicSeed.value = (d.musicSeed as number) ?? hashSeed("lexinc-music");
   ctx.syncPagesUpgrades();
 }
 
@@ -252,7 +260,8 @@ export function exportSave(ctx: PersistenceContext): string {
     musicVolume: ctx.musicVolume.value,
     musicMuted: ctx.musicMuted.value,
     musicBagPosition: ctx.musicBagPosition.value,
-    v: 5,
+    musicSeed: ctx.musicSeed.value,
+    v: 6,
   }),
   );
 }

@@ -15,31 +15,9 @@
     <div v-if="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-red-600 text-white">
       {{ toast }}
     </div>
-    <button class="absolute top-2 right-2 z-20 px-2 py-1 rounded bg-slate-700" @click="onToggleMute">
-      {{ muted ? "🔇" : "🔊" }}
+    <button class="absolute top-2 right-2 z-20 px-2 py-1 rounded bg-slate-700" @click="settingsOpen = true" title="Settings">
+      ⚙️
     </button>
-    <button
-      class="absolute top-2 right-8 z-20 px-2 py-1 rounded bg-slate-700"
-      @click="onToggleAmbient"
-    >
-      {{ ambient ? "🔈" : "🔇" }}
-    </button>
-    <button
-      class="absolute top-2 right-14 z-20 px-2 py-1 rounded bg-slate-700"
-      @click="onToggleMusic"
-      title="Music"
-    >
-      {{ musicMuted ? "🔇" : "🎵" }}
-    </button>
-    <input
-      type="range"
-      min="0"
-      max="1"
-      step="0.05"
-      class="absolute top-2 right-22 z-20 w-20 accent-amber-400"
-      :value="musicVolume"
-      @input="onMusicVolume($event)"
-    />
     <div class="absolute inset-0 bg-[url('/art/backgrounds/bg_main.png')] bg-cover bg-center" />
     <div class="absolute inset-0 bg-black/50" v-if="!cleanBoard" />
     <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-2 p-2 max-w-[min(100vw,1400px)] mx-auto">
@@ -48,25 +26,25 @@
     </div>
   </div>
   <DebugPanel />
+  <SettingsPanel v-model:open="settingsOpen" />
   <TutorialOverlay v-if="tutorialActive" :step="game.tutorialStep" @next="advanceTutorial" @finish="finishTutorial" />
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useGame } from "./engine/state";
-import { isMuted, toggleMute, isAmbientOn, toggleAmbient } from "./engine/sound";
 import DebugPanel from "./components/DebugPanel.vue";
 import IdleSidePanel from "./components/IdleSidePanel.vue";
 import ActiveBoard from "./components/ActiveBoard.vue";
 import TutorialOverlay from "./components/TutorialOverlay.vue";
+import SettingsPanel from "./components/SettingsPanel.vue";
 
 const game = useGame();
 const toast = ref<string | null | undefined>(null);
 const cleanBoard = ref(true);
+const settingsOpen = ref(false);
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 const tutorialActive = computed(() => game.tutorialStep >= 0 && game.tutorialStep <= 9);
-const musicVolume = computed(() => game.musicVolume);
-const musicMuted = computed(() => game.musicMuted);
 const music = game.music;
 function showToast(msg: string, ms = 2000) {
   toast.value = msg;
@@ -80,27 +58,6 @@ function advanceTutorial() {
 }
 function finishTutorial() {
   game.tutorialStep = -2;
-}
-const muted = ref(isMuted());
-function onToggleMute() {
-  toggleMute();
-  muted.value = isMuted();
-}
-const ambient = ref(isAmbientOn());
-function onToggleAmbient() {
-  toggleAmbient();
-  ambient.value = isAmbientOn();
-}
-function onToggleMusic() {
-  game.musicMuted = !game.musicMuted;
-  music.setMuted(game.musicMuted);
-  music.unlock();
-}
-function onMusicVolume(e: Event) {
-  const target = e.target as HTMLInputElement;
-  game.musicVolume = Number(target.value);
-  music.setVolume(game.musicVolume);
-  music.unlock();
 }
 function unlockAudio() {
   music.unlock();

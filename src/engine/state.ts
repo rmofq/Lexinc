@@ -30,7 +30,7 @@ import {
 import { createIdleActions, idleIncome as calculateIdleIncome } from "./idle";
 import { createShardTree, SHARD_BRANCHES, SHARD_BRANCH_LABELS, SHARD_NODES } from "./shardTree";
 import { createComboActions } from "./combos";
-import { music } from "./audio/music";
+import { music, hashSeed } from "./audio/music";
 import {
   canPrestige as canPrestigeImpl,
   pagesForPoints as pagesForPointsImpl,
@@ -96,6 +96,7 @@ export const useGame = defineStore("game", () => {
   const musicVolume = ref(0.5);
   const musicMuted = ref(false);
   const musicBagPosition = ref(0);
+  const musicSeed = ref(hashSeed("lexinc-music"));
 
   const shards = ref(0);
   const shardNodes = ref<Set<string>>(new Set());
@@ -178,6 +179,7 @@ export const useGame = defineStore("game", () => {
     save();
     music.setVolume(musicVolume.value);
     music.setMuted(musicMuted.value);
+    music.setSeed(musicSeed.value);
   }
 
   function maxLevel(id: string): number {
@@ -538,6 +540,7 @@ export const useGame = defineStore("game", () => {
       musicVolume,
       musicMuted,
       musicBagPosition,
+      musicSeed,
     };
   }
 
@@ -571,6 +574,10 @@ export const useGame = defineStore("game", () => {
 
   watch(layer, (newLayer) => {
     music.setLayer(newLayer);
+  });
+
+  watch(musicSeed, (seed) => {
+    music.setSeed(seed);
   });
 
   return {
@@ -681,9 +688,12 @@ export const useGame = defineStore("game", () => {
     buyMarketing,
     buyDesign,
     buyPageGain,
+    isAutosaveEnabled: () => autosaveEnabled,
+    setAutosave,
     musicVolume,
     musicMuted,
     musicBagPosition,
+    musicSeed,
     music,
   };
 });

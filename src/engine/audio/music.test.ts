@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MusicScheduler, type MusicConfig } from "./music";
+import { MusicScheduler, MusicEngine, Music, hashSeed, type MusicConfig } from "./music";
 
 const PLAYLIST: readonly string[] = [
   "/audio/Three_Wooden_Tiles.mp3",
@@ -20,6 +20,7 @@ const CONFIG: MusicConfig = {
         bpm: 72,
         oscType: "sine",
         reverb: false,
+        wet: 0,
       },
     ],
     [
@@ -30,6 +31,7 @@ const CONFIG: MusicConfig = {
         bpm: 80,
         oscType: "triangle",
         reverb: true,
+        wet: 0.15,
       },
     ],
     [
@@ -40,6 +42,7 @@ const CONFIG: MusicConfig = {
         bpm: 96,
         oscType: "square",
         reverb: true,
+        wet: 0.2,
       },
     ],
     [
@@ -50,6 +53,7 @@ const CONFIG: MusicConfig = {
         bpm: 66,
         oscType: "sine",
         reverb: true,
+        wet: 0.6,
       },
     ],
     [
@@ -60,6 +64,7 @@ const CONFIG: MusicConfig = {
         bpm: 88,
         oscType: "sawtooth",
         reverb: false,
+        wet: 0,
       },
     ],
     [
@@ -70,6 +75,7 @@ const CONFIG: MusicConfig = {
         bpm: 70,
         oscType: "triangle",
         reverb: true,
+        wet: 0.3,
       },
     ],
   ]),
@@ -235,5 +241,131 @@ describe("MusicScheduler debug", () => {
     const bag = sched.getShuffleBag();
     expect(bag.length).toBe(4); // fresh start bag has tracks 1-4
     expect(sched.getCurrentTrack()).toBe("/audio/Three_Wooden_Tiles.mp3");
+  });
+});
+
+describe("MusicScheduler seed determinism", () => {
+  it("same seed yields same shuffle bag and interlude durations", () => {
+    const clock = new FakeClock(1000);
+    const a = new MusicScheduler(CONFIG, () => clock.getNow(), 42);
+    const b = new MusicScheduler(CONFIG, () => clock.getNow(), 42);
+    a.freshStart();
+    b.freshStart();
+    expect(a.getShuffleBag()).toEqual(b.getShuffleBag());
+    expect(a.getCurrentTrack()).toBe(b.getCurrentTrack());
+    a.setSegmentDuration(60);
+    clock.advance(60);
+    b.setSegmentDuration(60);
+    clock.advance(60);
+    const aa = a.tick(clock.getNow());
+    const bb = b.tick(clock.getNow());
+    expect(aa?.playInterlude?.duration).toBe(bb?.playInterlude?.duration);
+  });
+
+  it("different seed yields different shuffle bag", () => {
+    const clock = new FakeClock(1000);
+    const a = new MusicScheduler(CONFIG, () => clock.getNow(), 42);
+    const b = new MusicScheduler(CONFIG, () => clock.getNow(), 999);
+    a.freshStart();
+    b.freshStart();
+    expect(a.getShuffleBag()).not.toEqual(b.getShuffleBag());
+  });
+
+  it("reshuffle is deterministic across cycles", () => {
+    const clock = new FakeClock(1000);
+    const runs: string[][] = [];
+    for (let s = 0; s < 2; s++) {
+      const sched = new MusicScheduler(CONFIG, () => clock.getNow(), 7);
+      sched.freshStart();
+      sched.setSegmentDuration(1);
+      const played: string[] = [sched.getCurrentTrack()!];
+      for (let i = 0; i < 30; i++) {
+        clock.advance(1);
+        const actions = sched.tick(clock.getNow());
+        if (!actions) continue;
+        if (actions.playInterlude) {
+          clock.advance(120);
+          const next = sched.tick(clock.getNow());
+          if (next?.playTrack !== undefined) played.push(sched.getCurrentTrack()!);
+        }
+      }
+      runs.push(played);
+    }
+    expect(runs[0]).toEqual(runs[1]);
+  });
+});
+
+describe("MusicScheduler transition guard", () => {
+  it("tick returns null while idle (guard prevents actions)", () => {
+    const clock = new FakeClock(1000);
+    const sched = new MusicScheduler(CONFIG, () => clock.getNow(), 42);
+    expect(sched.tick(clock.getNow())).toBeNull();
+  });
+
+  it("forceInterlude enters INTERLUDE then tick issues playTrack", () => {
+    const clock = new FakeClock(1000);
+    const sched = new MusicScheduler(CONFIG, () => clock.getNow(), 42);
+    sched.freshStart();
+    sched.setSegmentDuration(60);
+    clock.advance(60);
+    sched.tick(clock.getNow());
+    expect(sched.getState()).toBe("INTERLUDE");
+    const actions = sched.forceInterlude(1, "planet-x", 20);
+    expect(actions?.playInterlude?.duration).toBe(20);
+    expect(sched.getState()).toBe("INTERLUDE");
+    clock.advance(20);
+    const next = sched.tick(clock.getNow());
+    expect(next?.playTrack).toBeDefined();
+    expect(sched.getState()).toBe("TRACK");
+  });
+
+  it("tick returns null while transition", () => {
+    const clock = new FakeClock(1000);
+    const sched = new MusicScheduler(CONFIG, () => clock.getNow(), 42);
+    sched.freshStart();
+    sched.setSegmentDuration(60);
+    clock.advance(60);
+    sched.tick(clock.getNow());
+    sched.forceInterlude(1, null, 20);
+    expect(sched.getState()).toBe("INTERLUDE");
+    clock.advance(20);
+    sched.tick(clock.getNow());
+    expect(sched.getState()).toBe("TRACK");
+  });
+});
+
+describe("Music loudness", () => {
+  it("getLoudnessReport returns expected shape", () => {
+    const m = new Music();
+    const report = m.getLoudnessReport();
+    expect(typeof report.playlistAverageRms).toBe("number");
+    expect(typeof report.interludeTarget).toBe("number");
+    expect(Array.isArray(report.perTrack)).toBe(true);
+  });
+});
+
+describe("MusicEngine mocked context", () => {
+  it("startInterlude does not throw with a mocked AudioContext", () => {
+    const mockCtx = {
+      currentTime: 0,
+      state: "running",
+      resume: () => Promise.resolve(),
+      destination: {},
+      createGain: () => ({ gain: { setValueAtTime: () => {}, cancelScheduledValues: () => {}, exponentialRampToValueAtTime: () => {}, value: 1 }, connect: () => {} }),
+      createBiquadFilter: () => ({ type: "", frequency: { setValueAtTime: () => {} }, Q: { setValueAtTime: () => {} }, connect: () => {} }),
+      createConvolver: () => ({ buffer: null, connect: () => {} }),
+      createOscillator: () => ({ type: "", frequency: { setValueAtTime: () => {} }, detune: { setValueAtTime: () => {} }, connect: () => {}, start: () => {}, stop: () => {} }),
+      createBufferSource: () => ({ buffer: null, connect: () => {}, start: () => {}, stop: () => {} }),
+      createBuffer: () => ({ getChannelData: () => new Float32Array(10) }),
+      decodeAudioData: async () => ({ numberOfChannels: 1, length: 0, duration: 0, getChannelData: () => new Float32Array(0) }),
+    } as unknown as AudioContext;
+    const engine = new MusicEngine(mockCtx);
+    let threw = false;
+    try {
+      engine.startInterlude(hashSeed("x"), 3, null, 10, () => {});
+    } catch {
+      threw = true;
+    }
+    expect(threw).toBe(false);
   });
 });

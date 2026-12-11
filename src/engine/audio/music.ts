@@ -8,6 +8,7 @@ export interface MoodParams {
   readonly bpm: number;
   readonly oscType: OscillatorType;
   readonly reverb: boolean;
+  readonly wet: number;
 }
 
 export interface MusicConfig {
@@ -21,11 +22,23 @@ export interface MusicConfig {
 export interface DebugState {
   readonly state: MusicState;
   readonly layer: number;
+  readonly planetId: string | null;
   readonly currentTrack: string | null;
   readonly secondsRemaining: number;
   readonly shuffleBag: string[];
   readonly volume: number;
   readonly muted: boolean;
+  readonly audioState: string;
+  readonly loudness: { playlistAverageRms: number; interludeTarget: number; perTrack: [string, number][] };
+}
+
+export function hashSeed(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
 }
 
 const PLAYLIST: readonly string[] = [
@@ -61,6 +74,7 @@ const LAYER_MOODS: ReadonlyMap<number, MoodParams> = new Map([
       bpm: 72,
       oscType: "sine",
       reverb: false,
+      wet: 0,
     },
   ],
   [
@@ -71,6 +85,7 @@ const LAYER_MOODS: ReadonlyMap<number, MoodParams> = new Map([
       bpm: 80,
       oscType: "triangle",
       reverb: true,
+      wet: 0.15,
     },
   ],
   [
@@ -81,6 +96,7 @@ const LAYER_MOODS: ReadonlyMap<number, MoodParams> = new Map([
       bpm: 96,
       oscType: "square",
       reverb: true,
+      wet: 0.2,
     },
   ],
   [
@@ -91,6 +107,7 @@ const LAYER_MOODS: ReadonlyMap<number, MoodParams> = new Map([
       bpm: 66,
       oscType: "sine",
       reverb: true,
+      wet: 0.6,
     },
   ],
   [
@@ -101,6 +118,7 @@ const LAYER_MOODS: ReadonlyMap<number, MoodParams> = new Map([
       bpm: 88,
       oscType: "sawtooth",
       reverb: false,
+      wet: 0,
     },
   ],
   [
@@ -111,6 +129,7 @@ const LAYER_MOODS: ReadonlyMap<number, MoodParams> = new Map([
       bpm: 70,
       oscType: "triangle",
       reverb: true,
+      wet: 0.3,
     },
   ],
 ]);
@@ -148,6 +167,7 @@ export interface SchedulerActions {
 class MusicScheduler {
   private readonly config: MusicConfig;
   private readonly now: () => number;
+  private seed: number;
 
   private state: MusicState = "IDLE";
   private bag: number[] = [];
@@ -158,11 +178,16 @@ class MusicScheduler {
   private planetId: string | null = null;
   private segmentStart: number = 0;
   private segmentDuration: number = 0;
+  private interludeCounter: number = 0;
 
   constructor(config: MusicConfig, now: () => number, seed: number) {
     this.config = config;
     this.now = now;
-    this.bag = shuffleBag(seed, config.playlist.length);
+    this.seed = seed;
+  }
+
+  setSeed(seed: number): void {
+    this.seed = seed;
   }
 
   getState(): MusicState {
@@ -171,6 +196,10 @@ class MusicScheduler {
 
   getLayer(): number {
     return this.layer;
+  }
+
+  getPlanetId(): string | null {
+    return this.planetId;
   }
 
   getCurrentTrack(): string | null {
@@ -194,13 +223,11 @@ class MusicScheduler {
     this.currentTrackIndex = null;
     this.segmentStart = 0;
     this.segmentDuration = 0;
+    this.interludeCounter = 0;
     const actions: SchedulerActions = {};
-    // Fresh save: first segment is always Three_Wooden_Tiles.mp3 (index 0)
     this.currentTrackIndex = 0;
     this.prevTrack = 0;
-    this.bag = shuffleBag(Date.now(), this.config.playlist.length - 1);
-    // Map bag indices 0..3 to track indices 1..4
-    this.bag = this.bag.map((i) => i + 1);
+    this.bag = shuffleBag(this.seed, this.config.playlist.length - 1).map((i) => i + 1);
     this.state = "TRACK";
     actions.playTrack = 0;
     return actions;
@@ -220,18 +247,33 @@ class MusicScheduler {
     return actions;
   }
 
+  forceInterlude(layerId: number, planetId: string | null = null, duration: number = 15): SchedulerActions | null {
+    this.layer = layerId;
+    this.planetId = planetId ?? null;
+    this.state = "INTERLUDE";
+    this.interludeCounter++;
+    return {
+      playInterlude: {
+        layer: layerId,
+        planetId: planetId ?? null,
+        duration,
+      },
+    };
+  }
+
   tick(now: number): SchedulerActions | null {
-    if (this.state === "IDLE") return null;
+    if (this.state === "IDLE" || this.state === "TRANSITION") return null;
     const remaining = this.segmentStart + this.segmentDuration - now;
     if (remaining > this.config.crossfadeSeconds) return null;
     if (remaining > 0) return null;
     const actions: SchedulerActions = {};
     if (this.state === "TRACK") {
       this.state = "INTERLUDE";
+      this.interludeCounter++;
       actions.playInterlude = {
         layer: this.layer,
         planetId: this.planetId,
-        duration: this.nextInterludeDuration(),
+        duration: this.nextInterludeDuration(this.interludeCounter),
       };
     } else if (this.state === "INTERLUDE") {
       this.state = "TRACK";
@@ -268,7 +310,7 @@ class MusicScheduler {
   private nextTrackIndex(): number {
     const count = this.config.playlist.length;
     if (this.bagIndex >= this.bag.length) {
-      this.bag = shuffleBag(Date.now(), count);
+      this.bag = shuffleBag(hashSeed(`${this.seed}-reshuffle-${this.bag.length}`), count);
       this.bagIndex = 0;
     }
     let index = this.bag[this.bagIndex];
@@ -284,9 +326,13 @@ class MusicScheduler {
     return index;
   }
 
-  private nextInterludeDuration(): number {
+  private nextInterludeDuration(interludeNum: number = 0): number {
     const span = this.config.interludeMaxSeconds - this.config.interludeMinSeconds;
-    return this.config.interludeMinSeconds + mulberry32(Date.now())() * span;
+    return this.config.interludeMinSeconds + mulberry32(this.hashForInterlude(interludeNum))() * span;
+  }
+
+  private hashForInterlude(interludeNum: number): number {
+    return hashSeed(`${this.seed}-${this.layer}-${this.planetId ?? "g"}-${interludeNum}`);
   }
 }
 
@@ -299,6 +345,7 @@ interface AudioBoundaries {
 class AudioBufferCache {
   private cache = new Map<string, AudioBuffer>();
   private pending = new Map<string, Promise<AudioBuffer>>();
+  private rmsCache = new Map<string, number>();
 
   async load(ctx: AudioContext, url: string): Promise<AudioBuffer> {
     const cached = this.cache.get(url);
@@ -311,15 +358,45 @@ class AudioBufferCache {
       const buf = await ctx.decodeAudioData(ab);
       this.cache.set(url, buf);
       this.pending.delete(url);
+      this.rmsCache.set(url, this.computeRms(buf));
       return buf;
     })();
     this.pending.set(url, promise);
     return promise;
   }
+
+  getRms(url: string): number | undefined {
+    return this.rmsCache.get(url);
+  }
+
+  getPlaylistAverageRms(): number {
+    if (this.rmsCache.size === 0) return 0.15;
+    let sum = 0;
+    for (const v of this.rmsCache.values()) sum += v;
+    return sum / this.rmsCache.size;
+  }
+
+  getMeasured(): [string, number][] {
+    return Array.from(this.rmsCache.entries());
+  }
+
+  private computeRms(buf: AudioBuffer): number {
+    let sum = 0;
+    let count = 0;
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const data = buf.getChannelData(c);
+      for (let i = 0; i < data.length; i++) {
+        sum += data[i] * data[i];
+        count++;
+      }
+    }
+    return Math.sqrt(sum / Math.max(count, 1));
+  }
 }
 
 class MusicEngine {
   private ctx: AudioContext | null = null;
+  private readonly externalCtx: AudioContext | null;
   private cache = new AudioBufferCache();
   private musicGain: GainNode | null = null;
   private mp3Gain: GainNode | null = null;
@@ -327,11 +404,18 @@ class MusicEngine {
   private currentSource: AudioBufferSourceNode | null = null;
   private volume = 0.5;
   private muted = false;
-  private interludeVoices: (AudioBufferSourceNode | OscillatorNode)[] = [];
-  private interludeGains: GainNode[] = [];
+  private interludeNodes: AudioNode[] = [];
   private interludeStopTimeout: number | null = null;
+  private pendingTimers: ReturnType<typeof setTimeout>[] = [];
+  private playlistAverageRms = 0;
+  private interludeTarget = 0.15;
+
+  constructor(externalCtx: AudioContext | null = null) {
+    this.externalCtx = externalCtx;
+  }
 
   private ensureContext(): AudioContext | null {
+    if (this.externalCtx) return this.externalCtx;
     if (!this.ctx) {
       const AC =
         typeof window !== "undefined"
@@ -405,13 +489,63 @@ class MusicEngine {
     return true;
   }
 
+  getPlaylistAverageRms(): number {
+    return this.playlistAverageRms;
+  }
+
+  getInterludeTarget(): number {
+    return this.interludeTarget;
+  }
+
+  getLoudnessReport(): { playlistAverageRms: number; interludeTarget: number; perTrack: [string, number][] } {
+    return {
+      playlistAverageRms: this.playlistAverageRms,
+      interludeTarget: this.interludeTarget,
+      perTrack: this.cache.getMeasured(),
+    };
+  }
+
+  private noteLoaded(url: string): void {
+    const rms = this.cache.getRms(url);
+    if (rms !== undefined) {
+      this.playlistAverageRms = this.cache.getPlaylistAverageRms();
+      const target = clamp(this.playlistAverageRms, 0.02, 0.4);
+      this.interludeTarget = target;
+      const ctx = this.ensureContext();
+      if (this.synthGain && ctx) {
+        this.synthGain.gain.cancelScheduledValues(ctx.currentTime);
+        this.synthGain.gain.setValueAtTime(target, ctx.currentTime);
+      }
+    }
+  }
+
   stopCurrent(): void {
+    this.clearAllTimers();
     if (this.currentSource) {
       try {
         this.currentSource.stop();
       } catch { /* ignore */ }
       this.currentSource = null;
     }
+    for (const node of this.interludeNodes) {
+      try {
+        if (node instanceof AudioBufferSourceNode || node instanceof OscillatorNode) {
+          node.stop();
+        }
+      } catch { /* ignore */ }
+      try {
+        node.disconnect();
+      } catch { /* ignore */ }
+    }
+    this.interludeNodes = [];
+    this.stopSynthVoices();
+  }
+
+  private clearAllTimers(): void {
+    for (const id of this.pendingTimers) {
+      clearTimeout(id);
+    }
+    this.pendingTimers = [];
   }
 
   async playTrack(url: string, onEnd: () => void): Promise<void> {
@@ -424,6 +558,7 @@ class MusicEngine {
     const gain = ctx.createGain();
     gain.connect(graph.mp3Gain);
     const buf = await this.cache.load(ctx, url);
+    this.noteLoaded(url);
     source.buffer = buf;
     source.loop = false;
     source.connect(gain);
@@ -437,28 +572,212 @@ class MusicEngine {
       }
       onEnd();
     };
-    const crossfadeAt = startTime + buf.duration - 2.5;
-    if (crossfadeAt > ctx.currentTime) {
-      window.setTimeout(() => {
-        this.startCrossfade(graph.mp3Gain, graph.synthGain, 2.5);
-      }, (crossfadeAt - ctx.currentTime) * 1000);
-    } else {
-      this.startCrossfade(graph.mp3Gain, graph.synthGain, 2.5);
+    const crossfadeSeconds = this.configCrossfade();
+    const crossfadeAt = startTime + buf.duration - crossfadeSeconds;
+    const crossfadeTimer = setTimeout(() => {
+      this.stateTransition(graph.mp3Gain, graph.synthGain, crossfadeSeconds);
+    }, Math.max(0, crossfadeAt - ctx.currentTime) * 1000);
+    this.pendingTimers.push(crossfadeTimer);
+  }
+
+  private configCrossfade(): number {
+    return CROSSFADE_SECONDS;
+  }
+
+  private stateTransition(from: GainNode | null, to: GainNode | null, duration: number): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (from) {
+      from.gain.cancelScheduledValues(now);
+      from.gain.setValueAtTime(from.gain.value, now);
+      from.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    }
+    if (to) {
+      to.gain.cancelScheduledValues(now);
+      to.gain.setValueAtTime(0.001, now);
+      to.gain.exponentialRampToValueAtTime(1, now + duration);
     }
   }
 
-  startInterlude(duration: number, onEnd: () => void): void {
+  startInterlude(seed: number, layerId: number, planetId: string | null, duration: number, onEnd: () => void): void {
     this.stopCurrent();
     const ctx = this.ensureContext();
     if (!ctx) return;
     const graph = this.ensureGraph();
     if (!graph) return;
-    this.scheduleInterlude(duration, graph.synthGain);
-    const stopTimeout = window.setTimeout(() => {
-      this.stopSynthVoices();
+    const mood = LAYER_MOODS.get(layerId) ?? { baseFreq: 261.63, scale: [261.63], bpm: 72, oscType: "sine", reverb: false, wet: 0 };
+    const rng = mulberry32(seed);
+    const now = ctx.currentTime;
+    const beat = 60 / mood.bpm;
+    const end = now + duration;
+
+    const wet = mood.reverb ? mood.wet : 0;
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = layerId === 4 ? 3000 : layerId === 2 ? 2500 : 1800;
+    lowpass.Q.value = 1;
+
+    const convolver = ctx.createConvolver();
+    convolver.buffer = this.generateImpulseResponse(ctx, 1.0 + wet);
+    const dryGain = ctx.createGain();
+    dryGain.gain.value = 1 - wet;
+    const wetGain = ctx.createGain();
+    wetGain.gain.value = wet;
+
+    this.interludeNodes.push(lowpass, convolver, dryGain, wetGain);
+
+    lowpass.connect(dryGain);
+    dryGain.connect(graph.synthGain);
+    lowpass.connect(wetGain);
+    wetGain.connect(convolver);
+    convolver.connect(graph.synthGain);
+
+    const interludeTarget = this.interludeTarget;
+    const scale = Array.from(mood.scale);
+    const rootOffset = layerId === 5 && planetId ? hashSeed(planetId) % scale.length : 0;
+    const oscType = layerId === 5 && planetId ? (hashSeed(`${planetId}-osc`) % 2 === 0 ? "sine" : mood.oscType) : mood.oscType;
+
+    const chordTemplates: number[][] = [[0, 2, 4], [2, 4, 6], [3, 5, 0], [5, 2, 6]];
+
+    const addVoice = (osc: OscillatorNode | AudioBufferSourceNode, gain: GainNode): void => {
+      osc.connect(gain);
+      gain.connect(lowpass);
+      this.interludeNodes.push(osc, gain);
+    };
+
+    let t = now;
+    let chordIdx = 0;
+    while (t < end) {
+      const chordDegrees = chordTemplates[chordIdx % 4];
+      const chord = chordDegrees.map((d) => scale[(d + rootOffset) % scale.length]);
+      const padDur = beat * 2;
+
+      for (const f of chord) {
+        for (let d = 0; d < 3; d++) {
+          const detune = (d - 1) * 6;
+          const osc = ctx.createOscillator();
+          osc.type = oscType;
+          osc.frequency.setValueAtTime(f * (1 + detune / 1200), t);
+          osc.detune.setValueAtTime(detune, t);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0, t);
+          g.gain.exponentialRampToValueAtTime(interludeTarget * 0.025, t + 0.7);
+          g.gain.exponentialRampToValueAtTime(interludeTarget * 0.012, t + padDur);
+          osc.start(t);
+          osc.stop(t + padDur);
+          addVoice(osc, g);
+        }
+      }
+
+      if (rng() < 0.7) {
+        const pool = chordIdx % 2 === 0 ? chordDegrees : scale.map((_, i) => i);
+        const degree = pool[Math.floor(rng() * pool.length)];
+        const freq = scale[(degree + rootOffset) % scale.length];
+        const noteDur = beat * (0.5 + rng());
+        if (rng() < 0.85) {
+          const mosc = ctx.createOscillator();
+          mosc.type = layerId === 3 ? "sine" : oscType;
+          mosc.frequency.setValueAtTime(freq, t);
+          const mg = ctx.createGain();
+          mg.gain.setValueAtTime(0, t);
+          mg.gain.exponentialRampToValueAtTime(interludeTarget * 0.05, t + 0.02);
+          mg.gain.exponentialRampToValueAtTime(0.001, t + noteDur);
+          mosc.start(t);
+          mosc.stop(t + noteDur);
+          addVoice(mosc, mg);
+        }
+      }
+
+      if (layerId === 2 && t % beat < 0.01) {
+        const dosc = ctx.createOscillator();
+        dosc.type = "sine";
+        dosc.frequency.setValueAtTime(110, t);
+        dosc.frequency.exponentialRampToValueAtTime(55, t + 0.15);
+        const dg = ctx.createGain();
+        dg.gain.setValueAtTime(interludeTarget * 0.1, t);
+        dg.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        dosc.start(t);
+        dosc.stop(t + 0.2);
+        addVoice(dosc, dg);
+      }
+      if (layerId === 4) {
+        const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * 0.1));
+        const nb = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = nb.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = rng() * 2 - 1;
+        const nsrc = ctx.createBufferSource();
+        nsrc.buffer = nb;
+        const nf = ctx.createBiquadFilter();
+        nf.type = "highpass";
+        nf.frequency.value = 4000;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(interludeTarget * 0.05, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        nsrc.connect(nf);
+        nf.connect(ng);
+        ng.connect(graph.synthGain);
+        this.interludeNodes.push(nsrc, nf, ng);
+        nsrc.start(t);
+        nsrc.stop(t + 0.1);
+      }
+      if (layerId === 1 && rng() < 0.5) {
+        const csc = ctx.createOscillator();
+        csc.type = "sine";
+        csc.frequency.setValueAtTime(scale[0], t);
+        const cg = ctx.createGain();
+        cg.gain.setValueAtTime(interludeTarget * 0.03, t);
+        cg.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        csc.connect(cg);
+        cg.connect(lowpass);
+        this.interludeNodes.push(csc, cg);
+        csc.start(t);
+        csc.stop(t + 0.05);
+      }
+      if (layerId === 3 && rng() < 0.3) {
+        const bosc = ctx.createOscillator();
+        bosc.type = "sine";
+        bosc.frequency.setValueAtTime(scale[scale.length - 1] * 1.5, t);
+        const bg = ctx.createGain();
+        bg.gain.setValueAtTime(interludeTarget * 0.04, t);
+        bg.gain.exponentialRampToValueAtTime(0.001, t + 1);
+        bosc.connect(bg);
+        bg.connect(lowpass);
+        this.interludeNodes.push(bosc, bg);
+        bosc.start(t);
+        bosc.stop(t + 1);
+      }
+
+      t += beat;
+      chordIdx++;
+    }
+
+    const crossfadeSeconds = CROSSFADE_SECONDS;
+    const cfStart = Math.max(now, end - crossfadeSeconds);
+    const cfTimer = setTimeout(() => {
+      this.stateTransition(graph.synthGain, graph.mp3Gain, crossfadeSeconds);
+    }, (cfStart - now) * 1000);
+    const stopTimer = setTimeout(() => {
+      this.stopInterludeGraph();
       onEnd();
     }, duration * 1000);
-    this.interludeStopTimeout = stopTimeout;
+    this.pendingTimers.push(cfTimer, stopTimer);
+  }
+
+  private stopInterludeGraph(): void {
+    for (const node of this.interludeNodes) {
+      try {
+        if (node instanceof AudioBufferSourceNode || node instanceof OscillatorNode) {
+          node.stop();
+        }
+      } catch { /* ignore */ }
+      try {
+        node.disconnect();
+      } catch { /* ignore */ }
+    }
+    this.interludeNodes = [];
+    this.stopSynthVoices();
   }
 
   private stopSynthVoices(): void {
@@ -476,76 +795,48 @@ class MusicEngine {
     this.interludeGains = [];
   }
 
-  private startCrossfade(from: GainNode | null, to: GainNode | null, duration: number): void {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    if (from) {
-      from.gain.cancelScheduledValues(now);
-      from.gain.setValueAtTime(from.gain.value, now);
-      from.gain.exponentialRampToValueAtTime(0.001, now + duration);
-    }
-    if (to) {
-      to.gain.cancelScheduledValues(now);
-      to.gain.setValueAtTime(0.001, now);
-      to.gain.exponentialRampToValueAtTime(1, now + duration);
-    }
-  }
+  private interludeVoices: (AudioBufferSourceNode | OscillatorNode)[] = [];
+  private interludeGains: GainNode[] = [];
 
-  private scheduleInterlude(duration: number, synthGain: GainNode): void {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const mood = LAYER_MOODS.get(0) ?? { baseFreq: 261.63, scale: [261.63], bpm: 72, oscType: "sine", reverb: false };
-    const rng = mulberry32(Date.now());
-    const beat = 60 / mood.bpm;
-    let t = ctx.currentTime;
-    let count = 0;
-    const maxVoices = 40;
-    while (t < duration + ctx.currentTime && count < maxVoices) {
-      const freq = mood.scale[Math.floor(rng() * mood.scale.length)];
-      const noteDur = beat * (0.5 + rng() * 0.5);
-      const start = t;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = mood.oscType;
-      osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0, start);
-      gain.gain.exponentialRampToValueAtTime(0.04, start + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + noteDur);
-      osc.connect(gain);
-      gain.connect(synthGain);
-      osc.start(start);
-      osc.stop(start + noteDur);
-      this.interludeVoices.push(osc);
-      this.interludeGains.push(gain);
-      count++;
-      t += beat * (0.25 + rng() * 0.5);
-      if (this.interludeVoices.length > 8) {
-        const old = this.interludeVoices.shift();
-        if (old) {
-          try {
-            old.stop();
-          } catch { /* ignore */ }
-        }
-        this.interludeGains.shift();
+  private generateImpulseResponse(ctx: AudioContext, duration: number): AudioBuffer {
+    const sampleRate = ctx.sampleRate;
+    const length = Math.max(1, Math.floor(sampleRate * duration));
+    const buf = ctx.createBuffer(2, length, sampleRate);
+    const decay = 1 / length;
+    for (let c = 0; c < 2; c++) {
+      const data = buf.getChannelData(c);
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i * decay);
       }
     }
+    return buf;
   }
 
-  getDebugState(): { volume: number; muted: boolean } {
-    return { volume: this.volume, muted: this.muted };
+  getDebugState(): { volume: number; muted: boolean; audioState: string } {
+    return {
+      volume: this.volume,
+      muted: this.muted,
+      audioState: this.ctx ? this.ctx.state : "unavailable",
+    };
   }
 }
 
 export class Music {
   private scheduler: MusicScheduler;
   private engine: MusicEngine;
+  private seed: number;
   private boundOnTrackEnd: (() => void) | null = null;
   private boundOnInterludeEnd: (() => void) | null = null;
 
-  constructor(config: MusicConfig = DEFAULT_CONFIG) {
-    this.scheduler = new MusicScheduler(config, () => performance.now(), Date.now());
+  constructor(config: MusicConfig = DEFAULT_CONFIG, seed: number = hashSeed("lexinc-music")) {
+    this.seed = seed;
+    this.scheduler = new MusicScheduler(config, () => performance.now(), seed);
     this.engine = new MusicEngine();
+  }
+
+  setSeed(seed: number): void {
+    this.seed = seed;
+    this.scheduler.setSeed(seed);
   }
 
   init(): void {
@@ -559,6 +850,11 @@ export class Music {
   setLayer(layerId: number, planetId?: string): void {
     const actions = this.scheduler.setLayer(layerId, planetId);
     this.applyActions(actions);
+  }
+
+  playInterludeNow(layerId: number, planetId?: string, duration: number = 15): void {
+    const actions = this.scheduler.forceInterlude(layerId, planetId, duration);
+    if (actions) this.applyActions(actions);
   }
 
   setVolume(v: number): void {
@@ -583,15 +879,23 @@ export class Music {
   getDebugState(): DebugState {
     const sched = this.scheduler;
     const eng = this.engine.getDebugState();
+    const loudness = this.engine.getLoudnessReport();
     return {
       state: sched.getState(),
       layer: sched.getLayer(),
+      planetId: sched.getPlanetId(),
       currentTrack: sched.getCurrentTrack(),
       secondsRemaining: sched.getSecondsRemaining(),
       shuffleBag: sched.getShuffleBag(),
       volume: eng.volume,
       muted: eng.muted,
+      audioState: eng.audioState,
+      loudness,
     };
+  }
+
+  getLoudnessReport() {
+    return this.engine.getLoudnessReport();
   }
 
   tick(now: number): void {
@@ -612,11 +916,18 @@ export class Music {
       }
     }
     if (actions.playInterlude) {
+      const interludeSeed = hashSeed(`${this.seed}-${actions.playInterlude.layer}-${actions.playInterlude.planetId ?? "g"}`);
       this.boundOnInterludeEnd = () => {
         const next = this.scheduler.tick(this.scheduler.getNow());
         if (next) this.applyActions(next);
       };
-      this.engine.startInterlude(actions.playInterlude.duration, this.boundOnInterludeEnd);
+      this.engine.startInterlude(
+        interludeSeed,
+        actions.playInterlude.layer,
+        actions.playInterlude.planetId,
+        actions.playInterlude.duration,
+        this.boundOnInterludeEnd,
+      );
     }
   }
 
@@ -632,5 +943,5 @@ export class Music {
   }
 }
 
-export { MusicScheduler };
+export { MusicScheduler, MusicEngine };
 export const music = new Music(DEFAULT_CONFIG);

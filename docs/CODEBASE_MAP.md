@@ -110,6 +110,7 @@ This document helps an agent locate relevant files without exploring the entire 
 | `scripts/verify-dict.mjs` | Dictionary vector verification |
 | `scripts/balance-sim.ts` | Balance simulation with parallel runs |
 | `scripts/git-contention-analysis.mjs` | Git contention analysis |
+| `scripts/render-interludes.ts` | Dev-only OfflineAudioContext render of layer interludes to WAV |
 
 ## Tauri Scaffold (`src-tauri/`)
 

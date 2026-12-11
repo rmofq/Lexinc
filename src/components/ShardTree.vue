@@ -542,11 +542,11 @@ function getConnectorPath(nodeId: string): string {
   const n = node(nodeId);
   if (n.id === "primer" || n.branch === "center") return "";
   const prevId = nodePrevId(n.id);
-  const prev = node(prevId);
+  const prev = nodesById.get(prevId);
   const cx = n.cx;
   const cy = n.cy;
-  const px = prev.cx;
-  const py = prev.cy;
+  const px = prev?.cx ?? 500;
+  const py = prev?.cy ?? 300;
   return `M${px} ${py} L${cx} ${cy}`;
 }
 
