@@ -145,7 +145,7 @@ describe("old-version save fixture", () => {
     expect(g.l1Unlocked).toBe(false);
 
     g.save();
-    expect(JSON.parse(localStorage.getItem("lexinc-save") ?? "{}").v).toBe(3);
+    expect(JSON.parse(localStorage.getItem("lexinc-save") ?? "{}").v).toBe(5);
   });
 });
 

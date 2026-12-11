@@ -2,6 +2,9 @@ import Break from "break_infinity.js";
 
 export interface PersistenceContext {
   isAutosaveEnabled: () => boolean;
+  musicVolume: { value: number };
+  musicMuted: { value: boolean };
+  musicBagPosition: { value: number };
   points: { value: Break };
   pages: { value: Break };
   rows: { value: number };
@@ -70,6 +73,12 @@ export function migrateSave(d: Record<string, unknown>): Record<string, unknown>
     d.tutorialStep = (d.tutorialStep as number) ?? 0;
     d.v = 4;
   }
+  if (version < 5) {
+    d.musicVolume = (d.musicVolume as number) ?? 0.5;
+    d.musicMuted = (d.musicMuted as boolean) ?? false;
+    d.musicBagPosition = (d.musicBagPosition as number) ?? 0;
+    d.v = 5;
+  }
   return d;
 }
 
@@ -114,7 +123,10 @@ function snapshot(ctx: PersistenceContext) {
     designLevel: ctx.designLevel.value,
     pageGainLevel: ctx.pageGainLevel.value,
     lastSave: Date.now(),
-    v: 3,
+    v: 5,
+    musicVolume: ctx.musicVolume.value,
+    musicMuted: ctx.musicMuted.value,
+    musicBagPosition: ctx.musicBagPosition.value,
   };
 }
 
@@ -173,6 +185,9 @@ function hydrate(ctx: PersistenceContext, d: Record<string, unknown>) {
   ctx.marketingLevel.value = (d.marketingLevel as number) ?? 0;
   ctx.designLevel.value = (d.designLevel as number) ?? 0;
   ctx.pageGainLevel.value = (d.pageGainLevel as number) ?? 1;
+  ctx.musicVolume.value = (d.musicVolume as number) ?? 0.5;
+  ctx.musicMuted.value = (d.musicMuted as boolean) ?? false;
+  ctx.musicBagPosition.value = (d.musicBagPosition as number) ?? 0;
   ctx.syncPagesUpgrades();
 }
 
@@ -233,9 +248,12 @@ export function exportSave(ctx: PersistenceContext): string {
       arrangementIntelligenceLevel: ctx.arrangementIntelligenceLevel.value,
       marketingLevel: ctx.marketingLevel.value,
       designLevel: ctx.designLevel.value,
-      pageGainLevel: ctx.pageGainLevel.value,
-      v: 4,
-    }),
+    pageGainLevel: ctx.pageGainLevel.value,
+    musicVolume: ctx.musicVolume.value,
+    musicMuted: ctx.musicMuted.value,
+    musicBagPosition: ctx.musicBagPosition.value,
+    v: 5,
+  }),
   );
 }
 

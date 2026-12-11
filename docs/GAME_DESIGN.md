@@ -329,6 +329,50 @@ There is no separate Layer 6+ Battle layer. Instead, each conquered planet in La
 - **Offline progress**, **save export/import**, and statistics.
 - **Late unlock:** auto-solver, then auto-submit.
 
+## 8.5 Audio
+
+Background music uses a hybrid rotation: one MP3 track plays once, then a procedural interlude (2–4 min, layer-specific mood), then the next MP3, repeating.
+
+### Playlist (shared across all layers, shuffle-bag order)
+1. `Three_Wooden_Tiles.mp3` — main opening song (fresh save starts here)
+2. `Library_of_the_Unspoken.mp3`
+3. `Ink_And_Oak.mp3`
+4. `Calculated_Grace.mp3`
+5. `lexinc_ambient_library_loop.wav`
+
+All 5 form one shuffle-bag: each plays once per cycle, reshuffled after, never the same track twice in a row across cycles. MP3s are loaded with `fetch` + `decodeAudioData` and played via `AudioBufferSourceNode` (no `<audio>` elements). Each track is decoded at most once per session and cached.
+
+### Rotation state machine
+- **IDLE** (locked): no audio until the first user gesture unlocks the `AudioContext`.
+- **TRACK**: one MP3 plays once. Equal-power crossfade into INTERLUDE starts ~2.5s before track end.
+- **INTERLUDE**: procedural synth music in the current layer's mood for 120–240s (seeded random), then crossfade into next TRACK.
+- **TRANSITION**: equal-power crossfade between segments (2–3s). Crossfade routing: `mp3Gain + synthGain → musicGain → destination`. Volume and mute act on `musicGain`.
+
+### Per-layer interlude moods
+| Layer | Scale | BPM | Palette |
+|-------|-------|-----|---------|
+| 0 Start | C major pentatonic | ~72 | soft piano-like tone, warm pad |
+| 1 Publish | D Lydian | ~80 | + light string pad, soft click percussion |
+| 2 Adventure | D Dorian | ~96 | harp-like plucked ostinato, low drum |
+| 3 Library | A Aeolian | ~66 | celesta-like bells, airy pad, long reverb |
+| 4 Tile Forge | E Phrygian | ~88 | low drone, metallic hit on the beat |
+| 5 Multiverse | Lydian | ~70 | wide pads, slow arpeggio; key/timbre varies per planet (seed from planetId) |
+
+### Layer switching
+Music follows the currently viewed layer tab (not the highest unlocked). During INTERLUDE, a layer change crossfades to a new interlude using the new layer's mood. During TRACK, the MP3 finishes; the next interlude uses the new layer's mood. Rapid tab switching cancels any pending transition before starting a new one.
+
+### Settings and save
+- Music volume slider (default 50%) and mute toggle in the settings UI.
+- Volume, mute, and shuffle-bag position persist in save data (v5 migration).
+- Offline progress is unaffected.
+
+### Debug (behind `?debug`)
+- Shows: current state, layer, current track or "interlude", seconds remaining, remaining shuffle-bag order, and volume.
+- Buttons: skip to next segment, force a layer, force a fresh-save start.
+
+### Audio files and licenses
+All audio files live in `public/audio/`. Sources and licenses for each file are documented here when files are committed to the repo.
+
 ## 9. Tech stack and architecture
 
 - **TypeScript + Vue 3 + Vite.** Pinia for state, Tailwind CSS for styling, plus DaisyUI or shadcn-vue for components, and Lucide icons. (Svelte is a lighter alternative.)
@@ -419,6 +463,7 @@ Each milestone has exit criteria. Design the next layer's numbers only when its 
 | M6 | First prestige (Publish) | done | Shard-tree Page Press gate, 2,000-point base threshold with 1.4x growth, persistent Pages loop, reset/keep rules, four Pages upgrades |
 | M7 | Polish | done | Offline progress (4h cap at 50%), stats, event-driven autosave, v2 base64 import/export, `?debug` panel, tiered achievements |
 | M8 | Meta layer (build label) | partial | Persistent Shard node tree boosts L0 and gates Layer 1; challenge mode, daily seeded board, achievements, and auto-solver stubs. This is **not** design section 7 Layer 2; Layers 2-5 are not built |
+| M9 | Background music | done | Hybrid MP3 + procedural interlude rotation in `src/engine/audio/music.ts`; shuffle-bag playlist of 5 tracks; per-layer interlude moods; volume/mute settings persisted in save v5; `?debug` panel support. |
 
 ### 14.2 Verified gameplay numbers
 

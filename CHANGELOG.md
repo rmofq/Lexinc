@@ -7,6 +7,7 @@
 - Enhanced tile edge designs: added CSS borders and inner shadows to board tiles for beveled tile appearance like Bookword Adventure
 - Added hover tooltips to upgrade buttons showing description/effect
 - Workflow docs: added `-refactor` command definition to CONTRIBUTING.md and AGENTS.md (branch → PR → checks → merge for internal code changes with no user-facing features)
+- Added background music system: hybrid MP3 + procedural interlude rotation in `src/engine/audio/music.ts`; shuffle-bag playlist of 5 tracks (Three_Wooden_Tiles.mp3, Library_of_the_Unspoken.mp3, Ink_And_Oak.mp3, Calculated_Grace.mp3, lexinc_ambient_library_loop.wav); per-layer interlude moods; music volume slider and mute toggle in settings UI; save persistence (v5 migration); `?debug` panel support; AudioContext unlocked on first user gesture
 
 ### Changed
 - Balance: idle grid base cost raised from 50 to 1000 so idle income no longer dominates active word scoring (was ~66% idle, now ~48-52%); challenge shard rewards raised (5→8, 8→10, 6→8, 4→6) so shard tree nodes remain purchasable

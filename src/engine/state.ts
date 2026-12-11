@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import * as dict from "./dictionary";
 import Break from "break_infinity.js";
 import { costCurve } from "./upgrades";
@@ -30,6 +30,7 @@ import {
 import { createIdleActions, idleIncome as calculateIdleIncome } from "./idle";
 import { createShardTree, SHARD_BRANCHES, SHARD_BRANCH_LABELS, SHARD_NODES } from "./shardTree";
 import { createComboActions } from "./combos";
+import { music } from "./audio/music";
 import {
   canPrestige as canPrestigeImpl,
   pagesForPoints as pagesForPointsImpl,
@@ -91,6 +92,10 @@ export const useGame = defineStore("game", () => {
   const marketingLevel = ref(0);
   const designLevel = ref(0);
   const pageGainLevel = ref(1);
+
+  const musicVolume = ref(0.5);
+  const musicMuted = ref(false);
+  const musicBagPosition = ref(0);
 
   const shards = ref(0);
   const shardNodes = ref<Set<string>>(new Set());
@@ -171,6 +176,8 @@ export const useGame = defineStore("game", () => {
     requestAnimationFrame(loop);
     checkAchievements();
     save();
+    music.setVolume(musicVolume.value);
+    music.setMuted(musicMuted.value);
   }
 
   function maxLevel(id: string): number {
@@ -528,6 +535,9 @@ export const useGame = defineStore("game", () => {
       marketingLevel,
       designLevel,
       pageGainLevel,
+      musicVolume,
+      musicMuted,
+      musicBagPosition,
     };
   }
 
@@ -558,6 +568,10 @@ export const useGame = defineStore("game", () => {
     save();
     return true;
   }
+
+  watch(layer, (newLayer) => {
+    music.setLayer(newLayer);
+  });
 
   return {
     points,
@@ -667,5 +681,9 @@ export const useGame = defineStore("game", () => {
     buyMarketing,
     buyDesign,
     buyPageGain,
+    musicVolume,
+    musicMuted,
+    musicBagPosition,
+    music,
   };
 });
