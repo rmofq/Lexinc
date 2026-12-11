@@ -103,6 +103,7 @@
           </button>
         </div>
         <div class="text-[10px] text-slate-400">{{ loudnessLine() }}</div>
+        <div class="text-[10px] text-slate-400">{{ decodeLine() }}</div>
       </div>
     </div>
   </div>
@@ -135,6 +136,15 @@ function loudnessLine(): string {
   const d = musicDebug.value;
   if (!d) return "-";
   return `vol: ${(d.volume * 100).toFixed(0)}% | muted: ${d.muted} | playlistRMS: ${d.loudness.playlistAverageRms.toFixed(3)} | target: ${d.loudness.interludeTarget.toFixed(3)}`;
+}
+
+function decodeLine(): string {
+  const d = musicDebug.value;
+  if (!d) return "-";
+  const status = Object.entries(d.decodeStatus)
+    .map(([url, ok]) => `${ok === "ok" ? "✓" : "✗"} ${url.split("/").pop()}`)
+    .join("  ");
+  return `decode: ${status}`;
 }
 
 function playInterludeLayer(n: number) {
