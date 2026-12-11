@@ -64,6 +64,7 @@
               :class="
                 [
                   selected.includes(i) ? 'selected' : '',
+                  selectionValid && selected.includes(i) ? 'valid' : '',
                   cleanBoard
                     ? 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')]'
                     : 'bg-[url(\'/art/tiles/tile_edge_normal.svg\')] hover:bg-[url(\'/art/tiles/tile_edge_hover.svg\')]'
@@ -78,11 +79,13 @@
           <img v-if="!cleanBoard" src="/art/frames/frame_board.svg" class="absolute inset-0 w-full h-full pointer-events-none" alt="" />
         </div>
 
-        <div class="w-full max-w-[min(360px,45vw)] flex flex-wrap justify-center gap-1.5 min-h-[52px]" aria-label="Selected tiles" aria-live="polite">
+        <div ref="rackEl" class="w-full max-w-[min(360px,45vw)] flex flex-nowrap justify-center gap-1.5 min-h-[52px]" aria-label="Selected tiles" aria-live="polite">
           <button
             v-for="(tileIndex, position) in selected"
             :key="`${tileIndex}-${position}`"
-            class="flex h-14 min-w-12 items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-3 text-[clamp(1.5rem,5vw,2.5rem)] font-bold text-indigo-100 shadow-lg touch-target"
+            class="rack-tile flex h-14 min-w-0 flex-shrink items-center justify-center rounded-lg border border-indigo-300/70 bg-indigo-950/80 px-3 font-bold text-indigo-100 shadow-lg touch-target"
+            :class="{ valid: selectionValid }"
+            :style="rackTileStyle"
             @click="select(tileIndex)"
           >
             {{ tiles[tileIndex] }}
@@ -91,7 +94,7 @@
         </div>
       </div>
 
-      <aside class="md:w-[min(288px,30vw)] w-full flex flex-col gap-3 shrink-0">
+      <aside class="md:w-[min(248px,26vw)] w-full flex flex-col gap-3 shrink-0">
         <div class="flex flex-col gap-2">
           <div class="flex gap-2 flex-wrap">
             <button class="flex-1 min-w-0 min-h-[48px] px-4 py-2 rounded bg-indigo-700 disabled:opacity-40 text-[clamp(0.875rem,3.5vw,1rem)] touch-target" :disabled="!canShuffle" @click="shuffle">Shuffle</button>
@@ -236,6 +239,22 @@ button.touch-target:active {
                 inset 0 -2px 4px rgba(0, 0, 0, 0.3),
                 0 0 12px rgba(99, 102, 241, 0.6);
   }
+  .board-frame button.valid {
+    border-color: #34d399;
+    box-shadow: inset 0 2px 4px rgba(52, 211, 153, 0.35),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+                0 0 16px rgba(52, 211, 153, 0.7);
+  }
+  .rack-tile {
+    font-size: clamp(1.5rem, 5vw, 2.5rem);
+    transition: box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+  .rack-tile.valid {
+    border-color: #34d399;
+    background: rgba(6, 78, 59, 0.9);
+    color: #d1fae5;
+    box-shadow: 0 0 14px rgba(52, 211, 153, 0.6), inset 0 0 8px rgba(52, 211, 153, 0.35);
+  }
   @keyframes fade-in {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -285,6 +304,7 @@ import { layerThemeFor } from "../engine/themes";
 import { formatNumber } from "../formatNumber";
 import type { WordScoreBreakdown } from "../engine/scoring";
 import { playSound } from "../engine/sound";
+import { isWordWithWildcards } from "../engine/dictionary";
 
 const game = useGame();
 const {
@@ -393,9 +413,19 @@ function toggleFullscreen() {
 }
 onMounted(() => {
   document.addEventListener("fullscreenchange", onFullscreenChange);
+  if (rackEl.value && typeof ResizeObserver !== "undefined") {
+    rackWidth.value = rackEl.value.clientWidth || 360;
+    rackObserver = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width;
+      if (w) rackWidth.value = w;
+    });
+    rackObserver.observe(rackEl.value);
+  }
 });
 onUnmounted(() => {
   document.removeEventListener("fullscreenchange", onFullscreenChange);
+  rackObserver?.disconnect();
+  rackObserver = null;
 });
 function onFullscreenChange() {
   isFullscreen.value = !!document.fullscreenElement;
@@ -427,6 +457,27 @@ const boardShadow = computed(() =>
     ? "none"
     : `inset 0 0 24px ${theme.value.tint}, 0 0 18px ${theme.value.tint}`,
 );
+
+const selectedWord = computed(() => selected.value.map((i) => tiles.value[i]).join(""));
+const selectionValid = computed(
+  () => selectedWord.value.length >= 2 && isWordWithWildcards(selectedWord.value),
+);
+
+const rackEl = ref<HTMLElement | null>(null);
+const rackWidth = ref(360);
+let rackObserver: ResizeObserver | null = null;
+
+const rackTileStyle = computed(() => {
+  const n = selected.value.length;
+  if (n === 0) return undefined;
+  const W = rackWidth.value || 360;
+  const gap = 6;
+  const per = Math.max(12, (W - (n - 1) * gap) / n);
+  const pad = Math.min(12, Math.max(3, per * 0.18));
+  const font = Math.min(40, Math.max(13, (per - 2 * pad) / 0.62));
+  if (font >= 40) return undefined;
+  return { fontSize: font + "px", paddingLeft: pad + "px", paddingRight: pad + "px" };
+});
 
 const currentBookWords = computed(() => wordHistory.value.map((entry) => entry.word));
 const currentBookFrequency = computed(() => {

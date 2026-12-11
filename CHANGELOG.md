@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+- Live word validity feedback on the active board: selected rack tiles and board tiles glow emerald when the current selection is a dictionary word; rack now sits on one line and shrinks its font/padding only as needed to fit long words; idle aside thinned to give the board more width
+- Desktop (Tauri) default window enlarged from 1280×800 to 1440×900 so the layout is less zoomed-in relative to the browser
+
 ### Changed
 - Workflow docs: `-push`, `-release`, and `-refactor` now require `README.md` and `CHANGELOG.md` assessment and updates as applicable (in addition to the previously-required CHANGELOG entry)
 
