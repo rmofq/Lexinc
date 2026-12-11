@@ -207,6 +207,7 @@
           />
         </g>
         <g v-for="nodeId in orderedNodes()" :key="nodeId" class="shard-node-group"
+          :transform="`translate(${node(nodeId).cx} ${node(nodeId).cy})`"
           @click="onNodeClick(nodeId)"
           @mouseenter="hoveredNode = nodeId"
           @mouseleave="hoveredNode = null"
