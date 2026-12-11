@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- GitHub Pages deploy resilience: added `workflow_dispatch` trigger to `deploy.yml` so a fresh deployment can be manually dispatched to recover from transient `deploy-pages` artifact races (0 or duplicate `github-pages` artifacts) without needing a code push; the v0.3.6 deploy hit this race and initially failed to publish
+
 ## v0.3.6 - 2026-12-11
 
 ### Fixed
