@@ -7,6 +7,7 @@
 - Enhanced tile edge designs: added CSS borders and inner shadows to board tiles for beveled tile appearance like Bookword Adventure
 - Added hover tooltips to upgrade buttons showing description/effect
 - Workflow docs: added `-refactor` command definition to CONTRIBUTING.md and AGENTS.md (branch → PR → checks → merge for internal code changes with no user-facing features)
+- Added background music system: hybrid MP3 + procedural interlude rotation in `src/engine/audio/music.ts`; shuffle-bag playlist of 5 tracks; per-layer interlude moods; music volume slider and mute toggle; save persistence (v6 migration with `musicSeed`); `?debug` panel music controls; deterministic seed/layer/planet-derived interlude audio (chord progression, detuned pad, melody, per-layer extras, lowpass + convolver reverb, loudness-matched to MP3s); OfflineAudioContext dev render script; 18 music tests
 
 ### Changed
 - Balance: idle grid base cost raised from 50 to 1000 so idle income no longer dominates active word scoring (was ~66% idle, now ~48-52%); challenge shard rewards raised (5→8, 8→10, 6→8, 4→6) so shard tree nodes remain purchasable
@@ -37,6 +38,7 @@
 - Fixed Shard Tree top-left artifact: starfield nodes now clamped inside viewBox (0–1000 × 0–600) instead of spilling from negative coordinates
 - Fixed Shard Tree locked overlay only shows during tutorial steps 7-8 (Primer → Page Press); after tutorial completion, Page Press gateway is clickable directly so players can purchase it without being blocked
 - Fixed combo sound echo: removed playSound("valid") from boardActions.submit() since combo sound handles all valid word sounds during active combos
+- Fixed background music correctness: interludes now use the current layer's mood (not hardcoded layer 0); shuffle/reshuffle and interlude duration derive from the save seed instead of Date.now(); added equal-power crossfade out of INTERLUDE into the next TRACK; all crossfade/segment timers cleared on stop/layer change/new transition; tick() guarded in TRANSITION so no new actions issue during a crossfade
 - Redesigned Prestige/Shard flow: Publish unlocks at points threshold (no longer gated behind Shard Tree), Publish grants Pages + Shards (scaling with publish count), Shard Tree unlocks after first Publish, Daily/Challenges grant Pages not Shards
 
 ## v0.2.0 - 2026-12-08

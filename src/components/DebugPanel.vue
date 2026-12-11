@@ -71,18 +71,95 @@
         </button>
         <pre class="mt-1 text-[10px] leading-tight text-slate-300 bg-slate-950 p-1 rounded overflow-auto max-h-[120px]">{{ layoutText }}</pre>
       </div>
+      <div class="mt-3 pt-2 border-t border-slate-600">
+        <div class="font-bold mb-1 text-xs uppercase text-slate-400">Music</div>
+        <div class="text-[10px] text-slate-400 mb-1">{{ musicLine() }}</div>
+        <div class="flex flex-wrap gap-1 mb-1">
+          <button
+            v-for="(n, i) in 6"
+            :key="i"
+            class="px-2 py-0.5 bg-slate-700 rounded text-xs"
+            @click="playInterludeLayer(i)"
+          >
+            L{{ i }}
+          </button>
+          <input
+            v-model="planetInput"
+            type="text"
+            placeholder="planet"
+            class="w-16 text-xs bg-slate-800 border border-slate-600 rounded"
+          />
+          <button
+            class="px-2 py-0.5 bg-slate-700 rounded text-xs"
+            @click="skipSegment"
+          >
+            Skip segment
+          </button>
+          <button
+            class="px-2 py-0.5 bg-slate-700 rounded text-xs"
+            @click="freshStartMusic"
+          >
+            Fresh start
+          </button>
+        </div>
+        <div class="text-[10px] text-slate-400">{{ loudnessLine() }}</div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
 import { useGame, setAutosave } from "../engine/state";
 import * as dict from "../engine/dictionary";
+import type { DebugState } from "../engine/audio/music";
 
 const show = ref(new URLSearchParams(location.search).has("debug"));
 const game = useGame();
 const layoutText = ref("");
+const musicDebug = ref<DebugState | null>(null);
+const planetInput = ref("");
+let musicInterval: ReturnType<typeof setInterval> | null = null;
+
+function refreshMusicDebug() {
+  musicDebug.value = game.music.getDebugState();
+}
+
+function musicLine(): string {
+  const d = musicDebug.value;
+  if (!d) return "-";
+  return `state: ${d.state} | layer: ${d.layer} | planet: ${d.planetId ?? "-"} | track: ${d.currentTrack ?? "-"} | remaining: ${Math.max(0, d.secondsRemaining).toFixed(0)}s | bag: ${d.shuffleBag.join(",")} | ctx: ${d.audioState}`;
+}
+
+function loudnessLine(): string {
+  const d = musicDebug.value;
+  if (!d) return "-";
+  return `vol: ${(d.volume * 100).toFixed(0)}% | muted: ${d.muted} | playlistRMS: ${d.loudness.playlistAverageRms.toFixed(3)} | target: ${d.loudness.interludeTarget.toFixed(3)}`;
+}
+
+function playInterludeLayer(n: number) {
+  game.music.playInterludeNow(n, planetInput.value || undefined);
+  refreshMusicDebug();
+}
+
+function skipSegment() {
+  game.music.skipToNext();
+  refreshMusicDebug();
+}
+
+function freshStartMusic() {
+  game.music.freshStart();
+  refreshMusicDebug();
+}
+
+onMounted(() => {
+  refreshMusicDebug();
+  musicInterval = setInterval(refreshMusicDebug, 1000);
+});
+
+onUnmounted(() => {
+  if (musicInterval) clearInterval(musicInterval);
+});
 
 function captureLayout() {
   const w = window.innerWidth;
