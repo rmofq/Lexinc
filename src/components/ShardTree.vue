@@ -11,8 +11,17 @@
       {{ ownedCount }}/{{ totalNodes }} unlocked
     </p>
 
-    <div class="shard-tree-grid mt-4 relative" @mousemove="onMouseMove" @mouseleave="onMouseLeave">
-      <svg class="w-full h-full block" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
+    <div class="shard-tree-grid mt-4 relative" @mousemove="onMouseMove" @mouseleave="onMouseUp">
+        <svg
+          class="w-full h-full block"
+          viewBox="0 0 1000 600"
+          preserveAspectRatio="xMidYMid meet"
+          @wheel="onWheel"
+          @mousedown="onMouseDown"
+          @mousemove="onMouseMove"
+          @mouseup="onMouseUp"
+          @mouseleave="onMouseUp"
+        >
         <defs>
           <linearGradient id="grad-violet" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#a855f7" />
@@ -190,7 +199,8 @@
             <stop offset="100%" stop-color="#f97316" stop-opacity="0.3" />
           </radialGradient>
         </defs>
-        <g class="starfield">
+          <g :transform="`translate(${panX} ${panY}) scale(${scale})`">
+          <g class="starfield">
           <circle v-for="(s, i) in starfield" :key="i" :cx="s.x" :cy="s.y" :r="s.r" fill="#3b82f6" :opacity="s.opacity" />
         </g>
         <g v-for="branch in branches" :key="branch.id" class="shard-branch-group">
@@ -346,6 +356,7 @@
             {{ label.title }}
           </text>
         </g>
+        </g>
         <div
           v-if="hoveredNodeDef"
           class="shard-tooltip absolute z-[101] p-3 rounded-lg bg-slate-900 border border-amber-400/50 text-amber-100 text-sm leading-relaxed shadow-2xl max-w-[320px] pointer-events-auto"
@@ -422,14 +433,23 @@ const hoveredNode = ref<string | null>(null);
 const hoveredNodeDef = computed(() => hoveredNode.value ? node(hoveredNode.value) : null);
 const tooltipStyle = ref({ top: "0px", left: "0px" });
 
+const scale = ref(1);
+const panX = ref(0);
+const panY = ref(0);
+let isDragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let panStartX = 0;
+let panStartY = 0;
+
 const branches = SHARD_BRANCHES as ShardBranchDefinition[];
 const shardBranchLabels = SHARD_BRANCH_LABELS;
 const nodesById = new Map(SHARD_NODES.map((node) => [node.id, node] as const));
 const { shards, l1Unlocked } = storeToRefs(game);
 
 const starfield = Array.from({ length: 60 }, () => ({
-  x: (Math.random() - 0.5) * 1000,
-  y: (Math.random() - 0.5) * 600,
+  x: Math.random() * 1000,
+  y: Math.random() * 600,
   r: Math.random() * 1.5 + 0.3,
   opacity: Math.random() * 0.5 + 0.1,
 }));
@@ -572,15 +592,48 @@ function onNodeClick(id: string) {
   }
 }
 
+function onWheel(e: WheelEvent) {
+  e.preventDefault();
+  const rect = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
+  const mouseX = e.clientX - rect.left;
+  const mouseY = e.clientY - rect.top;
+  const oldScale = scale.value;
+  const delta = -e.deltaY * 0.001;
+  const newScale = Math.min(Math.max(oldScale + delta, 0.5), 3);
+  const zoomCenterX = (mouseX - panX.value) / oldScale;
+  const zoomCenterY = (mouseY - panY.value) / oldScale;
+  scale.value = newScale;
+  panX.value = mouseX - zoomCenterX * newScale;
+  panY.value = mouseY - zoomCenterY * newScale;
+  hoveredNode.value = null;
+}
+
+function onMouseDown(e: MouseEvent) {
+  isDragging = true;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  panStartX = panX.value;
+  panStartY = panY.value;
+  hoveredNode.value = null;
+}
+
+function onMouseUp() {
+  isDragging = false;
+}
+
 function onMouseMove(e: MouseEvent) {
+  if (isDragging) {
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    panX.value = panStartX + dx;
+    panY.value = panStartY + dy;
+    hoveredNode.value = null;
+    return;
+  }
   tooltipStyle.value = {
     top: `${e.clientY + 12}px`,
     left: `${e.clientX + 12}px`,
   };
-}
-
-function onMouseLeave() {
-  hoveredNode.value = null;
 }
 
 function emitUnlockGuidance() {

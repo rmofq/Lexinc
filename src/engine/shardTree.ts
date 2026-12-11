@@ -128,11 +128,11 @@ const BRANCH_CONFIGS = [
 function createBranchNodes(config: typeof BRANCH_CONFIGS[0]): ShardNodeDefinition[] {
   const nodes: ShardNodeDefinition[] = [];
   const centerAngleRad = (config.angle * Math.PI) / 180;
-  const sectorSpread = 14; // degrees each side of branch center
+  const sectorSpread = 20; // degrees each side of branch center
 
   for (let i = 0; i < config.tiers; i++) {
     const tier = i + 1;
-    const radius = 80 + tier * 28;
+    const radius = 80 + tier * 36;
     const fan = config.tiers > 1 ? ((i / (config.tiers - 1)) - 0.5) * sectorSpread * 2 : 0;
     const nodeAngleRad = centerAngleRad + (fan * Math.PI) / 180;
     const cx = Math.round(500 + Math.cos(nodeAngleRad) * radius);
