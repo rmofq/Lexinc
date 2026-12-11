@@ -21,8 +21,9 @@ Lexinc: Vue 3 + Vite + TypeScript + Tailwind + Pinia incremental idle word game.
 ## Git workflow — mandatory
 
 - **Never commit or push directly to `main`.** Always branch from `main`, open a PR, run validation, and merge through the PR.
-- `push` means the normal feature-branch, PR, checks, and merge flow — no direct pushes to main.
-- `refactor` follows the same push workflow (branch → PR → checks → merge to `main`). Use for code audits, removing deprecated code, fixing performance issues, and other internal changes with no user-facing feature additions. Add a meaningful `CHANGELOG.md` entry under `## Unreleased`.
+- `push` — run the normal feature-branch, PR, checks, and merge flow; never push directly to `main`.
+- `release` — run the `push` flow first, then publish a GitHub Release whose tag matches the approved package versions; the published-release workflow builds and attaches Windows installers and the standalone executable.
+- `refactor` — run the same push workflow (branch → PR → checks → merge to `main`); use for internal-only changes (code audits, removing deprecated code, fixing performance issues) with no user-facing feature additions; add a meaningful `CHANGELOG.md` entry under `## Unreleased`.
 - Every PR requires a meaningful `CHANGELOG.md` entry under `## Unreleased`.
 - Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build:pages` before proposing a PR or merge.
 
@@ -203,5 +204,5 @@ Avoid copying entire sections between documents. Use references where possible. 
 - At the start of a new workspace session, inspect `git status` and read the Markdown files in the repository root and `docs/` before acting. Preserve existing staged, unstaged, and untracked work; stage only files intended for the current task.
 - Treat `AGENTS.md` and `CONTRIBUTING.md` as project workflow and coding policy. Treat architecture and ownership documents as implementation constraints. Treat `GAME_DESIGN.md` and other design notes as evolving guidance: the user's current feature request may change the initial design, and the implementation should update relevant documentation when appropriate.
 - Use Node.js 20 for project validation. Run typecheck, lint, tests, and build before proposing a PR or merge.
-- Follow `CONTRIBUTING.md` command semantics: `push` means the normal feature-branch, PR, checks, and merge flow, without building desktop release artifacts. `release` performs that flow first, then publishes a GitHub Release to build desktop artifacts. `refactor` follows the same push workflow for internal code changes with no user-facing features.
+- Follow `CONTRIBUTING.md` command semantics: `push` runs the feature-branch/PR/checks/merge flow without building desktop release artifacts; `release` runs that flow first, then publishes a GitHub Release to build desktop artifacts; `refactor` runs the same push workflow for internal code changes with no user-facing features.
 - Never include unrelated working-tree changes in a feature commit or discard them to make the tree clean.

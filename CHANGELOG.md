@@ -11,6 +11,7 @@
 - Added Settings panel (gear button ⚙️ in header): consolidates audio controls (master mute, ambient, music mute, music volume) and save controls (export, import, reset, autosave) in `src/components/SettingsPanel.vue`; sound settings exposed on the store (`isAutosaveEnabled`, `setAutosave`, `save`, `load`, `exportSave`, `importSave`)
 
 ### Changed
+- Workflow docs: reworded `-push`, `-release`, `-refactor` as explicit commands that trigger their respective processes (branch → PR → checks → merge; release adds GitHub Release step) in AGENTS.md and CONTRIBUTING.md
 - Balance: idle grid base cost raised from 50 to 1000 so idle income no longer dominates active word scoring (was ~66% idle, now ~48-52%); challenge shard rewards raised (5→8, 8→10, 6→8, 4→6) so shard tree nodes remain purchasable
 - Combo beep intensity now scales with streak level: higher pitch (400 + streak×90 Hz) and volume (0.12 + streak×0.04) for higher combos, single beep sound
 - Combo sounds now only trigger when streak actually increases, not on every reactive update
