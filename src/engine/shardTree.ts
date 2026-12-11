@@ -37,9 +37,9 @@ const BRANCH_CONFIGS = [
     title: "Wordcraft",
     description: "Multiply L0 word scores.",
     color: "#8b5cf6",
-    angle: 200,
-    labelX: 105,
-    labelY: 540,
+    angle: 180,
+    labelX: 110,
+    labelY: 320,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -50,9 +50,9 @@ const BRANCH_CONFIGS = [
     title: "Idle Study",
     description: "Multiply idle-grid output.",
     color: "#06b6d4",
-    angle: 230,
-    labelX: 235,
-    labelY: 548,
+    angle: 231,
+    labelX: 150,
+    labelY: 490,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -63,9 +63,9 @@ const BRANCH_CONFIGS = [
     title: "Efficient Workshop",
     description: "Reduce L0 point-upgrade costs.",
     color: "#f59e0b",
-    angle: 260,
-    labelX: 395,
-    labelY: 552,
+    angle: 283,
+    labelX: 370,
+    labelY: 565,
     tiers: 12,
     baseCost: 3,
     costGrowth: 1.0,
@@ -76,9 +76,9 @@ const BRANCH_CONFIGS = [
     title: "Printed Editions",
     description: "Multiply Pages gained on Publish.",
     color: "#ec4899",
-    angle: 290,
-    labelX: 590,
-    labelY: 552,
+    angle: 334,
+    labelX: 630,
+    labelY: 545,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -89,9 +89,9 @@ const BRANCH_CONFIGS = [
     title: "Chain Mastery",
     description: "Extend combo window and increase combo cap.",
     color: "#22c55e",
-    angle: 335,
-    labelX: 755,
-    labelY: 538,
+    angle: 26,
+    labelX: 850,
+    labelY: 340,
     tiers: 7,
     baseCost: 3,
     costGrowth: 1.0,
@@ -102,9 +102,9 @@ const BRANCH_CONFIGS = [
     title: "Shard Resonance",
     description: "Increase Shard gain from all sources.",
     color: "#a855f7",
-    angle: 20,
-    labelX: 890,
-    labelY: 518,
+    angle: 77,
+    labelX: 840,
+    labelY: 200,
     tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
@@ -115,9 +115,9 @@ const BRANCH_CONFIGS = [
     title: "Archive Depth",
     description: "Boost Publish threshold scaling and Pages per Publish.",
     color: "#f97316",
-    angle: 55,
-    labelX: 965,
-    labelY: 508,
+    angle: 128,
+    labelX: 130,
+    labelY: 200,
     tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
@@ -127,15 +127,16 @@ const BRANCH_CONFIGS = [
 
 function createBranchNodes(config: typeof BRANCH_CONFIGS[0]): ShardNodeDefinition[] {
   const nodes: ShardNodeDefinition[] = [];
-  const angleRad = (config.angle * Math.PI) / 180;
-  const perpRad = angleRad + Math.PI / 2;
+  const centerAngleRad = (config.angle * Math.PI) / 180;
+  const sectorSpread = 14; // degrees each side of branch center
 
   for (let i = 0; i < config.tiers; i++) {
     const tier = i + 1;
-    const radius = 75 + tier * 20;
-    const stagger = ((i % 3) - 1) * 12;
-    const cx = Math.round(500 + Math.cos(angleRad) * radius + Math.cos(perpRad) * stagger);
-    const cy = Math.round(300 + Math.sin(angleRad) * radius + Math.sin(perpRad) * stagger);
+    const radius = 80 + tier * 28;
+    const fan = config.tiers > 1 ? ((i / (config.tiers - 1)) - 0.5) * sectorSpread * 2 : 0;
+    const nodeAngleRad = centerAngleRad + (fan * Math.PI) / 180;
+    const cx = Math.round(500 + Math.cos(nodeAngleRad) * radius);
+    const cy = Math.round(300 + Math.sin(nodeAngleRad) * radius);
     const cost = Math.ceil(config.baseCost * Math.pow(config.costGrowth, i));
     const previousId = i === 0 ? L1_GATEWAY_NODE : `${config.id}${i}`;
     const factor = config.factors[i] ?? 1;
