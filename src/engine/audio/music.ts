@@ -303,6 +303,16 @@ class MusicScheduler {
     this.segmentDuration = duration;
   }
 
+  setBagPosition(position: number): number | null {
+    if (this.bag.length === 0) return null;
+    const idx = clamp(position, 0, this.bag.length - 1);
+    this.bagIndex = idx;
+    const trackIndex = this.bag[idx];
+    this.currentTrackIndex = trackIndex;
+    this.prevTrack = trackIndex;
+    return trackIndex;
+  }
+
   getNow(): number {
     return this.now();
   }
@@ -559,13 +569,24 @@ class MusicEngine {
     gain.connect(graph.mp3Gain);
     const buf = await this.cache.load(ctx, url);
     this.noteLoaded(url);
+    if (this.currentSource !== null) {
+      // A later playTrack superseded this one while decoding; abort.
+      return;
+    }
     source.buffer = buf;
     source.loop = false;
     source.connect(gain);
     gain.gain.setValueAtTime(1, ctx.currentTime);
     this.currentSource = source;
     const startTime = ctx.currentTime;
-    source.start(0);
+    try {
+      source.start(0);
+    } catch {
+      // Context not ready to play yet (suspended, awaiting user gesture).
+      // Scheduler state is already set; playback will (re)start on unlock.
+      this.currentSource = null;
+      return;
+    }
     source.onended = () => {
       if (this.currentSource === source) {
         this.currentSource = null;
@@ -907,13 +928,7 @@ export class Music {
     if (actions.stop) this.engine.stopCurrent();
     if (actions.playTrack !== undefined) {
       const url = this.scheduler.getCurrentTrack();
-      if (url) {
-        this.boundOnTrackEnd = () => {
-          const next = this.scheduler.tick(this.scheduler.getNow());
-          if (next) this.applyActions(next);
-        };
-        this.engine.playTrack(url, this.boundOnTrackEnd);
-      }
+      if (url) this.playTrackUrl(url);
     }
     if (actions.playInterlude) {
       const interludeSeed = hashSeed(`${this.seed}-${actions.playInterlude.layer}-${actions.playInterlude.planetId ?? "g"}`);
@@ -929,6 +944,21 @@ export class Music {
         this.boundOnInterludeEnd,
       );
     }
+  }
+
+  private playTrackUrl(url: string): void {
+    this.boundOnTrackEnd = () => {
+      const next = this.scheduler.tick(this.scheduler.getNow());
+      if (next) this.applyActions(next);
+    };
+    this.engine.playTrack(url, this.boundOnTrackEnd);
+  }
+
+  resumeFrom(position: number): void {
+    const trackIndex = this.scheduler.setBagPosition(position);
+    if (trackIndex === null) return;
+    const url = this.scheduler.getCurrentTrack();
+    if (url) this.playTrackUrl(url);
   }
 
   private startCurrentSegment(): void {

@@ -180,6 +180,11 @@ export const useGame = defineStore("game", () => {
     music.setVolume(musicVolume.value);
     music.setMuted(musicMuted.value);
     music.setSeed(musicSeed.value);
+    music.freshStart();
+    const savedBag = musicBagPosition.value;
+    if (savedBag > 0) {
+      music.resumeFrom(savedBag);
+    }
   }
 
   function maxLevel(id: string): number {
