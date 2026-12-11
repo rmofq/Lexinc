@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.3.6 - 2026-12-11
+
 ### Fixed
 - Music default first track: playlist auto-discovery sorted tracks alphabetically, moving `Three_Wooden_Tiles` off index 0; the scheduler always plays `playlist[0]` first, so the generator now pins `Three_Wooden_Tiles.mp3` first (rest remain auto-discovered)
 
