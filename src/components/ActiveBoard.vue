@@ -34,7 +34,7 @@
 
     <div class="flex flex-col md:flex-row gap-4">
       <div class="flex flex-col items-center gap-3 flex-1 min-w-0">
-          <div class="relative board-frame aspect-square w-full max-w-[min(360px,45vw)] shrink-0 p-6 overflow-hidden rounded-3xl" :style="{ boxShadow: boardShadow }" data-tutorial-target="board">
+          <div class="relative board-frame aspect-square w-full max-w-[min(360px,45vw)] shrink-0 p-6 overflow-hidden rounded-3xl border-2" :style="{ borderColor: theme.accent, boxShadow: boardShadow }" data-tutorial-target="board">
           <div class="grid w-full h-full rounded-3xl p-2" :style="{
             gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`,
             gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`,
