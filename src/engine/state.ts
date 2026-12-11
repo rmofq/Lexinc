@@ -688,6 +688,8 @@ export const useGame = defineStore("game", () => {
     buyMarketing,
     buyDesign,
     buyPageGain,
+    isAutosaveEnabled: () => autosaveEnabled,
+    setAutosave,
     musicVolume,
     musicMuted,
     musicBagPosition,
