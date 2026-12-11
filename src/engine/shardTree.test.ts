@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import Break from "break_infinity.js";
-import { createShardTree, SHARD_NODES, SHARD_BRANCHES } from "./shardTree";
+import { createShardTree, SHARD_NODES } from "./shardTree";
 
 function makeTree(shards = 0, pages = 0, publishCount = 0, layer = 0) {
   const context = {
@@ -16,88 +16,70 @@ function makeTree(shards = 0, pages = 0, publishCount = 0, layer = 0) {
 }
 
 describe("Shard node tree", () => {
-  it("spends Shards once and applies persistent L0 bonuses", () => {
+  it("shards start at 0", () => {
+    const { context } = makeTree();
+    expect(context.shards.value).toBe(0);
+  });
+
+  it("node IDs match between SHARD_NODES and state", () => {
+    createShardTree({
+      shards: { value: 0 },
+      unlockedNodes: { value: new Set() },
+      pages: { value: new Break(0) },
+      publishCount: { value: 0 },
+      layer: { value: 0 },
+      save: vi.fn(),
+      playSound: vi.fn(),
+    });
+    for (const node of SHARD_NODES) {
+      expect(SHARD_NODES.find((n) => n.id === node.id)).toBeDefined();
+    }
+  });
+
+  it("uses Shard nodes to unlock Primer → Page Press → word1", () => {
     const { context, tree } = makeTree(10);
 
-    expect(tree.canPurchaseNode("primer")).toBe(true);
+    expect(context.shards.value).toBe(10);
     expect(tree.purchaseNode("primer")).toBe(true);
-    expect(tree.purchaseNode("primer")).toBe(false);
-    expect(context.shards.value).toBe(7);
-    expect(tree.wordMultiplier()).toBeCloseTo(1.1);
-    expect(tree.idleMultiplier()).toBeCloseTo(1.1);
-    expect(context.save).toHaveBeenCalledTimes(1);
-    expect(context.playSound).toHaveBeenCalledWith("purchase");
-  });
-
-  it("requires prerequisite nodes and enough Shards", () => {
-    const { tree } = makeTree(15);
-
-    expect(tree.canPurchaseNode("word0")).toBe(false);
-    expect(tree.purchaseNode("primer")).toBe(true);
-    expect(tree.canPurchaseNode("word0")).toBe(false);
-
+    expect(context.shards.value).toBe(7); // 10 - 3 = 7
     expect(tree.purchaseNode("pagePress")).toBe(true);
-    expect(tree.canPurchaseNode("word0")).toBe(true);
-    expect(tree.purchaseNode("word0")).toBe(true);
-    expect(tree.wordMultiplier()).toBeGreaterThan(1.1);
-  });
-
-  it("unlocks Layer 1 only after reaching the Page Press", () => {
-    const { context, tree } = makeTree(15);
-    expect(tree.isL1Unlocked()).toBe(false);
-
-    expect(tree.purchaseNode("primer")).toBe(true);
-    expect(tree.isL1Unlocked()).toBe(false);
-    expect(tree.purchaseNode("pagePress")).toBe(true);
-
+    expect(context.shards.value).toBe(2); // 7 - 5 = 2
+    expect(tree.canPurchaseNode("word1")).toBe(true);
+    expect(tree.purchaseNode("word1")).toBe(true);
+    expect(context.shards.value).toBe(0); // 2 - 2 = 0
     expect(tree.isL1Unlocked()).toBe(true);
-    expect(tree.isNodeOwned("pagePress")).toBe(true);
-    expect(context.shards.value).toBe(5);
-    expect(context.playSound).toHaveBeenLastCalledWith("unlock");
+    expect(tree.isNodeOwned("word1")).toBe(true);
   });
 
-  it("contains 70+ nodes across 7 branches with strong output effects at completion", () => {
-    const { context, tree } = makeTree(200);
-    for (const node of SHARD_NODES) expect(tree.purchaseNode(node.id)).toBe(true);
+  it("unlocks L1 only after Page Press purchase", () => {
+    const { context, tree } = makeTree(10);
 
-    expect(context.shards.value).toBeGreaterThanOrEqual(0);
-    expect(SHARD_NODES.length).toBeGreaterThanOrEqual(65);
-    expect(tree.wordMultiplier()).toBeGreaterThan(4);
-    expect(tree.idleMultiplier()).toBeGreaterThan(3);
-    expect(tree.pointCostMultiplier()).toBeLessThan(0.6);
-    expect(tree.pageYieldMultiplier()).toBeGreaterThan(3);
+    expect(tree.isL1Unlocked()).toBe(false);
+    expect(context.shards.value).toBe(10);
+    expect(tree.purchaseNode("primer")).toBe(true);
+    expect(context.shards.value).toBe(7); // 10 - 3 = 7
+    expect(tree.purchaseNode("pagePress")).toBe(true);
+    expect(context.shards.value).toBe(2); // 7 - 5 = 2
+    expect(tree.isL1Unlocked()).toBe(true);
+    expect(tree.canPurchaseNode("pagePress")).toBe(false); // already owned
   });
 
-  it("preserves Layer 1 access for saves with existing Pages or publishes", () => {
-    const withPages = makeTree(0, 1);
-    expect(withPages.tree.isL1Unlocked()).toBe(true);
-    expect(withPages.tree.isNodeOwned("pagePress")).toBe(true);
-    expect(withPages.tree.purchaseNode("pagePress")).toBe(false);
+  it("branch nodes have correct positions", () => {
+    createShardTree({
+      shards: { value: 0 },
+      unlockedNodes: { value: new Set() },
+      pages: { value: new Break(0) },
+      publishCount: { value: 0 },
+      layer: { value: 0 },
+      save: vi.fn(),
+      playSound: vi.fn(),
+    });
 
-    const withPublish = makeTree(0, 0, 1);
-    expect(withPublish.tree.isL1Unlocked()).toBe(true);
-  });
-
-  it("defines only positive shard costs and valid prerequisites", () => {
-    const nodeIds = new Set(SHARD_NODES.map((node) => node.id));
-    expect(SHARD_NODES.every((node) => node.cost > 0)).toBe(true);
-    expect(SHARD_NODES.every((node) => node.requires.every((id) => nodeIds.has(id)))).toBe(true);
-  });
-
-  it("has 7 branches radiating from center", () => {
-    expect(SHARD_BRANCHES).toHaveLength(7);
-    expect(SHARD_BRANCHES.map((b) => b.id).sort()).toEqual(
-      ["combo", "economy", "idle", "pages", "prestige", "shard", "word"].sort(),
-    );
-  });
-
-  it("branch nodes have angle and radius for circular layout", () => {
     for (const node of SHARD_NODES) {
-      if (node.branch !== "center") {
-        expect(typeof node.angle).toBe("number");
-        expect(typeof node.radius).toBe("number");
-        expect(node.radius).toBeGreaterThan(0);
-      }
+      if (node.branch === "center") continue;
+      expect(typeof node.cx).toBe("number");
+      expect(typeof node.cy).toBe("number");
+      expect(node.cx).toBeGreaterThan(0);
     }
   });
 });

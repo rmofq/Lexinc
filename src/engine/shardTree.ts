@@ -9,8 +9,6 @@ export interface ShardNodeDefinition {
   description: string;
   branch: string;
   tier: number;
-  angle: number;
-  radius: number;
   cx: number;
   cy: number;
   wordMultiplier?: number;
@@ -26,7 +24,7 @@ export interface ShardBranchDefinition {
   description: string;
   nodeIds: string[];
   color: string;
-  centerAngle: number;
+  cx: number;
 }
 
 export const L1_GATEWAY_NODE = "pagePress";
@@ -37,7 +35,7 @@ const BRANCH_CONFIGS = [
     title: "Wordcraft",
     description: "Multiply L0 word scores.",
     color: "#8b5cf6",
-    centerAngle: -Math.PI / 2,
+    x: 80,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -48,7 +46,7 @@ const BRANCH_CONFIGS = [
     title: "Idle Study",
     description: "Multiply idle-grid output.",
     color: "#06b6d4",
-    centerAngle: -Math.PI / 4,
+    x: 260,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -59,7 +57,7 @@ const BRANCH_CONFIGS = [
     title: "Efficient Workshop",
     description: "Reduce L0 point-upgrade costs.",
     color: "#f59e0b",
-    centerAngle: 0,
+    x: 440,
     tiers: 12,
     baseCost: 3,
     costGrowth: 1.0,
@@ -70,7 +68,7 @@ const BRANCH_CONFIGS = [
     title: "Printed Editions",
     description: "Multiply Pages gained on Publish.",
     color: "#ec4899",
-    centerAngle: Math.PI / 4,
+    x: 620,
     tiers: 12,
     baseCost: 2,
     costGrowth: 1.0,
@@ -81,7 +79,7 @@ const BRANCH_CONFIGS = [
     title: "Chain Mastery",
     description: "Extend combo window and increase combo cap.",
     color: "#22c55e",
-    centerAngle: Math.PI / 2,
+    x: 740,
     tiers: 7,
     baseCost: 3,
     costGrowth: 1.0,
@@ -92,7 +90,7 @@ const BRANCH_CONFIGS = [
     title: "Shard Resonance",
     description: "Increase Shard gain from all sources.",
     color: "#a855f7",
-    centerAngle: (3 * Math.PI) / 4,
+    x: 860,
     tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
@@ -103,7 +101,7 @@ const BRANCH_CONFIGS = [
     title: "Archive Depth",
     description: "Boost Publish threshold scaling and Pages per Publish.",
     color: "#f97316",
-    centerAngle: Math.PI,
+    x: 980,
     tiers: 6,
     baseCost: 3,
     costGrowth: 1.0,
@@ -111,15 +109,15 @@ const BRANCH_CONFIGS = [
   },
 ];
 
-function createBranchNodes(config: typeof BRANCH_CONFIGS[0], startTier: number, parentId: string): ShardNodeDefinition[] {
+function createBranchNodes(config: typeof BRANCH_CONFIGS[0]): ShardNodeDefinition[] {
   const nodes: ShardNodeDefinition[] = [];
 
   for (let i = 0; i < config.tiers; i++) {
-    const tier = startTier + i;
-    const angle = config.centerAngle;
-    const radius = 90 + tier * 30;
+    const tier = i + 1;
+    const x = config.x;
+    const y = 200 + i * 28;
     const cost = Math.ceil(config.baseCost * Math.pow(config.costGrowth, i));
-    const previousId = i === 0 ? parentId : `${config.id}${tier - 1}`;
+    const previousId = i === 0 ? L1_GATEWAY_NODE : `${config.id}${i}`;
     const factor = config.factors[i] ?? 1;
 
     let effect: Partial<ShardNodeDefinition> = {};
@@ -132,11 +130,11 @@ function createBranchNodes(config: typeof BRANCH_CONFIGS[0], startTier: number, 
         break;
       case "idle":
         effect = { idleMultiplier: factor };
-        desc = `L0 idle income x${factor.toFixed(2)}.`;
+        desc = `Idle income x${factor.toFixed(2)}.`;
         break;
       case "economy":
         effect = { pointCostMultiplier: factor };
-        desc = `L0 point-upgrade costs x${factor.toFixed(2)}.`;
+        desc = `Point costs x${factor.toFixed(2)}.`;
         break;
       case "pages":
         effect = { pageYieldMultiplier: factor };
@@ -144,7 +142,7 @@ function createBranchNodes(config: typeof BRANCH_CONFIGS[0], startTier: number, 
         break;
       case "combo":
         effect = { wordMultiplier: factor };
-        desc = `Combo cap +${((factor - 1) * 100).toFixed(0)}%, window +${Math.ceil(5 * (i + 1))}s.`;
+        desc = `Combo cap x${factor.toFixed(2)}.`;
         break;
       case "shard":
         effect = { wordMultiplier: factor };
@@ -152,22 +150,20 @@ function createBranchNodes(config: typeof BRANCH_CONFIGS[0], startTier: number, 
         break;
       case "prestige":
         effect = { pageYieldMultiplier: factor };
-        desc = `Pages per Publish x${factor.toFixed(2)}, threshold growth -${((1 - factor) * 100).toFixed(1)}%.`;
+        desc = `Pages per Publish x${factor.toFixed(2)}.`;
         break;
     }
 
     nodes.push({
       id: `${config.id}${tier}`,
-      name: `${config.title} ${tier + 1}`,
+      name: `${config.title} ${tier}`,
       cost,
       requires: [previousId],
       description: desc,
       branch: config.id,
-      tier: tier + 1,
-      angle,
-      radius,
-      cx: Math.round(500 + radius * Math.cos(angle)),
-      cy: Math.round(300 + radius * Math.sin(angle)),
+      tier,
+      cx: x,
+      cy: y,
       ...effect,
       unlocksL1: false,
     });
@@ -183,8 +179,6 @@ const centerNode: ShardNodeDefinition = {
   description: "L0 word points x1.10, idle income x1.10.",
   branch: "center",
   tier: 0,
-  angle: 0,
-  radius: 0,
   cx: 500,
   cy: 300,
   wordMultiplier: 1.1,
@@ -195,15 +189,13 @@ const centerNode: ShardNodeDefinition = {
 const gatewayNode: ShardNodeDefinition = {
   id: L1_GATEWAY_NODE,
   name: "Page Press",
-  cost: 7,
+  cost: 5,
   requires: ["primer"],
-  description: "Unlock Layer 1 Publish and its Pages upgrade loop.",
+  description: "Unlock Layer 1 Publish.",
   branch: "center",
   tier: 1,
-  angle: 0,
-  radius: 50,
-  cx: Math.round(500 + 50 * Math.cos(0)),
-  cy: Math.round(300 + 50 * Math.sin(0)),
+  cx: 500,
+  cy: 300,
   unlocksL1: true,
 };
 
@@ -211,7 +203,7 @@ const allBranchNodes: ShardNodeDefinition[] = [];
 const branchDefs: ShardBranchDefinition[] = [];
 
 for (const config of BRANCH_CONFIGS) {
-  const branchNodes = createBranchNodes(config, 0, L1_GATEWAY_NODE);
+  const branchNodes = createBranchNodes(config);
   allBranchNodes.push(...branchNodes);
   branchDefs.push({
     id: config.id,
@@ -219,7 +211,7 @@ for (const config of BRANCH_CONFIGS) {
     description: config.description,
     nodeIds: branchNodes.map((n) => n.id),
     color: config.color,
-    centerAngle: config.centerAngle,
+    cx: config.x,
   });
 }
 

@@ -105,8 +105,8 @@ describe("extracted game actions", () => {
     expect(game.canPrestige()).toBe(true);
     expect(game.buyShardNode("primer")).toBe(true);
     expect(game.buyShardNode("pagePress")).toBe(true);
-    expect(game.buyShardNode("word0")).toBe(true);
-    expect(game.buyShardNode("idle0")).toBe(true);
+    expect(game.buyShardNode("word1")).toBe(true);
+    expect(game.buyShardNode("idle1")).toBe(true);
     expect(game.l1Unlocked).toBe(true);
     expect(game.shardWordMultiplier()).toBeGreaterThan(1.1);
     expect(game.shardIdleMultiplier()).toBeGreaterThan(1.1);
