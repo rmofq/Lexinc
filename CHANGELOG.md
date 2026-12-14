@@ -5,6 +5,9 @@
 ### Added
 - Markdown governance sync: added `AI_WORKFLOW_HANDOFF.md` (portable agent workflow pack, copied from the canonical `C:\Projects` copy) and the mandatory todo-tracking rule in `AGENTS.md` (synced from the newest copies across `C:\Projects` via the `md-sync` skill)
 
+### Changed
+- Markdown governance sync (`md-sync`): added the explicit sub-agent delegation gate to `AGENTS.md` (disjoint file ownership, contracts frozen before fan-out, self-contained delegation briefs, Agent Manager worktrees only on explicit request); previously only partially covered by the Agent Behavior section
+
 ### Fixed
 - GitHub Pages deploy resilience: added `workflow_dispatch` trigger to `deploy.yml` so a fresh deployment can be manually dispatched to recover from transient `deploy-pages` artifact races (0 or duplicate `github-pages` artifacts) without needing a code push; the v0.3.6 deploy hit this race and initially failed to publish
 
